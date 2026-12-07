@@ -31,7 +31,7 @@ export const SurveyCard: React.FC<SurveyCardProps> = ({
 
   return (
     <article
-      className={`flex flex-col bg-white border border-[#E6EAF0] border-t-2 rounded-xs p-6 hover:border-black hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-16px_rgba(0,0,0,0.16)] transition-all duration-200 ${
+      className={`flex flex-col bg-white border border-[#E6EAF0] border-t-2 rounded-xs p-6 hover:border-black transition-colors duration-150 ${
         isCompleted ? 'border-t-black' : 'border-t-[#B72429]'
       }`}
     >
@@ -48,11 +48,11 @@ export const SurveyCard: React.FC<SurveyCardProps> = ({
         </span>
       </div>
 
-      <h3 className="font-serif text-[19px] font-semibold leading-snug text-black mb-2.5">
+      <h3 className="font-serif text-[18px] font-semibold leading-snug text-black mb-2">
         {survey.title[lang]}
       </h3>
 
-      <p className="text-xs sm:text-sm text-[#667085] leading-relaxed mb-5">
+      <p className="text-xs text-[#667085] leading-relaxed mb-5 line-clamp-2">
         {survey.description[lang]}
       </p>
 

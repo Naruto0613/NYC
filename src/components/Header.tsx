@@ -147,7 +147,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       ref={headerRef}
-      className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-xs border-b border-[#E6EAF0]"
+      className="sticky top-0 z-40 w-full bg-white border-b border-[#E6EAF0]"
     >
       <div className="max-w-[1260px] mx-auto px-3 sm:px-4 h-16 lg:h-[70px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Mobile Menu Trigger + Brand Wordmark */}
@@ -229,13 +229,13 @@ export const Header: React.FC<HeaderProps> = ({
 
                 {isOpen && (
                   <div className="absolute left-0 top-full pt-1.5 z-50 min-w-[270px]">
-                    <div className="bg-white border border-[#E6EAF0] rounded-xs shadow-sm py-1">
+                    <div className="bg-white border border-[#E6EAF0] rounded-xs py-1">
                       {pillar.items.map((sub, idx) => (
                         <button
                           key={idx}
                           type="button"
                           onClick={() => handleSubItemClick(sub)}
-                          className="w-full text-left px-4 py-2.5 text-[12.5px] font-medium text-black hover:bg-[#F6EDDC]/70 hover:text-[#B72429] transition-colors duration-150 whitespace-nowrap"
+                          className="w-full text-left px-4 py-2.5 text-[12.5px] font-medium text-black hover:bg-[#F6EDDC]/60 hover:text-[#B72429] transition-colors duration-150 whitespace-nowrap"
                         >
                           {sub.label[lang]}
                         </button>
@@ -249,7 +249,7 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Right: Minimal Language Switcher & User Account */}
-        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <div
             className="inline-flex items-center text-[11px] font-bold tracking-wider shrink-0"
             role="group"
@@ -258,24 +258,24 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => onToggleLanguage('mn')}
-              className={`px-1.5 sm:px-2 py-1 rounded-xs transition-colors duration-150 whitespace-nowrap ${
+              className={`px-1 py-1 border-b transition-colors duration-150 whitespace-nowrap ${
                 lang === 'mn'
-                  ? 'bg-[#B72429] text-white'
-                  : 'text-[#667085] hover:text-black'
+                  ? 'text-[#B72429] border-[#B72429]'
+                  : 'text-[#667085] border-transparent hover:text-black'
               }`}
             >
               MN
             </button>
-            <span className="text-[#E6EAF0] mx-0.5" aria-hidden="true">
+            <span className="text-[#E6EAF0] mx-1" aria-hidden="true">
               /
             </span>
             <button
               type="button"
               onClick={() => onToggleLanguage('en')}
-              className={`px-1.5 sm:px-2 py-1 rounded-xs transition-colors duration-150 whitespace-nowrap ${
+              className={`px-1 py-1 border-b transition-colors duration-150 whitespace-nowrap ${
                 lang === 'en'
-                  ? 'bg-[#B72429] text-white'
-                  : 'text-[#667085] hover:text-black'
+                  ? 'text-[#B72429] border-[#B72429]'
+                  : 'text-[#667085] border-transparent hover:text-black'
               }`}
             >
               EN
@@ -288,7 +288,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenAccount}
             aria-label={lang === 'mn' ? 'Хэрэглэгчийн бүртгэл' : 'User account'}
-            className="inline-flex items-center justify-center gap-1.5 w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-xs text-black hover:bg-[#F6EDDC] transition-colors duration-150 shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 w-8 h-8 sm:w-auto sm:h-auto sm:px-2 sm:py-1 rounded-xs text-black hover:text-[#B72429] transition-colors duration-150 shrink-0"
           >
             <User className="w-4 h-4 text-[#B72429] shrink-0" />
             <span className="hidden sm:inline text-xs font-semibold whitespace-nowrap max-w-[90px] truncate">

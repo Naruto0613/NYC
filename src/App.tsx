@@ -69,6 +69,7 @@ export default function App() {
 
   // 3 Core Pillars State
   const [youthHubTab, setYouthHubTab] = useState<YouthHubTab>('opportunities');
+  const [focusedHubItemId, setFocusedHubItemId] = useState<string | null>(null);
   const [youthHubItems, setYouthHubItems] = useState<YouthHubItem[]>(YOUTH_HUB_ITEMS);
   const [pulseQuestions, setPulseQuestions] = useState<DecisionPulseQuestion[]>(
     DECISION_PULSE_QUESTIONS
@@ -191,6 +192,7 @@ export default function App() {
         onSelectReport={(report) => setActiveReport(report)}
         onSelectYouthHub={(item) => {
           setYouthHubTab(item.tab);
+          setFocusedHubItemId(item.id);
           handleSelectCategory('youthhub');
           handleClearSearch();
         }}
@@ -247,9 +249,13 @@ export default function App() {
             lang={lang}
             items={youthHubItems}
             activeTab={youthHubTab}
-            onSelectTab={setYouthHubTab}
+            onSelectTab={(tab) => {
+              setYouthHubTab(tab);
+              setFocusedHubItemId(null);
+            }}
             onToggleJoin={handleToggleJoinHub}
             onAddHubItem={handleAddHubItem}
+            focusedItemId={focusedHubItemId}
           />
         )}
 

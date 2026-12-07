@@ -34,7 +34,7 @@ export const StatisticsWidget: React.FC<StatisticsWidgetProps> = ({
   return (
     <aside
       aria-label={lang === 'mn' ? 'Баруун талын мэдээлэл' : 'Featured sidebar widgets'}
-      className="flex flex-col justify-between border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-xs bg-white divide-y divide-[#E6EAF0] h-full shadow-[0_8px_24px_-16px_rgba(0,0,0,0.08)]"
+      className="flex flex-col justify-between border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-xs bg-white divide-y divide-[#E6EAF0] h-full"
     >
       {/* 1. Weekly Featured News */}
       <div className="p-5 sm:p-6">
@@ -170,7 +170,7 @@ export const StatisticsWidget: React.FC<StatisticsWidgetProps> = ({
         <button
           type="button"
           onClick={onOpenVoiceModal}
-          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-black hover:bg-[#B72429] text-white text-xs font-bold rounded-xs transition-colors duration-150"
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B72429] hover:bg-black text-white text-xs font-bold rounded-xs transition-colors duration-150"
         >
           <span>
             {hasVotedVoice

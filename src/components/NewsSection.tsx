@@ -38,7 +38,7 @@ export const NewsSection: React.FC<NewsSectionProps> = ({
     <section
       id="section-news"
       aria-labelledby="heading-news"
-      className="w-full py-16 sm:py-20 bg-[#F6EDDC]/25 border-y border-[#E6EAF0]"
+      className="w-full py-16 sm:py-20 bg-white border-y border-[#E6EAF0]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-9">
@@ -97,7 +97,7 @@ export const NewsSection: React.FC<NewsSectionProps> = ({
           <div className="space-y-8">
             {/* Featured Secondary Article */}
             {leadArticle && (
-              <article className="grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#E6EAF0] rounded-xs overflow-hidden hover:border-black hover:shadow-[0_14px_30px_-18px_rgba(0,0,0,0.16)] transition-all duration-200 group">
+              <article className="grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#E6EAF0] rounded-xs overflow-hidden hover:border-black transition-colors duration-150 group">
                 <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto lg:h-full overflow-hidden border-b lg:border-b-0 lg:border-r border-[#E6EAF0]">
                   <SafeImage
                     src={leadArticle.imageUrl}

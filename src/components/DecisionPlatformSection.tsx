@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, BarChart3, CheckCircle2 } from 'lucide-react';
 import type { DecisionPulseQuestion, Language } from '../types/portal';
 import { formatNumber } from '../utils/portalLogic';
+import { SafeImage } from './SafeImage';
 
 interface DecisionPlatformSectionProps {
   lang: Language;
@@ -20,38 +21,48 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
     <section
       id="section-decision-platform"
       aria-labelledby="heading-decision-platform"
-      className="w-full py-16 sm:py-20 bg-white text-black border-b border-[#E6EAF0]"
+      className="w-full py-14 sm:py-18 bg-[#F6EDDC]/50 text-black border-b border-[#E6EAF0]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
-        <div className="flex flex-wrap items-end justify-between gap-6 mb-10 pb-8 border-b border-[#E6EAF0]">
-          <div className="max-w-2xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-8 bg-white border border-[#E6EAF0] rounded-xs overflow-hidden">
+          <div className="lg:col-span-7 p-6 sm:p-8">
             <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-2">
-              {lang === 'mn'
-                ? 'ТААМГААР БИШ · БОДИТ ӨГӨГДЛӨӨР ШИЙДВЭРЛЭХ СИСТЕМ'
-                : 'EVIDENCE-BASED YOUTH OPINION ENGINE'}
+              {lang === 'mn' ? 'БОДИТ ӨГӨГДЛИЙН СИСТЕМ' : 'YOUTH OPINION ENGINE'}
             </div>
             <h2
               id="heading-decision-platform"
-              className="font-serif text-[28px] sm:text-[36px] font-semibold leading-[1.15] tracking-tight text-black mb-2.5"
+              className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-black mb-2.5"
             >
               National Youth Decision Platform
             </h2>
-            <p className="text-sm sm:text-[15px] text-[#667085] leading-relaxed">
+            <p className="text-sm text-[#667085] leading-relaxed mb-5 max-w-xl">
               {lang === 'mn'
-                ? 'Монголын залуус, сурагчдын бодит асуултад өгсөн хариултыг нэгтгэж жил бүр Mongolia Youth Report 2027 үндэсний дата тайлан болгон гаргана.'
-                : 'Measuring youth and student perspectives with structured real-time polling to compile the annual Mongolia Youth Report 2027 dataset.'}
+                ? 'Залуусын шууд саналаар Mongolia Youth Report 2027 дата тайлан бүрдэнэ.'
+                : 'Real-time student and youth polling powering Mongolia Youth Report 2027.'}
             </p>
+            <button
+              type="button"
+              onClick={onOpenReport2027}
+              className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-[#B72429] hover:bg-black text-white text-xs font-bold rounded-xs transition-colors duration-150"
+            >
+              <BarChart3 className="w-4 h-4" />
+              <span>Mongolia Youth Report 2027</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenReport2027}
-            className="inline-flex items-center gap-2.5 px-5 py-3 bg-[#B72429] hover:bg-black text-white text-xs font-bold rounded-xs transition-colors duration-150 shrink-0"
-          >
-            <BarChart3 className="w-4 h-4" />
-            <span>Mongolia Youth Report 2027</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="lg:col-span-5 aspect-[16/9] lg:aspect-auto lg:h-full min-h-[210px] overflow-hidden border-t lg:border-t-0 lg:border-l border-[#E6EAF0] relative">
+            <SafeImage
+              src="/src/assets/images/decision_students_voice_1796663246859.jpg"
+              alt={
+                lang === 'mn'
+                  ? 'Санал асуулгад оролцож буй Монгол оюутан, сурагчид'
+                  : 'Mongolian students sharing perspectives on digital tablets'
+              }
+              fallbackTitle="National Youth Decision Platform"
+              className="w-full h-full object-cover"
+            />
+          </div>
         </div>
 
         {/* 3 Direct Student & Youth Pulse Questions */}
@@ -63,7 +74,7 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
             return (
               <article
                 key={q.id}
-                className="flex flex-col bg-[#F6EDDC]/45 border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-xs p-6 hover:border-[#B72429]/50 hover:bg-[#F6EDDC]/65 transition-colors duration-150"
+                className="flex flex-col bg-white border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-xs p-6 hover:border-black transition-colors duration-150"
               >
                 <div className="flex items-center justify-between gap-2 text-[11px] mb-3 pb-2.5 border-b border-[#E6EAF0]">
                   <span className="font-bold tracking-[0.08em] uppercase text-[#B72429]">

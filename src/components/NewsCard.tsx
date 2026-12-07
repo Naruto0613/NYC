@@ -11,7 +11,7 @@ interface NewsCardProps {
 
 export const NewsCard: React.FC<NewsCardProps> = ({ lang, item, onSelect }) => {
   return (
-    <article className="flex flex-col bg-white border border-[#E6EAF0] rounded-xs overflow-hidden hover:border-black hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-16px_rgba(0,0,0,0.16)] transition-all duration-200 group">
+    <article className="flex flex-col bg-white border border-[#E6EAF0] rounded-xs overflow-hidden hover:border-black transition-colors duration-150 group">
       <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E6EAF0]">
         <SafeImage
           src={item.imageUrl}

@@ -69,7 +69,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({
           {reports.map((report, idx) => (
             <article
               key={report.id}
-              className="flex flex-col bg-white border border-[#E6EAF0] rounded-xs overflow-hidden hover:border-black hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-18px_rgba(0,0,0,0.2)] transition-all duration-200 group"
+              className="flex flex-col bg-white border border-[#E6EAF0] rounded-xs overflow-hidden hover:border-black transition-colors duration-150 group"
             >
               {/* Cover Image or Bespoke Swiss Monograph Cover */}
               <div className="aspect-[3/4] w-full overflow-hidden border-b border-[#E6EAF0] relative">

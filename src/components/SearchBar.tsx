@@ -46,8 +46,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
   const quickTopics =
     lang === 'mn'
-      ? ['Тэтгэлэг', 'Хууль', 'Mongolia Youth Report 2027', 'Сайн дурын ажил']
-      : ['Scholarship', 'Bill', 'Mongolia Youth Report 2027', 'Volunteering'];
+      ? ['Тэтгэлэг', '1,000+ их сургууль', 'Хууль', 'Mongolia Youth Report 2027']
+      : ['Scholarship', '1,000+ universities', 'Bill', 'Mongolia Youth Report 2027'];
 
   const handleQuickTopic = (topic: string) => {
     onQueryChange(topic);
@@ -56,12 +56,12 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   return (
     <section
       aria-label={lang === 'mn' ? 'Портал хайлт' : 'Portal search'}
-      className="w-full bg-[#B72429] border-b border-[#931B1F]"
+      className="w-full bg-[#F6EDDC]/75 border-b border-[#E6EAF0]"
     >
-      <div className="max-w-[1260px] mx-auto px-4 py-4 sm:py-5">
+      <div className="max-w-[1260px] mx-auto px-4 py-5 sm:py-6">
         <form
           onSubmit={handleFormSubmit}
-          className="max-w-[660px] mx-auto relative flex items-center"
+          className="max-w-[700px] mx-auto relative flex items-center"
         >
           <label htmlFor="nyv-portal-search" className="sr-only">
             {lang === 'mn' ? 'Хайлт хийх' : 'Search portal'}
@@ -73,10 +73,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             onChange={(e) => onQueryChange(e.target.value)}
             placeholder={
               lang === 'mn'
-                ? 'Тэтгэлэг, хууль, санал асуулга, тайлан хайх...'
-                : 'Search opportunities, bills, surveys, reports...'
+                ? 'Тэтгэлэг, 1,000+ их сургууль, хууль, санал асуулга хайх...'
+                : 'Search scholarships, 1,000+ universities, bills, surveys...'
             }
-            className="w-full h-11 bg-white text-black placeholder-[#667085] pl-4 pr-20 text-sm font-medium rounded-xs shadow-[0_6px_20px_-8px_rgba(0,0,0,0.35)] focus:outline-none focus:ring-2 focus:ring-[#F6EDDC]"
+            className="w-full h-11 bg-white text-black placeholder-[#667085] pl-4 pr-28 text-sm border border-[#E6EAF0] rounded-xs focus:outline-none focus:border-[#B72429] transition-colors"
           />
 
           {query.trim().length > 0 && (
@@ -84,7 +84,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               type="button"
               onClick={onClearSearch}
               aria-label={lang === 'mn' ? 'Хайлт цэвэрлэх' : 'Clear search'}
-              className="absolute right-11 w-7 h-7 inline-flex items-center justify-center text-[#667085] hover:text-black transition-colors"
+              className="absolute right-20 w-7 h-7 inline-flex items-center justify-center text-[#667085] hover:text-black transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -93,20 +93,21 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           <button
             type="submit"
             aria-label={lang === 'mn' ? 'Хайх' : 'Search'}
-            className="absolute right-1.5 w-8 h-8 inline-flex items-center justify-center bg-[#F6EDDC]/60 hover:bg-black text-black hover:text-white rounded-xs transition-colors duration-150"
+            className="absolute right-1 h-9 px-3.5 inline-flex items-center gap-1.5 bg-[#B72429] hover:bg-black text-white text-xs font-bold rounded-xs transition-colors duration-150"
           >
-            <Search className="w-4 h-4" />
+            <Search className="w-3.5 h-3.5" />
+            <span>{lang === 'mn' ? 'Хайх' : 'Search'}</span>
           </button>
         </form>
 
-        <div className="max-w-[660px] mx-auto mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-white/85">
-          <span className="uppercase tracking-[0.08em] text-[#F6EDDC]/85 font-semibold">
+        <div className="max-w-[680px] mx-auto mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#667085]">
+          <span className="uppercase tracking-[0.08em] text-black font-semibold">
             {lang === 'mn' ? 'Эрэлттэй:' : 'Trending:'}
           </span>
           {quickTopics.map((topic, idx) => (
             <React.Fragment key={topic}>
               {idx > 0 && (
-                <span aria-hidden="true" className="text-white/40">
+                <span aria-hidden="true" className="text-[#E6EAF0]">
                   ·
                 </span>
               )}
@@ -115,7 +116,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
                 onClick={() => {
                   handleQuickTopic(topic);
                 }}
-                className="hover:text-[#F6EDDC] underline decoration-white/30 underline-offset-4 hover:decoration-[#F6EDDC] transition-colors whitespace-nowrap"
+                className="hover:text-[#B72429] transition-colors whitespace-nowrap"
               >
                 {topic}
               </button>

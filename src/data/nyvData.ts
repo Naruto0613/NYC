@@ -6,6 +6,7 @@ import type {
   ReportItem,
   SurveyItem,
   YouthHubItem,
+  YouthHubSubcategoryGuide,
   YouthOrganization,
   YouthVoiceOption,
 } from '../types/portal';
@@ -755,16 +756,35 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     tab: 'opportunities',
     subCategory: { mn: 'Тэтгэлэг', en: 'Scholarships' },
     title: {
-      mn: 'Залуу судлаач, оюутны үндэсний тэтгэлэг 2027',
-      en: 'National Youth Merit & Policy Scholarship 2027',
+      mn: 'Залуу судлаач, оюутны үндэсний болон олон улсын тэтгэлэг 2027',
+      en: 'National & Global Youth Merit Scholarship 2027',
     },
-    organization: { mn: 'Боловсролын Зээлийн Сан', en: 'National Education Fund' },
+    organization: { mn: 'Боловсролын Зээлийн Сан · BNX', en: 'National Education Fund · BNX' },
     summary: {
-      mn: 'Бакалавр, магистрын оюутнуудад зориулсан сургалтын төлбөрийн болон судалгааны тэтгэлэг.',
-      en: 'Tuition and research stipends for undergraduate and graduate Mongolian students.',
+      mn: '1,000+ их сургуулийн тэтгэлэг, шалгуур, хугацааг нэг дороос харах.',
+      en: 'Tuition & research stipends across 1,000+ global universities.',
     },
+    details: {
+      mn: 'Дотоод болон гадаадын 1,000+ их дээд сургуулийн тэтгэлгийн нөхцөл, онооны шаардлага, эсээ бичих зааврыг нэгтгэсэн үндэсний тэтгэлгийн багц. Оролцогчид BNX системээр сургууль тус бүрийн тэтгэлгийг шүүх боломжтой.',
+      en: 'Comprehensive scholarship track covering domestic stipends and global merit awards across 1,000+ universities. Applicants can match GPA, language scores, and financial aid criteria directly on the BNX University Platform.',
+    },
+    eligibility: {
+      mn: 'ЕБС төгсөх ангийн сурагч, бакалавр болон магистрын 16–30 насны иргэд',
+      en: 'Graduating high school seniors, undergraduate & graduate applicants (ages 16–30)',
+    },
+    highlights: [
+      { mn: 'Сургалтын төлбөрийн 50%–100% тэтгэлгийн мэдээлэл', en: '50%–100% full & partial tuition scholarship tracks' },
+      { mn: '1,000+ их сургуулийн тэтгэлэгтэй шүүлтүүр (BNX)', en: 'Searchable across 1,000+ global universities via BNX' },
+      { mn: 'Хугацаа, бичиг баримт ба эсээ шалгах хуудас', en: 'Application deadlines, required documents & essay checklist' },
+    ],
+    externalUrl: 'https://bnx-six.vercel.app/',
+    externalLabel: {
+      mn: 'BNX — 1,000+ Их сургуулийн тэтгэлэг хайх',
+      en: 'Explore 1,000+ Universities & Aid on BNX',
+    },
+    imageUrl: '/src/assets/images/hub_scholarships_campus_1796663245291.jpg',
     deadlineOrMetric: { mn: 'Хугацаа: 2027.01.15', en: 'Deadline: 2027.01.15' },
-    location: { mn: 'Улсын хэмжээнд', en: 'Nationwide' },
+    location: { mn: 'Улсын хэмжээнд + Дэлхий', en: 'Nationwide + Global' },
     actionLabel: { mn: 'Бүртгүүлэх', en: 'Apply now' },
   },
   {
@@ -777,9 +797,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'NYV Бодлогын Хүрээлэн', en: 'NYV Policy Institute' },
     summary: {
-      mn: 'Орон нутгийн хөгжил, эдийн засаг, ногоон шилжилтийн бодит асуудлыг шийдэх багийн тэмцээн.',
-      en: 'Team competition solving real municipal development, economic, and green transition cases.',
+      mn: 'Орон нутгийн хөгжил, ногоон шилжилтийн багийн кейс тэмцээн.',
+      en: 'Team policy competition on regional & green transitions.',
     },
+    imageUrl: '/src/assets/images/nyv_hero_forum_1796134360031.jpg',
+    details: {
+      mn: '3–4 хүний бүрэлдэхүүнтэй багууд 14 хоногийн хугацаанд Монгол Улсын аймаг, дүүргийн бодит өгөгдөл дээр суурилсан бодлогын шийдэл боловсруулж УИХ-ын судалгааны багийн өмнө хамгаална.',
+      en: 'Teams of 3–4 analyze real municipal datasets over 14 days and present actionable policy memos before legislative researchers.',
+    },
+    eligibility: {
+      mn: '16–28 насны ахлах ангийн сурагч болон оюутны багууд',
+      en: 'Teams of high school and university students aged 16–28',
+    },
+    highlights: [
+      { mn: 'Шилдэг 3 багт 10 сая төгрөгийн судалгааны шагнал', en: '10M MNT research grant pool for top 3 teams' },
+      { mn: 'Менторшип ба бодлогын баримт бичгийн сургалт', en: 'Policy memo writing mentorship included' },
+    ],
     deadlineOrMetric: { mn: 'Хугацаа: 2026.12.22', en: 'Deadline: 2026.12.22' },
     location: { mn: 'Улаанбаатар + Онлайн', en: 'Ulaanbaatar + Online' },
     actionLabel: { mn: 'Оролцох', en: 'Register team' },
@@ -794,9 +827,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Монголын НҮБ-ын Залуучуудын Холбоо', en: 'UN Youth Association Mongolia' },
     summary: {
-      mn: 'Ахлах ангийн сурагчид болон оюутнуудын олон улсын дипломат харилцаа, мэтгэлцээний чуулган.',
-      en: 'Annual diplomatic simulation conference for high school and university delegates.',
+      mn: 'НҮБ-ын 6 хорооны олон улсын дипломат мэтгэлцээний чуулган.',
+      en: 'Annual diplomatic simulation conference for youth delegates.',
     },
+    imageUrl: '/src/assets/images/hub_debate_leadership_1796663246588.jpg',
+    details: {
+      mn: 'НҮБ-ын 6 хорооны хуралдаан англи ба монгол хэлээр зэрэг явагдаж, оролцогч залуус тогтоолын төсөл бичих, зөвшилцөх дипломат ур чадварт суралцана.',
+      en: 'Six UN committees in bilingual tracks teaching resolution drafting, diplomatic negotiation, and public speaking.',
+    },
+    eligibility: {
+      mn: '15–24 насны сурагч, оюутан',
+      en: 'High school and university students aged 15–24',
+    },
+    highlights: [
+      { mn: '6 хороо: UNSC, ECOSOC, UNEP, UNESCO, HRC, Youth Assembly', en: '6 Committees including UNSC, ECOSOC, and Youth Assembly' },
+      { mn: 'Орон нутгийн төлөөлөгчдөд замын тэтгэлэгтэй', en: 'Travel stipends available for rural provincial delegates' },
+    ],
     deadlineOrMetric: { mn: 'Хугацаа: 2027.01.08', en: 'Deadline: 2027.01.08' },
     location: { mn: 'Улаанбаатар', en: 'Ulaanbaatar' },
     actionLabel: { mn: 'Төлөөлөгч болох', en: 'Apply as delegate' },
@@ -811,9 +857,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Монголын Сайн Дурынхны Сүлжээ', en: 'Mongolia Volunteer Network' },
     summary: {
-      mn: 'Сум, дүүргийн сурагчдад англи хэл, математик, дижитал ур чадварын сайн дурын хичээл заах.',
-      en: 'Volunteer tutoring in English, mathematics, and digital skills for soum and district students.',
+      mn: 'Сум, дүүргийн сурагчдад англи хэл, дижитал ур чадварын менторшип.',
+      en: 'Volunteer tutoring in English and digital skills for soum schools.',
     },
+    imageUrl: '/src/assets/images/youth_volunteers_rural_1796663247135.jpg',
+    details: {
+      mn: 'Долоо хоногт 4 цагийн онлайн болон танхимын менторшип хийж албан ёсны сайн дурын цагийн тодорхойлолт авах үндэсний хөтөлбөр.',
+      en: 'Commit 4 hours weekly online or in-person to earn verified national volunteer service credits.',
+    },
+    eligibility: {
+      mn: 'Их дээд сургуулийн оюутан болон залуу мэргэжилтнүүд',
+      en: 'University students and young professionals',
+    },
+    highlights: [
+      { mn: 'Албан ёсны сайн дурын гэрчилгээ олгоно', en: 'Verified national volunteer hour certificate' },
+      { mn: '21 аймгийн сурагчидтай шууд холбогдоно', en: 'Direct matching with soum schools across 21 provinces' },
+    ],
     deadlineOrMetric: { mn: 'Бүртгэл: Нээлттэй', en: 'Status: Open rolling' },
     location: { mn: '21 аймаг', en: '21 Provinces' },
     actionLabel: { mn: 'Нэгдэх', en: 'Join drive' },
@@ -828,9 +887,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'NYV Карьерын Төв', en: 'NYV Career Center' },
     summary: {
-      mn: 'Парламентын судалгаа, өгөгдлийн шинжилгээ, хууль зүйн албанд 12 долоо хоногийн дадлага хийх.',
-      en: '12-week paid placement in legislative research, data analysis, and legal policy units.',
+      mn: 'Судалгаа, дата шинжилгээ, хуулийн албанд 12 долоо хоногийн дадлага.',
+      en: '12-week paid placement in legislative research & data.',
     },
+    imageUrl: '/src/assets/images/nyv_news_digital_1796134362424.jpg',
+    details: {
+      mn: 'Шалгарсан дадлагажигчид сарын тэтгэлэгтэй ажиллаж, бодлогын судалгаа болон хууль эрх зүйн дүн шинжилгээ хийх бодит туршлага хуримтлуулна.',
+      en: 'Monthly stipend included with direct supervision from policy analysts and legislative drafting teams.',
+    },
+    eligibility: {
+      mn: '3, 4-р курсийн оюутан болон шинэ төгсөгчид',
+      en: '3rd/4th year undergraduates and recent graduates',
+    },
+    highlights: [
+      { mn: 'Ажлын туршлагаар тооцогдох 12 долоо хоногийн гэрээ', en: '12-week credited work placement' },
+      { mn: 'Сарын 1.2 сая ₮ дадлагын тэтгэлэг', en: '1.2M MNT monthly fellowship stipend' },
+    ],
     deadlineOrMetric: { mn: 'Хугацаа: 2026.12.30', en: 'Deadline: 2026.12.30' },
     location: { mn: 'Улаанбаатар', en: 'Ulaanbaatar' },
     actionLabel: { mn: 'Өргөдөл гаргах', en: 'Apply' },
@@ -845,9 +917,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Азийн Залуучуудын Зөвлөл', en: 'Asia Youth Forum' },
     summary: {
-      mn: 'Дижитал засаглал, тогтвортой хөгжлийн чиглэлээр бүс нутгийн залуучуудын илтгэл, хэлэлцүүлэг.',
-      en: 'Regional conference featuring youth panels on digital governance and sustainable development.',
+      mn: 'Дижитал засаглал, тогтвортой хөгжлийн бүс нутгийн чуулган.',
+      en: 'Regional conference on digital governance & sustainability.',
     },
+    imageUrl: '/src/assets/images/nyv_weekly_spotlight_1796134360548.jpg',
+    details: {
+      mn: 'Бүс нутгийн 8 орны залуу судлаач, энтрепренерүүд Улаанбаатарт чуулж хамтарсан төслийн санамж бичиг байгуулна.',
+      en: 'Delegates from 8 East Asian nations gather in Ulaanbaatar for policy panels and startup-civic collaboration.',
+    },
+    eligibility: {
+      mn: '18–32 насны залуу судлаач, оюутан, ТББ-ын төлөөлөл',
+      en: 'Researchers, students, and civic leaders aged 18–32',
+    },
+    highlights: [
+      { mn: 'Синхрон орчуулгатай 12 салбар хуралдаан', en: '12 bilingual breakout sessions' },
+      { mn: 'Илтгэгчдийн бүх зардал ивээн тэтгэгдэнэ', en: 'Full sponsorship for selected paper presenters' },
+    ],
     deadlineOrMetric: { mn: 'Хугацаа: 2027.02.01', en: 'Deadline: 2027.02.01' },
     location: { mn: 'Улаанбаатар', en: 'Ulaanbaatar' },
     actionLabel: { mn: 'Бүртгүүлэх', en: 'Register' },
@@ -862,9 +947,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Үндэсний Залуучуудын Зөвлөл', en: 'National Youth Council' },
     summary: {
-      mn: 'Аймаг бүрийн шилдэг залуучуудыг бодлогын манлайлал, төслийн удирдлагад бэлтгэх хөтөлбөр.',
-      en: 'Cohort-based civic leadership and project delivery program for emerging provincial leaders.',
+      mn: 'Аймаг бүрийн залууст зориулсан 6 сарын манлайллын хөтөлбөр.',
+      en: '6-month civic leadership program across all 21 provinces.',
     },
+    imageUrl: '/src/assets/images/nyv_news_regions_1796134361713.jpg',
+    details: {
+      mn: '21 аймаг, 9 дүүргээс тус бүр 2 төлөөлөгч сонгогдож 6 сарын турш үндэсний бодлогын манлайллын академид суралцана.',
+      en: 'Two fellows selected per aimag and district for an intensive 6-month civic leadership residency.',
+    },
+    eligibility: {
+      mn: '18–29 насны орон нутгийн идэвхтэй залуус',
+      en: 'Active regional youth aged 18–29',
+    },
+    highlights: [
+      { mn: 'Аймаг тус бүрээс тэнцүү квоттой сонгон шалгаруулалт', en: 'Balanced provincial representation quota' },
+      { mn: 'Орон нутгийн бичил төслийн санхүүжилттэй', en: 'Includes micro-seed grant for local capstone' },
+    ],
     deadlineOrMetric: { mn: 'Хугацаа: 2026.12.26', en: 'Deadline: 2026.12.26' },
     location: { mn: 'Бүх бүс нутаг', en: 'All Regions' },
     actionLabel: { mn: 'Оролцох', en: 'Apply' },
@@ -879,15 +977,64 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Залуучуудын Санаачилгын Сан', en: 'Youth Initiative Fund' },
     summary: {
-      mn: 'Сургууль, хороо, сумын тулгамдсан асуудлыг шийдэх залуучуудын төслүүдэд санхүүжилт олгоно.',
-      en: 'Seed funding for youth-led solutions addressing local school, khoroo, or soum challenges.',
+      mn: 'Сургууль, хорооны залуучуудын төслүүдэд 3–15 сая ₮ санхүүжилт.',
+      en: 'Seed funding up to 15M MNT for local youth solutions.',
     },
+    imageUrl: '/src/assets/images/hub_community_action_1796663245924.jpg',
+    details: {
+      mn: 'Сурагчид болон залуучуудын баг өөрийн сургууль, орон нутагт хэрэгжүүлэх 3–6 сарын хугацаатай нийгмийн төсөлд шууд санхүүжилт хүсэх боломжтой.',
+      en: 'Direct seed grants for 3–6 month student or neighborhood impact projects with fast simplified reporting.',
+    },
+    eligibility: {
+      mn: '3-аас доошгүй хүнтэй залуучуудын санаачилгын бүлэг',
+      en: 'Youth teams of 3+ members across Mongolia',
+    },
+    highlights: [
+      { mn: 'Төсөл бүрд 3–15 сая ₮ шууд санхүүжилт', en: '3M–15M MNT direct project grant' },
+      { mn: 'ТТБ-ын гэрчилгээ шаардахгүй хялбаршуулсан шалгуур', en: 'No formal NGO registration required to apply' },
+    ],
     deadlineOrMetric: { mn: 'Хугацаа: 2027.01.20', en: 'Deadline: 2027.01.20' },
     location: { mn: 'Улсын хэмжээнд', en: 'Nationwide' },
     actionLabel: { mn: 'Төсөл илгээх', en: 'Submit grant' },
   },
 
   // LEARN (Research, Leadership, Debate, Public speaking, Project management, University application)
+  {
+    id: 'hub-learn-6',
+    tab: 'learn',
+    subCategory: { mn: 'Их сургуульд элсэх', en: 'University application' },
+    title: {
+      mn: 'BNX — 1,000+ Их Сургуулийн Дата ба Элсэлтийн Платформ',
+      en: 'BNX — 1,000+ Global Universities & Application Guide',
+    },
+    organization: { mn: 'BNX Элсэлтийн Платформ', en: 'BNX Admissions System' },
+    summary: {
+      mn: '1,000+ их сургуулийн элсэлтийн дата, тэтгэлэг ба эсээний систем.',
+      en: '1,000+ global universities, scholarships & essay tools.',
+    },
+    imageUrl: '/src/assets/images/hub_scholarships_campus_1796663245291.jpg',
+    details: {
+      mn: 'Гадаад болон дотоодын их дээд сургуульд элсэхээр бэлтгэж буй сурагч, оюутнууд BNX платформ дээр 1,000 гаруй их сургуулийн элсэлтийн босго оноо (SAT, IELTS, TOEFL, GPA), сургалтын төлбөр, тэтгэлгийн боломжийг харьцуулж, хувийн эсээ бичих зөвлөгөө авах боломжтой.',
+      en: 'Built specifically for Mongolian students applying to universities worldwide. Browse structured data across 1,000+ universities, compare admission thresholds (SAT, IELTS, GPA), discover need-based & merit scholarships, and refine personal essays.',
+    },
+    eligibility: {
+      mn: 'Их сургуульд элсэхээр бэлдэж буй 10–12-р ангийн сурагч болон залуус',
+      en: 'High school students and young applicants preparing for university admission',
+    },
+    highlights: [
+      { mn: '1,000+ их дээд сургуулийн нэгдсэн элсэлтийн дата сан', en: '1,000+ verified global university admission records' },
+      { mn: 'Монгол оюутанд тохирох тэтгэлэг ба элсэлтийн шаардлага', en: 'Tailored scholarship and eligibility filters for Mongolian youth' },
+      { mn: 'Эсээ бичих, баримт бичиг бүрдүүлэх хиймэл оюуны зөвлөх', en: 'Step-by-step essay & application preparation tools' },
+    ],
+    externalUrl: 'https://bnx-six.vercel.app/',
+    externalLabel: {
+      mn: 'BNX Сайт руу орох (bnx-six.vercel.app)',
+      en: 'Open BNX 1,000+ University Portal',
+    },
+    deadlineOrMetric: { mn: '1,000+ их сургууль', en: '1,000+ universities' },
+    location: { mn: 'bnx-six.vercel.app', en: 'bnx-six.vercel.app' },
+    actionLabel: { mn: 'Хадгалах', en: 'Save guide' },
+  },
   {
     id: 'hub-learn-1',
     tab: 'learn',
@@ -898,9 +1045,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'NYV Судалгааны Хүрээлэн', en: 'NYV Research Institute' },
     summary: {
-      mn: 'Анкет боловсруулах, тоон мэдээлэлд шинжилгээ хийх, бодлогын зөвлөмж бичих сургалтын модуль.',
-      en: 'Step-by-step training on survey design, quantitative analysis, and writing policy briefs.',
+      mn: 'Анкет, дата шинжилгээ, бодлогын зөвлөмж бичих сургалт.',
+      en: 'Training on survey design, data analysis & policy briefs.',
     },
+    imageUrl: '/src/assets/images/nyv_hero_library_1796134360258.jpg',
+    details: {
+      mn: 'Залуу судлаачдад зориулсан судалгааны асуулга боловсруулах, түүвэр тооцох, үр дүнг шийдвэр гаргагчдад ойлгомжтой графикаар тайлагнах цогц гарын авлага.',
+      en: 'Complete methodology toolkit covering unbiased questionnaire design, sampling, statistical charts, and policy memo drafting.',
+    },
+    eligibility: {
+      mn: 'Судалгаа сонирхдог сурагч, оюутан бүхэнд нээлттэй',
+      en: 'Open to all students and emerging civic researchers',
+    },
+    highlights: [
+      { mn: '8 модуль хичээл ба дата загвар файлууд', en: '8 structured lessons with spreadsheet templates' },
+      { mn: 'Сертификат болон NYV судалгааны багт орох эрх', en: 'Includes completion certificate & NYV analyst pathway' },
+    ],
     deadlineOrMetric: { mn: '8 модуль · Сертификаттай', en: '8 modules · Certified' },
     location: { mn: 'Онлайн сургалт', en: 'Online Self-Paced' },
     actionLabel: { mn: 'Хичээл үзэх', en: 'Start module' },
@@ -915,9 +1075,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Залуучуудын Академи', en: 'Youth Governance Academy' },
     summary: {
-      mn: 'Нийгмийн санаачилга удирдах, оролцогч талуудтай зөвшилцөх практик ур чадвар.',
-      en: 'Practical workshops on leading community initiatives and consensus building.',
+      mn: 'Нийгмийн санаачилга удирдах, зөвшилцөх практик ур чадвар.',
+      en: 'Practical workshops on leading community initiatives.',
     },
+    imageUrl: '/src/assets/images/decision_students_voice_1796663246859.jpg',
+    details: {
+      mn: 'Сургууль болон орон нутгийн клуб, залуучуудын зөвлөл удирдах арга барил, ил тод шийдвэр гаргалт, багийн зөрчил зохицуулах кейс дасгалууд.',
+      en: 'Case-driven modules on running student councils, transparent governance, and stakeholder facilitation.',
+    },
+    eligibility: {
+      mn: 'Клуб, зөвлөл, сайн дурын багийн ахлагч ба гишүүд',
+      en: 'Student club leaders and youth council coordinators',
+    },
+    highlights: [
+      { mn: 'Монголын бодит кейс дээр суурилсан 6 дасгал', en: '6 real Mongolian community leadership case studies' },
+      { mn: 'Сар бүрийн амьд асуулт-хариултын уулзалт', en: 'Monthly live Q&A sessions with civic mentors' },
+    ],
     deadlineOrMetric: { mn: '6 модуль · Практик', en: '6 modules · Practical' },
     location: { mn: 'Онлайн + УБ', en: 'Hybrid' },
     actionLabel: { mn: 'Эхлүүлэх', en: 'Begin course' },
@@ -932,9 +1105,21 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Монголын Мэтгэлцээний Холбоо', en: 'Mongolian Debate Union' },
     summary: {
-      mn: 'Бүтэцтэй үндэслэл дэвшүүлэх, бодлогын мэтгэлцээнд бэлтгэх цуврал хичээл.',
-      en: 'Structured argumentation, rebuttal logic, and policy debate preparation.',
+      mn: 'Нотолгоонд суурилсан мэтгэлцээн ба шүүлтийн бэлтгэл.',
+      en: 'Structured argumentation, rebuttal logic & policy debate.',
     },
+    imageUrl: '/src/assets/images/hub_debate_leadership_1796663246588.jpg',
+    details: {
+      mn: 'Британийн болон Дэлхийн сургуулиудын мэтгэлцээний форматаар нотолгоонд суурилсан аргумент боловсруулах дасгал хичээл.',
+      en: 'Master British Parliamentary and WSDC structures, rebuttal framing, and evidence weighing.',
+    },
+    eligibility: {
+      mn: 'Ахлах ангийн сурагч, оюутан',
+      en: 'High school and university debaters',
+    },
+    highlights: [
+      { mn: '5 видео хичээл + жишээ шүүлтийн задлал', en: '5 video workshops + annotated round breakdowns' },
+    ],
     deadlineOrMetric: { mn: '5 хичээл · Нээлттэй', en: '5 sessions · Open' },
     location: { mn: 'Онлайн', en: 'Online' },
     actionLabel: { mn: 'Суралцах', en: 'Open guide' },
@@ -949,9 +1134,17 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'NYV Харилцааны Төв', en: 'NYV Communications Lab' },
     summary: {
-      mn: 'Саналаа товч, тодорхой илэрхийлэх, сонсгол ба уулзалтад илтгэл тавих дадлага.',
-      en: 'Structuring concise civic speeches and presenting recommendations at public hearings.',
+      mn: 'Олон нийтийн өмнө 3 минутад саналаа илтгэх практик арга.',
+      en: 'Concise civic speeches and pitching at public hearings.',
     },
+    imageUrl: '/src/assets/images/nyv_hero_forum_1796134360031.jpg',
+    details: {
+      mn: '3 минутын дотор асуудлын гол санааг тоон баримттай уялдуулж илтгэх арга зүй ба тайзны айдсыг давах техник.',
+      en: 'Learn the 3-minute evidence-led pitch framework for public forums and council hearings.',
+    },
+    highlights: [
+      { mn: 'Илтгэлийн бүтцийн 4 бэлэн загвар', en: '4 structured speech outlines for civic hearings' },
+    ],
     deadlineOrMetric: { mn: '4 модуль', en: '4 modules' },
     location: { mn: 'Онлайн', en: 'Online' },
     actionLabel: { mn: 'Үзэх', en: 'View guide' },
@@ -966,29 +1159,20 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Иргэний Оролцооны Төв', en: 'Civic Action Hub' },
     summary: {
-      mn: 'Төслийн зорилго тодорхойлох, багийн үүрэг хуваарилах, санхүүжилт босгох загварууд.',
-      en: 'Templates for project scoping, milestone tracking, budgeting, and grant proposals.',
+      mn: 'Төсөл төлөвлөлт, төсөв, грант өргөдлийн бэлэн загварууд.',
+      en: 'Templates for scoping, milestones, budgets & grants.',
     },
+    imageUrl: '/src/assets/images/nyv_news_digital_1796134362424.jpg',
+    details: {
+      mn: 'Грант өргөдлийн маягт бичих, төсвийн хүснэгт гаргах, 7 хоногийн ажлын төлөвлөгөө хөтлөх практик багц.',
+      en: 'Ready-to-use grant application drafts, line-item budget sheets, and milestone trackers.',
+    },
+    highlights: [
+      { mn: '7 татаж авах загвар файл', en: '7 downloadable project & budget templates' },
+    ],
     deadlineOrMetric: { mn: '7 загвар + хичээл', en: '7 templates + lessons' },
     location: { mn: 'Онлайн', en: 'Online' },
     actionLabel: { mn: 'Материал авах', en: 'Get toolkit' },
-  },
-  {
-    id: 'hub-learn-6',
-    tab: 'learn',
-    subCategory: { mn: 'Их сургуульд элсэх', en: 'University application' },
-    title: {
-      mn: 'Дотоод, гадаадын их сургууль ба тэтгэлэгт өргөдлийн чиглүүлэг',
-      en: 'University Application & Scholarship Essay Playbook',
-    },
-    organization: { mn: 'Оюутны Боловсролын Сүлжээ', en: 'Student Advising Network' },
-    summary: {
-      mn: 'Эсээ бичих, тодорхойлох захидал бэлтгэх, ЭЕШ ба олон улсын шалгалтын төлөвлөгөө.',
-      en: 'Guidance on personal statements, recommendation letters, and scholarship interviews.',
-    },
-    deadlineOrMetric: { mn: '10 гарын авлага', en: '10 guides' },
-    location: { mn: 'Улсын хэмжээнд', en: 'Nationwide' },
-    actionLabel: { mn: 'Унших', en: 'Read playbook' },
   },
 
   // ACT (Volunteer, Join a project, Start a project, Find teammates)
@@ -1002,9 +1186,22 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Оюутны Холбоо', en: 'Student Union' },
     summary: {
-      mn: 'Аймаг, дүүргийн сургуулиудаар орж мэргэжил сонголт, тэтгэлгийн зөвлөгөө өгөх сайн дурын багт элсэх.',
-      en: 'Volunteer to host career and scholarship orientation workshops at local schools.',
+      mn: 'Сургуулиудад мэргэжил сонголт, тэтгэлгийн зөвлөгөө өгөх.',
+      en: 'Host career & scholarship workshops at local schools.',
     },
+    imageUrl: '/src/assets/images/hub_community_action_1796663245924.jpg',
+    details: {
+      mn: 'Оюутнууд болон залуу мэргэжилтнүүд төрөлх сургууль болон хөдөө орон нутгийн ахлах ангийн сурагчдад их сургуульд элсэх, тэтгэлэгт бэлтгэх зөвлөгөөг сайн дураар өгнө.',
+      en: 'Mentors visit or connect remotely with high schools to demystify university admissions and career tracks.',
+    },
+    eligibility: {
+      mn: 'Их дээд сургуулийн оюутан, төгсөгчид',
+      en: 'University students and alumni',
+    },
+    highlights: [
+      { mn: 'Улаанбаатар ба 5 аймгийн 32 сургуульд зөвлөгөө өгнө', en: 'Covering 32 schools across UB and 5 aimags' },
+      { mn: 'Сургалтын бэлэн слайд ба гарын авлага олгоно', en: 'Turnkey workshop slides & advisor handbook provided' },
+    ],
     deadlineOrMetric: { mn: '18 сайн дурын ажилтан хэрэгтэй', en: '18 volunteers needed' },
     location: { mn: 'Улаанбаатар ба 5 аймаг', en: 'UB + 5 Provinces' },
     actionLabel: { mn: 'Багт нэгдэх', en: 'Volunteer' },
@@ -1019,9 +1216,21 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Эко Залуучууд ТББ', en: 'Eco Youth Initiative' },
     summary: {
-      mn: 'ЕБС болон их сургуулийн байранд цаас, хуванцар ангилан ялгах цэг байгуулах төсөлд гишүүн авна.',
-      en: 'Join campus coordinators deploying sorting stations across 24 schools.',
+      mn: '24 сургуульд цаас, хуванцар ангилан ялгах цэг байгуулах.',
+      en: 'Deploy recycling stations across 24 school campuses.',
     },
+    imageUrl: '/src/assets/images/nyv_weekly_spotlight_1796134360548.jpg',
+    details: {
+      mn: 'Оролцогч бүр өөрийн сургууль дээр хог ангилан ялгах 3 цэг байгуулж, дахин боловсруулах үйлдвэртэй холбох үйл ажиллагааг хариуцна.',
+      en: 'Each campus coordinator installs sorting bins and sets up weekly pickup links with certified recycling centers.',
+    },
+    eligibility: {
+      mn: 'ЕБС болон их сургуулийн идэвхтэй сурагч, оюутан',
+      en: 'High school and university campus volunteers',
+    },
+    highlights: [
+      { mn: 'Анхан шатны сав, тэмдэглэгээний материалыг үнэгүй нийлүүлнэ', en: 'Sorting bin kits & signage supplied free to school teams' },
+    ],
     deadlineOrMetric: { mn: '34 оролцогч нэгдсэн', en: '34 active members' },
     location: { mn: 'Улаанбаатар, Дархан', en: 'UB, Darkhan' },
     actionLabel: { mn: 'Төсөлд нэгдэх', en: 'Join project' },
@@ -1036,9 +1245,17 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Хангайн Залуу Судлаачид', en: 'Khangai Young Researchers' },
     summary: {
-      mn: 'Өгөгдөл боловсруулагч, дизайнер, орон нутгийн сурвалжлагч 3 гишүүн багт урьж байна.',
-      en: 'Looking for 1 data analyst, 1 UI designer, and 1 regional field coordinator.',
+      mn: 'Өгөгдөл шинжээч, дизайнер, орон нутгийн хамтрагч хайж байна.',
+      en: 'Seeking 1 data analyst, 1 UI designer & 1 field lead.',
     },
+    imageUrl: '/src/assets/images/youth_volunteers_rural_1796663247135.jpg',
+    details: {
+      mn: 'Хангайн бүсийн 12 сумын худгийн усны шинжилгээний дүнг иргэдэд ойлгомжтой нээлттэй газрын зураг болгон гаргах төсөл.',
+      en: 'Open-data civic mapping project visualizing rural well water test metrics across 12 soums.',
+    },
+    highlights: [
+      { mn: 'Хэрэгцээтэй үүрэг: 1 Data Analyst, 1 UI Designer, 1 Field Lead', en: 'Open roles: Data Analyst, UI Designer, Field Coordinator' },
+    ],
     deadlineOrMetric: { mn: '3 орон тоо нээлттэй', en: '3 roles open' },
     location: { mn: 'Хангайн бүс + Зайнаас', en: 'Khangai + Remote' },
     actionLabel: { mn: 'Холбогдох', en: 'Connect team' },
@@ -1055,12 +1272,21 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Номын Анд Төсөл', en: 'BookMate Youth Collective' },
     summary: {
-      mn: '4,200 сурагч цахимаар ном захиалах, хичээлийн материал татах боломжтой болов.',
-      en: 'Enabled 4,200 rural students to search and reserve study materials digitally.',
+      mn: '4,200 сурагч цахимаар ном захиалах боломжтой болсон.',
+      en: '4,200 rural students reached across 14 soum libraries.',
     },
+    imageUrl: '/src/assets/images/youth_volunteers_rural_1796663247135.jpg',
+    details: {
+      mn: 'Оюутны баг 6 сарын хугацаанд Архангай, Өвөрхангайн 14 сумын номын сангийн 28,000 гаруй номыг бүртгэж, сурагчид утаснаасаа ном хайх систем нэвтрүүлжээ.',
+      en: 'Over 6 months, student volunteers cataloged 28,000 physical books across 14 rural libraries into a mobile-friendly archive.',
+    },
+    highlights: [
+      { mn: '28,000+ ном цахим бүртгэлд орсон', en: '28,000+ books cataloged digitally' },
+      { mn: 'Сурагчдын ном уншилтын давтамж 3 дахин өссөн', en: '3x increase in student library borrowing' },
+    ],
     deadlineOrMetric: { mn: '4,200 сурагч хамрагдсан', en: '4,200 students reached' },
     location: { mn: 'Өвөрхангай, Архангай', en: 'Uvurkhangai, Arkhangai' },
-    actionLabel: { mn: 'Тайлан үзэх', en: 'View impact' },
+    actionLabel: { mn: 'Дэмжих', en: 'Endorse impact' },
   },
   {
     id: 'hub-impact-2',
@@ -1072,12 +1298,21 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'NYV Үнэлгээний Алба', en: 'NYV Evaluation Desk' },
     summary: {
-      mn: 'Улсын хэмжээнд хэрэгжсэн 86 залуучуудын төслийн үр дүн, хүрсэн өөрчлөлтийн нэгдсэн баримт.',
-      en: 'Measured outcomes across 86 youth-led civic and environmental projects.',
+      mn: 'Улсын хэмжээнд хэрэгжсэн 86 төслийн үр дүнгийн аудит.',
+      en: 'Measured impact across 86 youth civic projects.',
     },
+    imageUrl: '/src/assets/images/nyv_report_cover_1796134362279.jpg',
+    details: {
+      mn: '19 аймаг, Улаанбаатар хотод залуучуудын хэрэгжүүлсэн 86 төслийн санхүүжилтийн үр ашиг, орон нутгийн бодлогод оруулсан өөрчлөлтийг хөндлөнгийн үнэлгээгээр хэмжсэн тайлан.',
+      en: 'Independent outcome verification of 86 projects across 19 provinces, measuring citizen reach and municipal adoption.',
+    },
+    highlights: [
+      { mn: 'Нийт 64,500 иргэнд шууд хүрсэн үр дүн', en: '64,500 citizens directly impacted' },
+      { mn: '14 төслийн санал аймгийн ИТХ-аар батлагдсан', en: '14 proposals adopted into provincial budgets' },
+    ],
     deadlineOrMetric: { mn: '86 төсөл · 19 аймаг', en: '86 projects · 19 provinces' },
     location: { mn: 'Улсын хэмжээнд', en: 'Nationwide' },
-    actionLabel: { mn: 'Дүн харах', en: 'Read audit' },
+    actionLabel: { mn: 'Хадгалах', en: 'Save report' },
   },
   {
     id: 'hub-impact-3',
@@ -1089,12 +1324,321 @@ export const YOUTH_HUB_ITEMS: YouthHubItem[] = [
     },
     organization: { mn: 'Иргэний Хяналтын Сүлжээ', en: 'Youth Civic Watch' },
     summary: {
-      mn: 'Залуучууд ба эцэг эхчүүдийн мэдээлсэн 38 гэрэлтүүлэггүй уулзварыг дүүргийн төсөвт тусгуулсан.',
-      en: 'Mapped 38 unlit school crossings, securing municipal lighting upgrades for 22 intersections.',
+      mn: 'Мэдээлсэн 38 гэрэлтүүлэггүй уулзвараас 22 нь шийдэгдсэн.',
+      en: '38 crossings mapped; 22 upgraded by city budget.',
     },
+    imageUrl: '/src/assets/images/policy_parliament_youth_1796663246533.jpg',
+    details: {
+      mn: 'Сурагчдын мэдээлсэн аюултай гарцуудын GPS байршил, гэрэл зургийг нэгтгэж хороо, дүүргийн Засаг даргын тамгын газарт албан ёсоор хүргүүлж шийдвэрлүүлсэн жишиг кейс.',
+      en: 'Crowd-mapped dangerous unlit crossings submitted with photo evidence to municipal engineering offices.',
+    },
+    highlights: [
+      { mn: '38 мэдээллээс 22 уулзварын гэрэлтүүлэг шийдэгдсэн', en: '22 of 38 flagged crossings upgraded' },
+    ],
     deadlineOrMetric: { mn: '22 уулзвар шийдэгдсэн', en: '22 crossings fixed' },
     location: { mn: 'Улаанбаатар, Орхон', en: 'Ulaanbaatar, Orkhon' },
-    actionLabel: { mn: 'Асуудал мэдээлэх', en: 'Flag issue' },
+    actionLabel: { mn: 'Дэмжих', en: 'Support issue' },
+  },
+];
+
+export const YOUTH_HUB_SUBCATEGORY_GUIDES: YouthHubSubcategoryGuide[] = [
+  {
+    tab: 'opportunities',
+    subCategory: 'Scholarships',
+    title: {
+      mn: 'Тэтгэлэг ба Их сургуулийн санхүүжилт (Scholarships)',
+      en: 'Scholarships & Financial Aid Directory',
+    },
+    overview: {
+      mn: 'Дотоодын болон дэлхийн шилдэг 1,000+ их дээд сургуулийн тэтгэлэгт хөтөлбөр, онооны шаардлага, эсээ бичих заавар болон хугацааг нэг дороос шүүж харах цогц булан.',
+      en: 'Comprehensive access to domestic stipends and merit/need-based scholarships across 1,000+ global universities, complete with eligibility criteria and application timelines.',
+    },
+    statsLabel: { mn: '1,000+ их сургуулийн тэтгэлэг · BNX холболттой', en: '1,000+ University Aid Records via BNX' },
+    highlights: [
+      { mn: 'Бүрэн болон хэсэгчилсэн төлбөрийн тэтгэлэг (Бакалавр / Магистр)', en: 'Full & partial tuition scholarships (Undergraduate / Graduate)' },
+      { mn: 'BNX платформ дээр 1,000+ их сургуулийн тэтгэлэг хайх боломжтой', en: 'Browse 1,000+ universities & scholarship criteria directly on BNX' },
+      { mn: 'Шаардлагатай шалгалтууд: ЭЕШ, IELTS, TOEFL, SAT, дүнгийн голч', en: 'Standard requirements: GPA, IELTS/TOEFL, SAT, and motivation essays' },
+    ],
+    externalUrl: 'https://bnx-six.vercel.app/',
+    externalLabel: {
+      mn: 'BNX дээр 1,000+ Их сургууль & Тэтгэлэг харах',
+      en: 'Browse 1,000+ Universities on BNX',
+    },
+    imageUrl: '/src/assets/images/hub_scholarships_campus_1796663245291.jpg',
+  },
+  {
+    tab: 'opportunities',
+    subCategory: 'Competitions',
+    title: { mn: 'Уралдаан, тэмцээн (Competitions)', en: 'National & International Competitions' },
+    overview: {
+      mn: 'Бодлогын кейс, олимпиад, хакатон болон судалгааны тэмцээнүүдийн албан ёсны бүртгэл, багийн бүрдүүлэлт ба шагналын сан.',
+      en: 'Official policy case competitions, academic olympiads, hackathons, and research challenges open to Mongolian students.',
+    },
+    statsLabel: { mn: 'Улсын болон бүсийн 14 тэмцээн', en: '14 active national & regional tracks' },
+    highlights: [
+      { mn: 'Ганцаарчилсан болон 3–4 хүний багийн төрлүүд', en: 'Individual and 3–4 member team tracks' },
+      { mn: 'Их сургуулийн элсэлт ба тэтгэлгийн нэмэлт давуу тал', en: 'Verified certificates recognized in university applications' },
+    ],
+  },
+  {
+    tab: 'opportunities',
+    subCategory: 'MUN',
+    title: { mn: 'Model United Nations (MUN)', en: 'Model United Nations (MUN)' },
+    overview: {
+      mn: 'Ахлах анги болон оюутнууд НҮБ-ын хороодын загвар хуралдаанд оролцож дипломат хэлэлцээ, англи хэл дээр илтгэх чадвараа хөгжүүлэх хөтөлбөр.',
+      en: 'Diplomatic simulation conferences building negotiation, resolution drafting, and public speaking skills.',
+    },
+    statsLabel: { mn: '6 хороо · 400+ төлөөлөгч', en: '6 Committees · 400+ annual delegates' },
+    highlights: [
+      { mn: 'Орон нутгийн сурагчдад зориулсан бүртгэлийн хураамжийн хөнгөлөлт', en: 'Fee waivers and travel grants for rural delegates' },
+    ],
+  },
+  {
+    tab: 'opportunities',
+    subCategory: 'Volunteering',
+    title: { mn: 'Сайн дурын ажил (Volunteering)', en: 'National Volunteering Network' },
+    overview: {
+      mn: 'Боловсрол, байгаль орчин, нийгмийн сайн сайхны чиглэлээр сайн дурын цаг хуримтлуулах албан ёсны хөтөлбөрүүд.',
+      en: 'Verified civic volunteering drives across education, environment, and community mentorship.',
+    },
+    statsLabel: { mn: '21 аймаг · Нээлттэй бүртгэл', en: '21 Provinces · Rolling intake' },
+    highlights: [
+      { mn: 'Их сургуульд элсэхэд тооцогдох албан ёсны сайн дурын тодорхойлолт', en: 'Official service hours certification for university applications' },
+    ],
+  },
+  {
+    tab: 'opportunities',
+    subCategory: 'Internships',
+    title: { mn: 'Цалинтай дадлага (Internships)', en: 'Paid Civic & Research Internships' },
+    overview: {
+      mn: 'Төр, судалгааны хүрээлэн болон хувийн хэвшлийн байгууллагуудад залуусыг анхны ажлын туршлагатай болгох дадлагын хөтөлбөр.',
+      en: 'Structured paid fellowships giving students hands-on legislative, data, and policy research experience.',
+    },
+    statsLabel: { mn: '12 долоо хоног · Цалинтай', en: '12-week paid cohorts' },
+    highlights: [
+      { mn: 'Шинэ хуулийн дагуу ажлын туршлагад албан ёсоор тооцогдоно', en: 'Recognized as official work experience under youth labor policy' },
+    ],
+  },
+  {
+    tab: 'opportunities',
+    subCategory: 'Conferences',
+    title: { mn: 'Чуулган, хурал (Conferences)', en: 'Youth Policy Conferences & Forums' },
+    overview: {
+      mn: 'Дотоод болон бүс нутгийн залуучуудын форумд илтгэл хэлэлцүүлэх, шинэ сүлжээ үүсгэх боломжууд.',
+      en: 'Regional youth forums for presenting research, joining panel dialogues, and building peer networks.',
+    },
+    statsLabel: { mn: 'Олон улсын ба дотоодын чуулганууд', en: 'Domestic & East Asia Forums' },
+    highlights: [
+      { mn: 'Шилдэг илтгэгчийн замын болон байрны зардал ивээн тэтгэлэгтэй', en: 'Travel & accommodation sponsorships for accepted speakers' },
+    ],
+  },
+  {
+    tab: 'opportunities',
+    subCategory: 'Youth programs',
+    title: { mn: 'Залуучуудын хөтөлбөр (Youth Programs)', en: 'Youth Leadership Cohorts' },
+    overview: {
+      mn: 'Урт хугацааны менторшип, манлайлал болон орон нутгийн хөгжлийн чадавх бэхжүүлэх хөтөлбөрүүд.',
+      en: 'Multi-month leadership residencies with structured mentorship across all 21 aimags.',
+    },
+    statsLabel: { mn: '6 сарын хөтөлбөр · Бүх аймаг', en: '6-month cohorts · Nationwide' },
+    highlights: [
+      { mn: 'Аймаг бүрээс тэнцүү төлөөлөл сонгон шалгаруулна', en: 'Guaranteed regional representation across Mongolia' },
+    ],
+  },
+  {
+    tab: 'opportunities',
+    subCategory: 'Grants',
+    title: { mn: 'Залуучуудын төслийн грант (Grants)', en: 'Micro-Grants for Youth Projects' },
+    overview: {
+      mn: 'Сургууль, хороо, сумын бодит асуудлыг шийдэх залуучуудын санаачилгад олгох 3–15 сая төгрөгийн санхүүжилт.',
+      en: 'Direct 3M–15M MNT seed funding for youth teams solving tangible local community challenges.',
+    },
+    statsLabel: { mn: '15 сая ₮ хүртэлх санхүүжилт', en: 'Up to 15M MNT per team' },
+    highlights: [
+      { mn: 'Хуулийн этгээд шаардахгүй хялбар өргөдлийн систем', en: 'Simplified student-friendly application without NGO status' },
+    ],
+  },
+  {
+    tab: 'learn',
+    subCategory: 'University application',
+    title: {
+      mn: 'Их сургуульд элсэх бэлтгэл & 1,000+ Сургуулийн Дата (BNX)',
+      en: 'University Application Hub & 1,000+ University Database (BNX)',
+    },
+    overview: {
+      mn: 'Их сургуульд элсэхээр зорьж буй Монгол залуус BNX платформ руу шууд холбогдож дэлхийн 1,000 гаруй их сургуулийн мэдээлэл, элсэлтийн шалгуур, тэтгэлэг болон эсээний зөвлөмжийг нэг дороос авна.',
+      en: 'Direct integration with BNX — empowering Mongolian students applying to universities with 1,000+ university datasets, scholarship filters, and AI essay guidance.',
+    },
+    statsLabel: { mn: '1,000+ их сургуулийн өгөгдөл · BNX', en: '1,000+ Global University Profiles via BNX' },
+    highlights: [
+      { mn: '1,000+ их дээд сургуулийн элсэлтийн оноо, төлбөр, байршлын дата', en: 'Structured admissions data across 1,000+ international universities' },
+      { mn: 'Монгол сурагчдад зориулсан тэтгэлэг ба хугацааны төлөвлөлт', en: 'Scholarship matching and deadline planning for Mongolian applicants' },
+      { mn: 'Хувийн эсээ, тодорхойлох захидал бичих ухаалаг зөвлөгч', en: 'Step-by-step personal statement & application checklist' },
+    ],
+    externalUrl: 'https://bnx-six.vercel.app/',
+    externalLabel: {
+      mn: 'BNX — 1,000+ Их сургуулийн платформ руу орох',
+      en: 'Launch BNX 1,000+ University Platform',
+    },
+    imageUrl: '/src/assets/images/hub_scholarships_campus_1796663245291.jpg',
+  },
+  {
+    tab: 'learn',
+    subCategory: 'Research',
+    title: { mn: 'Бодлогын судалгаа (Research)', en: 'Policy Research & Quantitative Methods' },
+    overview: {
+      mn: 'Тоон ба чанарын судалгааны арга зүй, анкет боловсруулалт, судалгааны өгүүлэл бичих бие даасан модулиуд.',
+      en: 'Self-paced training on survey methodology, data visualization, and writing evidence-based policy briefs.',
+    },
+    statsLabel: { mn: '8 сургалтын модуль', en: '8 practical modules' },
+    highlights: [
+      { mn: 'Бодит судалгааны түүвэр тооцох практик дасгал', en: 'Hands-on exercises with real Mongolian civic datasets' },
+    ],
+  },
+  {
+    tab: 'learn',
+    subCategory: 'Leadership',
+    title: { mn: 'Манлайлал (Leadership)', en: 'Civic Leadership & Facilitation' },
+    overview: {
+      mn: 'Баг бүрдүүлэлт, зөвшилцөл, олон нийтийн санаачилгыг үр дүнтэй удирдах манлайллын практик гарын авлага.',
+      en: 'Field-tested frameworks for student governance, ethical leadership, and consensus facilitation.',
+    },
+    statsLabel: { mn: '6 кейс хичээл', en: '6 leadership workshops' },
+    highlights: [
+      { mn: 'Сургууль ба орон нутгийн зөвлөл удирдах арга барил', en: 'Governance playbooks for student councils and youth clubs' },
+    ],
+  },
+  {
+    tab: 'learn',
+    subCategory: 'Debate',
+    title: { mn: 'Мэтгэлцээн (Debate)', en: 'Parliamentary Debate & Logic' },
+    overview: {
+      mn: 'Нотолгоонд суурилсан маргаан дэвшүүлэх, няцаалт хийх, шүүлтийн шалгуурт нийцүүлэн илтгэх хичээлүүд.',
+      en: 'Structured modules covering British Parliamentary and WSDC argumentation.',
+    },
+    statsLabel: { mn: '5 хичээл · Нээлттэй', en: '5 sessions · Open access' },
+    highlights: [
+      { mn: 'Монгол, англи хэл дээрх жишээ тоглолтын тайлбар', en: 'Annotated bilingual debate round analyses' },
+    ],
+  },
+  {
+    tab: 'learn',
+    subCategory: 'Public speaking',
+    title: { mn: 'Илтгэх урлаг (Public Speaking)', en: 'Public Speaking & Civic Pitching' },
+    overview: {
+      mn: 'Олон нийтийн сонсгол, хурал цуглаан дээр саналаа товч бөгөөд үнэмшилтэй илэрхийлэх дасгал.',
+      en: 'Craft concise, persuasive presentations for public forums and decision-makers.',
+    },
+    statsLabel: { mn: '4 модуль', en: '4 structured modules' },
+    highlights: [
+      { mn: '3 минутын бодлогын илтгэлийн бүтцийн загвар', en: '3-minute policy pitch templates' },
+    ],
+  },
+  {
+    tab: 'learn',
+    subCategory: 'Project management',
+    title: { mn: 'Төслийн удирдлага (Project Management)', en: 'Youth Project Design & Budgeting' },
+    overview: {
+      mn: 'Санаагаа бодит төсөл болгох, төсөв зохиох, эрсдэл тооцоолох, тайлагнах загвар баримтууд.',
+      en: 'Downloadable scoping sheets, milestone trackers, and grant budget templates.',
+    },
+    statsLabel: { mn: '7 бэлэн загвар', en: '7 downloadable templates' },
+    highlights: [
+      { mn: 'Грант болон тэтгэлэгт өргөдөлд шууд ашиглах маягтууд', en: 'Grant-ready timeline and budget spreadsheets' },
+    ],
+  },
+  {
+    tab: 'act',
+    subCategory: 'Volunteer',
+    title: { mn: 'Сайн дурын багт нэгдэх (Volunteer)', en: 'Join Active Volunteer Corps' },
+    overview: {
+      mn: 'Улаанбаатар болон 21 аймагт явагдаж буй боловсрол, байгаль орчны сайн дурын ажлуудад бүртгүүлж оролцох.',
+      en: 'Direct sign-up for active education mentorship and community service deployments.',
+    },
+    statsLabel: { mn: '18 нээлттэй орон тоо', en: '18 active volunteer spots' },
+    highlights: [
+      { mn: 'Бүртгүүлсэн өдрөөс хойш 48 цагийн дотор зохицуулагч холбогдоно', en: 'Coordinator onboarding within 48 hours of registration' },
+    ],
+    imageUrl: '/src/assets/images/hub_community_action_1796663245924.jpg',
+  },
+  {
+    tab: 'act',
+    subCategory: 'Join a project',
+    title: { mn: 'Төсөлд нэгдэх (Join a Project)', en: 'Join Student-Led Projects' },
+    overview: {
+      mn: 'Хэрэгжиж эхэлсэн залуучуудын төслүүдэд өөрийн ур чадвараар хувь нэмэр оруулах боломж.',
+      en: 'Step into ongoing campus and municipal youth initiatives seeking active contributors.',
+    },
+    statsLabel: { mn: '34+ идэвхтэй гишүүн', en: '34+ active contributors' },
+    highlights: [
+      { mn: 'Сургууль, дүүрэг бүрд санаачилгын багт орох нээлттэй бүртгэл', en: 'Open intake across schools and university campuses' },
+    ],
+  },
+  {
+    tab: 'act',
+    subCategory: 'Start a project',
+    title: { mn: 'Шинэ төсөл эхлүүлэх (Start a Project)', en: 'Launch Your Own Youth Initiative' },
+    overview: {
+      mn: 'Орон нутгийн асуудлыг шийдэх шинэ санаачилгаа NYV платформ дээр нийтэлж, багийн гишүүн болон грант татах.',
+      en: 'Publish your initiative directly to NYV to recruit teammates and apply for micro-grant support.',
+    },
+    statsLabel: { mn: 'Шууд нийтлэх боломжтой', en: 'Instant community publishing' },
+    highlights: [
+      { mn: 'Дээрх “Төсөл эхлүүлэх” товчоор шууд үүсгэнэ', en: 'Use the Start a Project button above to publish immediately' },
+    ],
+  },
+  {
+    tab: 'act',
+    subCategory: 'Find teammates',
+    title: { mn: 'Багийн гишүүн олох (Find Teammates)', en: 'Recruit Co-Founders & Teammates' },
+    overview: {
+      mn: 'Төсөл болон тэмцээнд оролцохын тулд өгөгдөл шинжээч, дизайнер, судлаач хамтрагч хайж холбогдох.',
+      en: 'Match with analysts, designers, writers, and regional coordinators for competitions or projects.',
+    },
+    statsLabel: { mn: 'Нээлттэй багийн зарын самбар', en: 'Active team-matching board' },
+    highlights: [
+      { mn: 'Хот болон хөдөө орон нутгийн холимог баг бүрдүүлэлт', en: 'Supports remote cross-province collaboration' },
+    ],
+  },
+  {
+    tab: 'impact',
+    subCategory: 'Youth projects',
+    title: { mn: 'Амжилттай хэрэгжсэн залуучуудын төслүүд', en: 'Verified Youth Project Outcomes' },
+    overview: {
+      mn: 'Сурагчид болон оюутнуудын хэрэгжүүлсэн бодит үр дүн бүхий төслүүдийн туршлага, сургамж ба үзүүлэлт.',
+      en: 'Documented results and measurable community reach from completed youth-led initiatives.',
+    },
+    statsLabel: { mn: '4,200+ сурагчид хүрсэн', en: '4,200+ students directly served' },
+    highlights: [
+      { mn: 'Сум, дүүрэгт дахин хуулбарлан хэрэгжүүлэх боломжтой загвар', en: 'Replicable blueprints for other soums and schools' },
+    ],
+    imageUrl: '/src/assets/images/youth_volunteers_rural_1796663247135.jpg',
+  },
+  {
+    tab: 'impact',
+    subCategory: 'Impact reports',
+    title: { mn: 'Үндэсний нөлөөллийн тайлан (Impact Reports)', en: 'National Civic Impact Audits' },
+    overview: {
+      mn: 'Улсын хэмжээнд хэрэгжсэн залуучуудын санаачилгуудын ил тод аудит ба орон нутгийн төсөвт үзүүлсэн нөлөө.',
+      en: 'Transparent annual audits measuring how youth initiatives influenced local policy and budgets.',
+    },
+    statsLabel: { mn: '86 төсөл · 19 аймаг', en: '86 projects · 19 provinces audited' },
+    highlights: [
+      { mn: 'ИТХ болон сургуулийн удирдлагын шийдвэрт тусгагдсан үр дүн', en: 'Tracks formal policy & budget adoptions' },
+    ],
+  },
+  {
+    tab: 'impact',
+    subCategory: 'Community problems',
+    title: { mn: 'Орон нутгийн асуудал мэдээлэх ба шийдвэрлэлт', en: 'Community Issue Tracking & Resolution' },
+    overview: {
+      mn: 'Сургууль, хороо, сумын тулгамдсан асуудлыг нотолгоотойгоор мэдээлж, шийдвэр гаргагчдад хүргэх бүртгэл.',
+      en: 'Citizen-reported local infrastructure and school safety problems tracked through municipal resolution.',
+    },
+    statsLabel: { mn: '22/38 асуудал шийдэгдсэн', en: '22 of 38 flagged issues resolved' },
+    highlights: [
+      { mn: 'Асуудал бүрийн хариуцсан байгууллага ба шийдвэрлэлтийн явц нээлттэй', en: 'Transparent municipal follow-up status per issue' },
+    ],
   },
 ];
 

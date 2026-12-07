@@ -127,11 +127,29 @@ export interface YouthHubItem {
   title: LocalizedText;
   organization: LocalizedText;
   summary: LocalizedText;
+  details?: LocalizedText;
+  eligibility?: LocalizedText;
+  highlights?: LocalizedText[];
+  externalUrl?: string;
+  externalLabel?: LocalizedText;
   deadlineOrMetric: LocalizedText;
   location: LocalizedText;
   actionLabel: LocalizedText;
+  imageUrl?: string;
   saved?: boolean;
   joined?: boolean;
+}
+
+export interface YouthHubSubcategoryGuide {
+  tab: YouthHubTab;
+  subCategory: string;
+  title: LocalizedText;
+  overview: LocalizedText;
+  statsLabel: LocalizedText;
+  highlights: LocalizedText[];
+  externalUrl?: string;
+  externalLabel?: LocalizedText;
+  imageUrl?: string;
 }
 
 export interface DecisionPulseOption {

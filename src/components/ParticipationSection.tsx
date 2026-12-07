@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, MapPin, Users } from 'lucide-react';
 import type { Language, RegionFilterKey, YouthOrganization } from '../types/portal';
 import { formatNumber } from '../utils/portalLogic';
+import { SafeImage } from './SafeImage';
 
 interface ParticipationSectionProps {
   lang: Language;
@@ -34,40 +35,68 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
     <section
       id="section-participation"
       aria-labelledby="heading-participation"
-      className="w-full py-16 sm:py-20 bg-[#F6EDDC]/35 border-t border-[#E6EAF0]"
+      className="w-full py-14 sm:py-18 bg-[#F6EDDC]/45 border-t border-[#E6EAF0]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-9">
-          <div className="max-w-2xl">
-            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-2">
-              {lang === 'mn' ? 'ЗАЛУУЧУУДЫН ОРОЛЦОО БА ТҮНШЛЭЛ' : 'CIVIC NETWORK & ORGANIZATIONS'}
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+          <div className="max-w-xl">
+            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
+              {lang === 'mn' ? 'ЗАЛУУЧУУДЫН СҮЛЖЭЭ' : 'CIVIC NETWORK'}
             </div>
             <h2
               id="heading-participation"
-              className="font-serif text-[28px] sm:text-[36px] font-semibold leading-[1.15] tracking-tight text-black mb-2.5"
+              className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-black mb-1.5"
             >
               {lang === 'mn'
-                ? 'Залуучуудын байгууллага ба оролцооны сүлжээ'
-                : 'Youth Organizations & Participation Network'}
+                ? 'Залуучуудын байгууллага ба оролцоо'
+                : 'Youth Organizations & Network'}
             </h2>
-            <p className="text-sm sm:text-[15px] text-[#667085] leading-relaxed">
+            <p className="text-sm text-[#667085]">
               {lang === 'mn'
-                ? '21 аймаг, 9 дүүрэгт үйл ажиллагаа явуулж буй залуучуудын зөвлөл, судалгааны холбоодын бүртгэл.'
-                : 'Registered regional youth councils and civic partner networks across Mongolia.'}
+                ? '21 аймаг, 9 дүүргийн залуучуудын зөвлөл, холбоодын бүртгэл.'
+                : 'Regional youth councils and civic partner networks across Mongolia.'}
             </p>
           </div>
 
           <button
             type="button"
             onClick={onOpenAbout}
-            className="px-4 py-2.5 bg-white hover:bg-black text-black hover:text-white border border-[#E6EAF0] hover:border-black text-xs font-bold rounded-xs transition-colors"
+            className="px-4 py-2.5 bg-[#B72429] hover:bg-black text-white text-xs font-bold rounded-xs transition-colors"
           >
-            {lang === 'mn' ? 'НҮЗ-ийн бүтэц, дүрэм' : 'NYV Mandate & Governance'}
+            {lang === 'mn' ? 'НҮЗ-ийн дүрэм' : 'NYV Governance'}
           </button>
         </div>
 
+        {/* 3-Photo Visual Strip */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="aspect-[16/9] rounded-xs overflow-hidden border border-[#E6EAF0]">
+            <SafeImage
+              src="/src/assets/images/youth_volunteers_rural_1796663247135.jpg"
+              alt={lang === 'mn' ? 'Орон нутгийн залуучууд' : 'Rural youth library network'}
+              fallbackTitle="Regional Network"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="aspect-[16/9] rounded-xs overflow-hidden border border-[#E6EAF0]">
+            <SafeImage
+              src="/src/assets/images/hub_community_action_1796663245924.jpg"
+              alt={lang === 'mn' ? 'Сайн дурын ажил' : 'Youth community volunteers'}
+              fallbackTitle="Community Action"
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="aspect-[16/9] rounded-xs overflow-hidden border border-[#E6EAF0]">
+            <SafeImage
+              src="/src/assets/images/nyv_news_regions_1796134361713.jpg"
+              alt={lang === 'mn' ? 'Бүсийн чуулган' : 'Regional youth assembly'}
+              fallbackTitle="Youth Councils"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+
         {/* Minimal Region Filter */}
-        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar pb-2 mb-8 border-b border-[#E6EAF0]">
+        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar pb-2 mb-7 border-b border-[#E6EAF0]">
           {REGION_TABS.map((tab) => {
             const active = regionFilter === tab.key;
             return (
@@ -87,7 +116,7 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
           })}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-[#E6EAF0] border border-[#E6EAF0] rounded-xs gap-px overflow-hidden shadow-[0_8px_24px_-16px_rgba(0,0,0,0.08)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-[#E6EAF0] border border-[#E6EAF0] rounded-xs gap-px overflow-hidden">
           {filtered.map((org) => (
             <article
               key={org.id}

@@ -55,32 +55,32 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
     <section
       id="section-surveys"
       aria-labelledby="heading-surveys"
-      className="w-full py-16 sm:py-20 bg-white"
+      className="w-full py-14 sm:py-18 bg-[#F6EDDC]/40"
     >
       <div className="max-w-[1260px] mx-auto px-4">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-9">
-          <div className="max-w-2xl">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <div className="max-w-xl">
             <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-2">
-              {lang === 'mn' ? 'ОЛОН НИЙТИЙН САНАЛ АСУУЛГА' : 'PUBLIC OPINION & SURVEYS'}
+              {lang === 'mn' ? 'САНАЛ АСУУЛГА' : 'YOUTH SURVEYS'}
             </div>
             <h2
               id="heading-surveys"
-              className="font-serif text-[28px] sm:text-[36px] font-semibold leading-[1.15] tracking-tight text-black mb-2.5"
+              className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-black mb-1.5"
             >
               {lang === 'mn'
                 ? 'Залуучуудын санал асуулга'
                 : 'Youth Surveys & Public Opinion'}
             </h2>
-            <p className="text-sm sm:text-[15px] text-[#667085] leading-relaxed">
+            <p className="text-sm text-[#667085]">
               {lang === 'mn'
-                ? 'Үндэсний бодлого төлөвлөлтөд залуучуудын дуу хоолой, бодит хэрэгцээг тусгах нээлттэй судалгаанууд.'
-                : 'Active nationwide consultations capturing youth perspectives for national policy formulation.'}
+                ? 'Үндэсний бодлогод залуусын дуу хоолойг тусгах нээлттэй судалгаанууд.'
+                : 'Open consultations shaping national youth policy.'}
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#F6EDDC]/65 border border-[#E6EAF0] rounded-xs text-xs font-semibold text-[#667085] tabular-nums">
-            <span>{lang === 'mn' ? 'Идэвхтэй судалгаа:' : 'Active surveys:'}</span>
-            <span className="font-mono font-bold text-black">{surveys.length}</span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#E6EAF0] rounded-xs text-xs font-semibold text-[#667085] tabular-nums">
+            <span>{lang === 'mn' ? 'Нийт:' : 'Active:'}</span>
+            <span className="font-mono font-bold text-[#B72429]">{surveys.length}</span>
           </div>
         </div>
 

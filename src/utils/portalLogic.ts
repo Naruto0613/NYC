@@ -12,6 +12,7 @@ import type {
   SurveyItem,
   SurveyQuestion,
   YouthHubItem,
+  YouthHubSubcategoryGuide,
   YouthHubTab,
   YouthOrganization,
   YouthVoiceOption,
@@ -103,6 +104,11 @@ export function searchPortalContent(
       item.subCategory.en,
       item.summary.mn,
       item.summary.en,
+      item.details?.mn ?? '',
+      item.details?.en ?? '',
+      item.externalLabel?.mn ?? '',
+      item.externalLabel?.en ?? '',
+      item.externalUrl ?? '',
       item.organization.mn,
       item.organization.en,
     ])
@@ -157,6 +163,21 @@ export function filterYouthHubItems(
     if (subCategoryFilter === 'all') return true;
     return item.subCategory.en.toLowerCase() === subCategoryFilter.toLowerCase();
   });
+}
+
+export function getSubcategoryGuide(
+  guides: YouthHubSubcategoryGuide[],
+  tab: YouthHubTab,
+  subCategoryFilter: string
+): YouthHubSubcategoryGuide | null {
+  if (subCategoryFilter === 'all') return null;
+  return (
+    guides.find(
+      (g) =>
+        g.tab === tab &&
+        g.subCategory.toLowerCase() === subCategoryFilter.toLowerCase()
+    ) ?? null
+  );
 }
 
 export function toggleYouthHubJoin(

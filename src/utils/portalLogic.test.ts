@@ -8,6 +8,7 @@ import {
   filterPolicyBillsByStage,
   filterYouthHubItems,
   getPolicyStageIndex,
+  getSubcategoryGuide,
   markSurveyCompleted,
   searchPortalContent,
   toggleYouthHubJoin,
@@ -22,6 +23,7 @@ import {
   REPORTS,
   SURVEYS,
   YOUTH_HUB_ITEMS,
+  YOUTH_HUB_SUBCATEGORY_GUIDES,
   YOUTH_ORGANIZATIONS,
   YOUTH_VOICE_OPTIONS,
 } from '../data/nyvData';
@@ -85,6 +87,47 @@ test('filterYouthHubItems filters by tab and subcategory, and toggleYouthHubJoin
   const targetId = opps[0].id;
   const toggled = toggleYouthHubJoin(YOUTH_HUB_ITEMS, targetId);
   assert.equal(toggled.find((i) => i.id === targetId)?.joined, true);
+});
+
+test('getSubcategoryGuide and searchPortalContent resolve Scholarships, LEARN/ACT/IMPACT guides, and BNX 1000+ university link', () => {
+  const scholarshipGuide = getSubcategoryGuide(
+    YOUTH_HUB_SUBCATEGORY_GUIDES,
+    'opportunities',
+    'Scholarships'
+  );
+  assert.ok(scholarshipGuide);
+  assert.equal(scholarshipGuide.externalUrl, 'https://bnx-six.vercel.app/');
+
+  const uniGuide = getSubcategoryGuide(
+    YOUTH_HUB_SUBCATEGORY_GUIDES,
+    'learn',
+    'University application'
+  );
+  assert.ok(uniGuide);
+  assert.equal(uniGuide.externalUrl, 'https://bnx-six.vercel.app/');
+
+  const actGuide = getSubcategoryGuide(YOUTH_HUB_SUBCATEGORY_GUIDES, 'act', 'Volunteer');
+  assert.ok(actGuide);
+
+  const impactGuide = getSubcategoryGuide(
+    YOUTH_HUB_SUBCATEGORY_GUIDES,
+    'impact',
+    'Youth projects'
+  );
+  assert.ok(impactGuide);
+
+  const bnxSearch = searchPortalContent(
+    '1,000+',
+    NEWS_ITEMS,
+    SURVEYS,
+    REPORTS,
+    YOUTH_ORGANIZATIONS,
+    YOUTH_HUB_ITEMS,
+    POLICY_BILLS
+  );
+  assert.ok(
+    bnxSearch.youthHubItems.some((item) => item.externalUrl === 'https://bnx-six.vercel.app/')
+  );
 });
 
 test('filterPolicyBillsByStage and getPolicyStageIndex map the 5-stage pipeline accurately', () => {

@@ -56,7 +56,7 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
     <section
       id="section-analytics"
       aria-labelledby="heading-analytics"
-      className="w-full py-16 sm:py-20 bg-[#F6EDDC]/35 border-y border-[#E6EAF0]"
+      className="w-full py-16 sm:py-20 bg-white border-y border-[#E6EAF0]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
@@ -98,17 +98,17 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
         </div>
 
         {/* Subtle Demonstration Data Notice */}
-        <div className="flex items-center gap-2.5 px-4 py-2.5 mb-7 bg-white border border-[#E6EAF0] rounded-xs text-xs text-black">
+        <div className="flex items-center gap-2 px-3.5 py-2 mb-6 bg-[#F6EDDC]/55 border border-[#E6EAF0] rounded-xs text-xs text-black">
           <Info className="w-3.5 h-3.5 text-[#B72429] shrink-0" />
           <span>
             {lang === 'mn'
-              ? 'Тайлбар: Доорх үзүүлэлтүүд нь NYV платформын өгөгдөл дүрслэлийг харуулах туршилтын жишээ өгөгдөл (Demonstration Data) болно.'
-              : 'Notice: Metrics and visualizations below represent demonstration sample data until connected to official live survey datasets.'}
+              ? 'Туршилтын өгөгдөл (Demonstration Data)'
+              : 'Demonstration sample dataset'}
           </span>
         </div>
 
         {/* Unified 4-Column Institutional KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 bg-white border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-xs divide-y lg:divide-y-0 lg:divide-x divide-[#E6EAF0] mb-7 shadow-[0_8px_24px_-16px_rgba(0,0,0,0.08)]">
+        <div className="grid grid-cols-2 lg:grid-cols-4 bg-[#F6EDDC]/25 border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-xs divide-y lg:divide-y-0 lg:divide-x divide-[#E6EAF0] mb-7">
           <div className="p-5 sm:p-6">
             <div className="text-[11px] font-semibold text-[#667085] mb-1.5">
               {lang === 'mn' ? 'Нийт бүртгэлтэй оролцогчид' : 'Total Registered Participants'}

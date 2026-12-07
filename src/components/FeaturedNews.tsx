@@ -44,11 +44,14 @@ export const FeaturedNews: React.FC<FeaturedNewsProps> = ({
 
       {/* Top Slide Bar */}
       <div className="relative z-10 flex items-center justify-between px-5 sm:px-8 pt-5 sm:pt-7">
-        <div className="flex items-center gap-3">
-          <span className="text-[11px] font-bold tracking-[0.12em] uppercase text-white bg-[#B72429] px-2.5 py-1 rounded-xs">
+        <div className="flex items-center gap-2.5 text-[11px]">
+          <span className="font-bold tracking-[0.14em] uppercase text-[#F6EDDC]">
             {current.categoryLabel[lang]}
           </span>
-          <span className="hidden sm:inline font-mono text-[11px] tracking-wider text-[#F6EDDC]/90 tabular-nums">
+          <span aria-hidden="true" className="text-white/40">
+            ·
+          </span>
+          <span className="font-mono tracking-wider text-white/80 tabular-nums">
             0{activeIndex + 1} / 0{slides.length}
           </span>
         </div>

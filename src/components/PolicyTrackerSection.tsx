@@ -15,6 +15,7 @@ import {
   getPolicyStageIndex,
   POLICY_STAGE_ORDER,
 } from '../utils/portalLogic';
+import { SafeImage } from './SafeImage';
 
 interface PolicyTrackerSectionProps {
   lang: Language;
@@ -99,37 +100,48 @@ export const PolicyTrackerSection: React.FC<PolicyTrackerSectionProps> = ({
     <section
       id="section-policy-tracker"
       aria-labelledby="heading-policy-tracker"
-      className="w-full py-16 sm:py-20 bg-white"
+      className="w-full py-14 sm:py-18 bg-white"
     >
       <div className="max-w-[1260px] mx-auto px-4">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-9">
-          <div className="max-w-2xl">
-            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-2">
-              {lang === 'mn'
-                ? 'УИХ БА ЗАСГИЙН ГАЗРЫН ЗАЛУУЧУУДЫН ХУУЛЬ, БОДЛОГЫН ХЯНАЛТ'
-                : 'PARLIAMENT & CABINET YOUTH LEGISLATION PIPELINE'}
-            </div>
-            <h2
-              id="heading-policy-tracker"
-              className="font-serif text-[28px] sm:text-[36px] font-semibold leading-[1.15] tracking-tight text-black mb-2.5"
-            >
-              National Youth Policy Tracker
-            </h2>
-            <p className="text-sm sm:text-[15px] text-[#667085] leading-relaxed">
-              {lang === 'mn'
-                ? 'УИХ болон Засгийн газрын залуучуудтай холбоотой хуулийн төслүүдийг 5 шатлалаар хянаж, залуучуудад ойлгомжтой хэлээр тайлбарлана.'
-                : 'Tracking youth-related legislation from proposal through real-world results with clear, plain-language youth impact summaries.'}
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-8 bg-[#F6EDDC]/45 border border-[#E6EAF0] rounded-xs overflow-hidden">
+          <div className="lg:col-span-5 aspect-[16/9] lg:aspect-auto lg:h-full min-h-[200px] overflow-hidden border-b lg:border-b-0 lg:border-r border-[#E6EAF0]">
+            <SafeImage
+              src="/src/assets/images/policy_parliament_youth_1796663246533.jpg"
+              alt={
+                lang === 'mn'
+                  ? 'Төрийн ордон ба залуучуудын иргэний оролцоо'
+                  : 'Mongolian Parliament Square and youth citizens'
+              }
+              fallbackTitle="National Youth Policy Tracker"
+              className="w-full h-full object-cover"
+            />
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#F6EDDC]/65 border border-[#E6EAF0] rounded-xs text-xs font-semibold text-[#667085]">
-            <Scale className="w-4 h-4 text-[#B72429]" />
-            <span className="font-mono tabular-nums text-black font-bold">
-              {bills.length}
-            </span>
-            <span>
-              {lang === 'mn' ? 'хууль, тогтоол хяналтад байна' : 'active bills tracked'}
-            </span>
+          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="max-w-xl">
+              <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-2">
+                {lang === 'mn' ? 'ХУУЛЬ, БОДЛОГЫН ХЯНАЛТ' : 'YOUTH POLICY PIPELINE'}
+              </div>
+              <h2
+                id="heading-policy-tracker"
+                className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-black mb-2"
+              >
+                National Youth Policy Tracker
+              </h2>
+              <p className="text-sm text-[#667085] leading-relaxed">
+                {lang === 'mn'
+                  ? 'УИХ, Засгийн газрын хуулийн явцыг 5 шатлалаар энгийн хэлээр хянана.'
+                  : 'Tracking youth legislation in 5 clear steps with plain-language guides.'}
+              </p>
+            </div>
+
+            <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#E6EAF0] rounded-xs text-xs font-semibold text-[#667085]">
+              <Scale className="w-4 h-4 text-[#B72429]" />
+              <span className="font-mono tabular-nums text-black font-bold">
+                {bills.length}
+              </span>
+              <span>{lang === 'mn' ? 'хууль' : 'bills'}</span>
+            </div>
           </div>
         </div>
 
@@ -177,7 +189,7 @@ export const PolicyTrackerSection: React.FC<PolicyTrackerSectionProps> = ({
             return (
               <article
                 key={bill.id}
-                className="flex flex-col bg-white border border-[#E6EAF0] rounded-xs p-6 sm:p-7 hover:border-black hover:shadow-[0_14px_30px_-18px_rgba(0,0,0,0.16)] transition-all duration-200"
+                className="flex flex-col bg-white border border-[#E6EAF0] rounded-xs p-6 sm:p-7 hover:border-black transition-colors duration-150"
               >
                 {/* Unboxed Metadata Row */}
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] mb-3 pb-3 border-b border-[#E6EAF0]/70">
@@ -242,11 +254,11 @@ export const PolicyTrackerSection: React.FC<PolicyTrackerSectionProps> = ({
                 </div>
 
                 {/* Plain-Language Youth Impact Note */}
-                <div className="bg-[#F6EDDC]/70 border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-xs p-4 sm:p-5 mb-5">
-                  <div className="text-[10.5px] font-bold tracking-[0.08em] uppercase text-[#B72429] mb-1.5">
+                <div className="bg-[#F6EDDC]/75 border border-[#B72429]/20 rounded-xs p-4 mb-5">
+                  <div className="text-[10.5px] font-bold tracking-[0.08em] uppercase text-[#B72429] mb-1">
                     {bill.youthImpactTitle[lang]}
                   </div>
-                  <p className="text-xs sm:text-[13.5px] text-black leading-relaxed">
+                  <p className="text-xs sm:text-[13px] text-black leading-relaxed line-clamp-2">
                     {bill.youthImpactSummary[lang]}
                   </p>
                 </div>
