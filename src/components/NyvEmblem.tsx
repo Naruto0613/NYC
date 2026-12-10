@@ -11,8 +11,8 @@ import React from 'react';
  * Арга 2 (Шууд `<img>` эсвэл `<svg>` кодоор):
  *   Доорх return хэсэгт `<img src={...} />` эсвэл өөрийн `<svg>...</svg>` кодыг шууд бичнэ.
  */
-export const CUSTOM_LOGO_LIGHT: string | null = null; // Жишээ: '/logo.png'
-export const CUSTOM_LOGO_DARK: string | null = null;  // Жишээ: '/logo-white.png'
+export const CUSTOM_LOGO_LIGHT: string | null = "/logo.png"; // Жишээ: '/logo.png'
+export const CUSTOM_LOGO_DARK: string | null = "/logo.png";  // Жишээ: '/logo-white.png'
 
 interface NyvEmblemProps {
   variant?: 'light' | 'dark';
