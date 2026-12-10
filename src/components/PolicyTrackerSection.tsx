@@ -1,295 +1,464 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
-  Check,
   CheckCircle2,
+  Edit3,
+  LogIn,
   MessageSquarePlus,
+  Plus,
   Scale,
+  ThumbsDown,
   ThumbsUp,
   X,
 } from 'lucide-react';
-import type { Language, PolicyBill, PolicyStageKey } from '../types/portal';
 import {
-  filterPolicyBillsByStage,
-  formatNumber,
-  getPolicyStageIndex,
-  POLICY_STAGE_ORDER,
-} from '../utils/portalLogic';
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import type { Language, PolicyBill, PolicyFocusKey } from '../types/portal';
+import { filterPolicyBillsByFocus, formatNumber } from '../utils/portalLogic';
+import {
+  createPolicyComment,
+  fetchPolicyComments,
+  type MemberAgeGroup,
+  type PolicyCommentRecord,
+} from '../services/userService';
 import { SafeImage } from './SafeImage';
 
 interface PolicyTrackerSectionProps {
   lang: Language;
   bills: PolicyBill[];
   supportedBillIds: string[];
+  concernedBillIds: string[];
   onToggleSupportBill: (billId: string) => void;
+  onToggleConcernBill: (billId: string) => void;
   selectedBill: PolicyBill | null;
   onSelectBill: (bill: PolicyBill | null) => void;
+  focusFilter: PolicyFocusKey | 'all';
+  onFocusFilterChange: (focus: PolicyFocusKey | 'all') => void;
+  currentUserUid?: string | null;
+  currentUserName?: string | null;
+  currentUserAgeGroup?: MemberAgeGroup;
+  onRequireAuth?: () => void;
+  isAdmin?: boolean;
+  onAdminAdd?: () => void;
+  onAdminEdit?: (billId: string) => void;
 }
 
-const STAGE_META: Record<
-  PolicyStageKey,
-  { mn: string; en: string; shortMn: string; shortEn: string }
-> = {
-  proposed: {
-    mn: 'Төсөл өргөн барьсан',
-    en: 'Bill proposed',
-    shortMn: 'Өргөн барьсан',
-    shortEn: 'Proposed',
-  },
-  discussion: {
-    mn: 'Хэлэлцүүлэг',
-    en: 'Discussion',
-    shortMn: 'Хэлэлцүүлэг',
-    shortEn: 'Discussion',
-  },
-  passed: {
-    mn: 'Батлагдсан',
-    en: 'Passed',
-    shortMn: 'Батлагдсан',
-    shortEn: 'Passed',
-  },
-  implementation: {
-    mn: 'Хэрэгжилт',
-    en: 'Implementation',
-    shortMn: 'Хэрэгжилт',
-    shortEn: 'Implementation',
-  },
-  result: {
-    mn: 'Үр дүн',
-    en: 'Result',
-    shortMn: 'Үр дүн',
-    shortEn: 'Result',
-  },
-};
+const FOCUS_META: {
+  key: PolicyFocusKey | 'all';
+  mn: string;
+  en: string;
+}[] = [
+  { key: 'all', mn: 'Бүх хууль', en: 'All Laws' },
+  { key: 'under_18', mn: '-18 насныханд', en: 'Under-18 Focus' },
+  { key: 'youth_18_25', mn: '18–25 нас · Ажил', en: 'Ages 18–25 · Jobs' },
+  { key: 'young_families', mn: 'Залуу гэр бүл', en: 'Young Families' },
+  { key: 'digital_education', mn: 'Боловсрол & Цахим', en: 'Education & Digital' },
+];
 
 export const PolicyTrackerSection: React.FC<PolicyTrackerSectionProps> = ({
   lang,
   bills,
   supportedBillIds,
+  concernedBillIds,
   onToggleSupportBill,
+  onToggleConcernBill,
   selectedBill,
   onSelectBill,
+  focusFilter,
+  onFocusFilterChange,
+  currentUserUid = null,
+  currentUserName = null,
+  currentUserAgeGroup = '18_25',
+  onRequireAuth,
+  isAdmin = false,
+  onAdminAdd,
+  onAdminEdit,
 }) => {
-  const [stageFilter, setStageFilter] = useState<PolicyStageKey | 'all'>('all');
   const [commentInput, setCommentInput] = useState('');
   const [commentsByBill, setCommentsByBill] = useState<
-    Record<string, { author: string; text: string; createdAt: string }[]>
+    Record<string, PolicyCommentRecord[]>
   >({});
+  const [loadingComments, setLoadingComments] = useState(false);
+  const [submittingComment, setSubmittingComment] = useState(false);
 
-  const visibleBills = filterPolicyBillsByStage(bills, stageFilter);
+  const visibleBills = filterPolicyBillsByFocus(bills, focusFilter);
 
-  const handleSubmitComment = (e: React.FormEvent, billId: string) => {
+  const lawChartData = useMemo(
+    () =>
+      visibleBills.slice(0, 6).map((b) => ({
+        name:
+          b.title[lang].length > 22
+            ? `${b.title[lang].slice(0, 20)}…`
+            : b.title[lang],
+        supporters: b.supportersCount,
+        concerns: b.concernCount,
+      })),
+    [visibleBills, lang]
+  );
+
+  useEffect(() => {
+    if (!selectedBill) return;
+    let active = true;
+    setLoadingComments(true);
+    fetchPolicyComments(selectedBill.id)
+      .then((records) => {
+        if (active) {
+          setCommentsByBill((prev) => ({ ...prev, [selectedBill.id]: records }));
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingComments(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedBill]);
+
+  const handleSubmitComment = async (e: React.FormEvent, billId: string) => {
     e.preventDefault();
+    if (!currentUserUid) {
+      onRequireAuth?.();
+      return;
+    }
     const trimmed = commentInput.trim();
     if (!trimmed) return;
-    setCommentsByBill((prev) => ({
-      ...prev,
-      [billId]: [
-        ...(prev[billId] ?? []),
-        {
-          author: lang === 'mn' ? 'Иргэний санал' : 'Youth Citizen Input',
-          text: trimmed,
-          createdAt: lang === 'mn' ? 'Дөнгөж сая' : 'Just now',
-        },
-      ],
-    }));
-    setCommentInput('');
+
+    setSubmittingComment(true);
+    try {
+      const created = await createPolicyComment({
+        billId,
+        authorUid: currentUserUid,
+        authorName: currentUserName || 'NYV Гишүүн',
+        ageGroup: currentUserAgeGroup,
+        text: trimmed,
+      });
+      setCommentsByBill((prev) => ({
+        ...prev,
+        [billId]: [created, ...(prev[billId] ?? [])],
+      }));
+      setCommentInput('');
+    } finally {
+      setSubmittingComment(false);
+    }
   };
 
   return (
     <section
       id="section-policy-tracker"
       aria-labelledby="heading-policy-tracker"
-      className="w-full py-14 sm:py-18 bg-white"
+      className="w-full py-14 sm:py-18 bg-[#EAE7DF] border-b border-[#D8D3C8]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mb-8 bg-[#F6EDDC]/45 border border-[#E6EAF0] rounded-xs overflow-hidden">
-          <div className="lg:col-span-5 aspect-[16/9] lg:aspect-auto lg:h-full min-h-[200px] overflow-hidden border-b lg:border-b-0 lg:border-r border-[#E6EAF0]">
-            <SafeImage
-              src="/src/assets/images/policy_parliament_youth_1796663246533.jpg"
-              alt={
-                lang === 'mn'
-                  ? 'Төрийн ордон ба залуучуудын иргэний оролцоо'
-                  : 'Mongolian Parliament Square and youth citizens'
-              }
-              fallbackTitle="National Youth Policy Tracker"
-              className="w-full h-full object-cover"
-            />
-          </div>
-
-          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4">
-            <div className="max-w-xl">
-              <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-2">
-                {lang === 'mn' ? 'ХУУЛЬ, БОДЛОГЫН ХЯНАЛТ' : 'YOUTH POLICY PIPELINE'}
-              </div>
-              <h2
-                id="heading-policy-tracker"
-                className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-black mb-2"
-              >
-                National Youth Policy Tracker
-              </h2>
-              <p className="text-sm text-[#667085] leading-relaxed">
-                {lang === 'mn'
-                  ? 'УИХ, Засгийн газрын хуулийн явцыг 5 шатлалаар энгийн хэлээр хянана.'
-                  : 'Tracking youth legislation in 5 clear steps with plain-language guides.'}
-              </p>
+        {/* Top Banner + Support vs Risk Visual Chart */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch mb-8">
+          <div className="lg:col-span-7 bg-white border border-[#E2DFD7] rounded-2xl overflow-hidden grid grid-cols-1 sm:grid-cols-12 shadow-[0_1px_3px_rgba(11,19,43,0.04)]">
+            <div className="sm:col-span-5 min-h-[190px] overflow-hidden border-b sm:border-b-0 sm:border-r border-[#E2DFD7]">
+              <SafeImage
+                src="/src/assets/images/policy_parliament_youth_1796663246533.jpg"
+                alt={
+                  lang === 'mn'
+                    ? 'Төрийн ордон ба залуучуудын иргэний оролцоо'
+                    : 'Mongolian Parliament Square and youth citizens'
+                }
+                fallbackTitle="National Youth Policy Tracker"
+                className="w-full h-full object-cover"
+              />
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#E6EAF0] rounded-xs text-xs font-semibold text-[#667085]">
-              <Scale className="w-4 h-4 text-[#B72429]" />
-              <span className="font-mono tabular-nums text-black font-bold">
-                {bills.length}
+            <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
+              <div>
+                <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
+                  {lang === 'mn'
+                    ? 'МОНГОЛ УЛСЫН БОДИТ ХУУЛИУД · -18 НАСНЫ ХЯНАЛТ'
+                    : 'MONGOLIAN STATUTES · PROS & CONS'}
+                </div>
+                <h2
+                  id="heading-policy-tracker"
+                  className="font-serif text-[25px] sm:text-[30px] font-semibold leading-[1.15] tracking-tight text-[#0B132B] mb-2"
+                >
+                  National Youth Policy Tracker
+                </h2>
+                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                  {lang === 'mn'
+                    ? 'Монгол Улсын хүчин төгөлдөр хуулиудын залуус ба -18 насныханд үзүүлэх давуу, сул тал.'
+                    : 'Real Mongolian laws evaluated for youth & under-18 pros and risks.'}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl text-xs font-semibold text-[#475569] whitespace-nowrap">
+                  <Scale className="w-4 h-4 text-[#B72429]" />
+                  <span className="font-mono tabular-nums text-[#0B132B] font-bold">
+                    {bills.length}
+                  </span>
+                  <span>{lang === 'mn' ? 'хууль' : 'laws'}</span>
+                </div>
+
+                {isAdmin && onAdminAdd && (
+                  <button
+                    type="button"
+                    onClick={onAdminAdd}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0B132B] hover:bg-[#B72429] text-[#D4943A] hover:text-white text-xs font-bold rounded-xl transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{lang === 'mn' ? 'Хууль нэмэх' : 'Add Law'}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Right 5 Columns: Support vs Risk Comparison Chart */}
+          <div className="lg:col-span-5 bg-[#0B132B] text-white border border-[#1E293B] rounded-2xl p-5 flex flex-col justify-between shadow-md">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#D4943A]">
+                {lang === 'mn'
+                  ? 'ХУУЛИЙН ДАВУУ VS СУЛ САНАЛ'
+                  : 'LAW PROS VS RISK RATIO'}
               </span>
-              <span>{lang === 'mn' ? 'хууль' : 'bills'}</span>
+              <span className="font-mono text-[11px] text-white/65">
+                {lang === 'mn' ? 'Оролцогчдын дүн' : 'Votes'}
+              </span>
+            </div>
+
+            <div className="h-[190px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={lawChartData}
+                  layout="vertical"
+                  margin={{ top: 2, right: 12, left: 4, bottom: 2 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="rgba(255,255,255,0.1)"
+                    horizontal={false}
+                  />
+                  <XAxis
+                    type="number"
+                    allowDecimals={false}
+                    tick={{ fill: '#94A3B8', fontSize: 10 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={126}
+                    tick={{ fill: '#F8FAFC', fontSize: 10.5, fontWeight: 600 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#0B132B',
+                      borderColor: '#334155',
+                      color: '#FFFFFF',
+                      fontSize: '11px',
+                      borderRadius: '10px',
+                    }}
+                  />
+                  <Legend wrapperStyle={{ fontSize: '10.5px' }} />
+                  <Bar
+                    dataKey="supporters"
+                    name={lang === 'mn' ? 'Давуу талтай' : 'Support'}
+                    stackId="a"
+                    fill="#10B981"
+                    radius={[0, 0, 0, 0]}
+                    maxBarSize={16}
+                  />
+                  <Bar
+                    dataKey="concerns"
+                    name={lang === 'mn' ? 'Сул тал их' : 'Flag Risk'}
+                    stackId="a"
+                    fill="#B72429"
+                    radius={[0, 4, 4, 0]}
+                    maxBarSize={16}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
         </div>
 
-        {/* 5-Stage Minimal Filter Strip */}
-        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar pb-2 mb-8 border-b border-[#E6EAF0]">
-          <button
-            type="button"
-            onClick={() => setStageFilter('all')}
-            className={`pb-2 text-xs font-bold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
-              stageFilter === 'all'
-                ? 'text-[#B72429] border-[#B72429]'
-                : 'text-[#667085] border-transparent hover:text-black'
-            }`}
-          >
-            {lang === 'mn' ? 'Бүх үе шат' : 'All Stages'}
-          </button>
-
-          {POLICY_STAGE_ORDER.map((stage, idx) => {
-            const active = stageFilter === stage;
+        {/* Age & Topic Focus Filter Strip */}
+        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar pb-2 mb-8 border-b border-[#CFC9BC]">
+          {FOCUS_META.map((item, idx) => {
+            const active = focusFilter === item.key;
             return (
               <button
-                key={stage}
+                key={item.key}
                 type="button"
-                onClick={() => setStageFilter(stage)}
+                onClick={() => onFocusFilterChange(item.key)}
                 className={`pb-2 text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors inline-flex items-center gap-1.5 ${
                   active
-                    ? 'text-[#B72429] border-[#B72429]'
-                    : 'text-[#667085] border-transparent hover:text-black'
+                    ? 'text-[#B72429] border-[#B72429] font-bold'
+                    : 'text-[#475569] border-transparent hover:text-[#0B132B]'
                 }`}
               >
                 <span className="font-mono text-[10.5px] opacity-75">0{idx + 1}</span>
-                <span>{STAGE_META[stage].en}</span>
+                <span>{item[lang]}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Bills Grid */}
+        {/* Bills Grid: Pros vs Cons + Under-18 Impact */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {visibleBills.map((bill) => {
-            const stageIndex = getPolicyStageIndex(bill.stage);
             const isSupported = supportedBillIds.includes(bill.id);
-            const displaySupporters = bill.supportersCount + (isSupported ? 1 : 0);
+            const isConcerned = concernedBillIds.includes(bill.id);
+            const displaySupporters = bill.supportersCount;
+            const displayConcerns = bill.concernCount;
 
             return (
               <article
                 key={bill.id}
-                className="flex flex-col bg-white border border-[#E6EAF0] rounded-xs p-6 sm:p-7 hover:border-black transition-colors duration-150"
+                data-testid={`policy-bill-${bill.id}`}
+                className="flex flex-col bg-white border border-[#E2DFD7] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(11,19,43,0.04)] hover:border-[#0B132B] transition-colors duration-150"
               >
                 {/* Unboxed Metadata Row */}
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] mb-3 pb-3 border-b border-[#E6EAF0]/70">
-                  <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569] mb-3 pb-3 border-b border-[#E2DFD7]">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-mono font-bold text-[#B72429]">{bill.billCode}</span>
-                    <span className="mx-1.5">·</span>
-                    <span className="font-semibold text-black">{bill.institution[lang]}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-semibold text-[#0B132B]">{bill.institution[lang]}</span>
+                    <span aria-hidden="true">·</span>
+                    <span
+                      className={`font-semibold ${
+                        bill.under18Relevance === 'high' ? 'text-[#B72429]' : 'text-[#475569]'
+                      }`}
+                    >
+                      {bill.targetAgeGroup[lang]}
+                    </span>
                   </div>
-                  <span className="font-mono text-[11px] tabular-nums">{bill.updatedAt}</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[11px] tabular-nums">{bill.updatedAt}</span>
+                    {isAdmin && onAdminEdit && (
+                      <button
+                        type="button"
+                        onClick={() => onAdminEdit(bill.id)}
+                        aria-label="Edit law"
+                        className="p-1 text-[#0B132B] hover:text-[#B72429]"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                <h3 className="font-serif text-[20px] font-semibold leading-snug text-black mb-5">
+                <h3 className="font-serif text-[20px] font-semibold leading-snug text-[#0B132B] mb-2">
                   {bill.title[lang]}
                 </h3>
 
-                {/* Architectural 5-Stage Numbered Stepper */}
-                <div className="mb-6">
-                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-                    {POLICY_STAGE_ORDER.map((step, idx) => {
-                      const completed = idx < stageIndex;
-                      const current = idx === stageIndex;
-                      return (
-                        <div key={step} className="space-y-2">
-                          <div className="flex items-center gap-1">
-                            <span
-                              className={`w-5 h-5 inline-flex items-center justify-center font-mono text-[10px] font-bold rounded-xs shrink-0 ${
-                                current
-                                  ? 'bg-[#B72429] text-white'
-                                  : completed
-                                  ? 'bg-black text-white'
-                                  : 'bg-[#F6EDDC]/65 text-[#667085]'
-                              }`}
-                            >
-                              {completed ? <Check className="w-3 h-3" /> : idx + 1}
-                            </span>
-                            <div
-                              className={`h-[2px] flex-1 ${
-                                current
-                                  ? 'bg-[#B72429]'
-                                  : completed
-                                  ? 'bg-black'
-                                  : 'bg-[#E6EAF0]'
-                              }`}
-                            />
-                          </div>
-                          <div
-                            className={`text-[10.5px] leading-tight truncate ${
-                              current
-                                ? 'font-bold text-[#B72429]'
-                                : completed
-                                ? 'font-semibold text-black'
-                                : 'text-[#667085]'
-                            }`}
-                            title={STAGE_META[step].en}
-                          >
-                            {lang === 'mn' ? STAGE_META[step].shortMn : STAGE_META[step].shortEn}
-                          </div>
-                        </div>
-                      );
-                    })}
+                <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed mb-5 line-clamp-2">
+                  {bill.youthImpactSummary[lang]}
+                </p>
+
+                {/* Pros & Cons 2-Column Comparison */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+                  {/* Pros */}
+                  <div className="bg-[#ECFDF5]/65 border border-[#A7F3D0] rounded-xl p-3.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#065F46] mb-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+                      <span>{lang === 'mn' ? 'Давуу тал (Pros)' : 'Pros'}</span>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {bill.pros.slice(0, 2).map((pro, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2 text-xs text-[#0B132B] leading-relaxed"
+                        >
+                          <span className="font-mono font-bold text-[#059669] shrink-0">+</span>
+                          <span>{pro[lang]}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* Cons */}
+                  <div className="bg-[#FEF2F2]/65 border border-[#FECACA] rounded-xl p-3.5">
+                    <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#B72429] mb-2">
+                      <AlertTriangle className="w-3.5 h-3.5 text-[#B72429] shrink-0" />
+                      <span>{lang === 'mn' ? 'Сул тал (Cons)' : 'Cons'}</span>
+                    </div>
+                    <ul className="space-y-1.5">
+                      {bill.cons.slice(0, 2).map((con, idx) => (
+                        <li
+                          key={idx}
+                          className="flex items-start gap-2 text-xs text-[#0B132B] leading-relaxed"
+                        >
+                          <span className="font-mono font-bold text-[#B72429] shrink-0">−</span>
+                          <span>{con[lang]}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
 
-                {/* Plain-Language Youth Impact Note */}
-                <div className="bg-[#F6EDDC]/75 border border-[#B72429]/20 rounded-xs p-4 mb-5">
+                {/* Under-18 Specific Note */}
+                <div className="bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl p-3.5 mb-5">
                   <div className="text-[10.5px] font-bold tracking-[0.08em] uppercase text-[#B72429] mb-1">
-                    {bill.youthImpactTitle[lang]}
+                    {lang === 'mn'
+                      ? '-18 насныханд нөлөөлөх байдал'
+                      : 'Under-18 Impact'}
                   </div>
-                  <p className="text-xs sm:text-[13px] text-black leading-relaxed line-clamp-2">
-                    {bill.youthImpactSummary[lang]}
+                  <p className="text-xs text-[#0B132B] leading-relaxed">
+                    {bill.under18Impact[lang]}
                   </p>
                 </div>
 
                 {/* Card Footer Actions */}
-                <div className="mt-auto pt-4 border-t border-[#E6EAF0] flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => onToggleSupportBill(bill.id)}
-                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs text-xs font-bold border transition-colors ${
-                      isSupported
-                        ? 'bg-[#B72429] text-white border-[#B72429]'
-                        : 'bg-white text-black border-[#E6EAF0] hover:border-black'
-                    }`}
-                  >
-                    <ThumbsUp className="w-3.5 h-3.5" />
-                    <span className="font-mono tabular-nums">
-                      {formatNumber(displaySupporters, lang)}
-                    </span>
-                    <span>{lang === 'mn' ? 'Дэмжих' : 'Support'}</span>
-                  </button>
+                <div className="mt-auto pt-4 border-t border-[#E2DFD7] flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onToggleSupportBill(bill.id)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap ${
+                        isSupported
+                          ? 'bg-[#0B132B] text-white border-[#0B132B]'
+                          : 'bg-white text-[#0B132B] border-[#E2DFD7] hover:border-[#0B132B]'
+                      }`}
+                    >
+                      <ThumbsUp className="w-3.5 h-3.5" />
+                      <span className="font-mono tabular-nums">
+                        {formatNumber(displaySupporters, lang)}
+                      </span>
+                      <span>{lang === 'mn' ? 'Давуу талтай' : 'Support'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onToggleConcernBill(bill.id)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors whitespace-nowrap ${
+                        isConcerned
+                          ? 'bg-[#B72429] text-white border-[#B72429]'
+                          : 'bg-white text-[#475569] border-[#E2DFD7] hover:border-[#B72429] hover:text-[#B72429]'
+                      }`}
+                    >
+                      <ThumbsDown className="w-3.5 h-3.5" />
+                      <span className="font-mono tabular-nums">
+                        {formatNumber(displayConcerns, lang)}
+                      </span>
+                      <span>{lang === 'mn' ? 'Сул тал их' : 'Flag Risk'}</span>
+                    </button>
+                  </div>
 
                   <button
                     type="button"
                     onClick={() => onSelectBill(bill)}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-black hover:text-[#B72429] transition-colors"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0B132B] hover:text-[#B72429] transition-colors whitespace-nowrap"
                   >
                     <span>
-                      {lang === 'mn'
-                        ? 'Дэлгэрэнгүй / Тайлбар үзэх'
-                        : 'Details & Plain Guide'}
+                      {lang === 'mn' ? 'Дэлгэрэнгүй' : 'Full Analysis'}
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#B72429]" />
                   </button>
@@ -300,164 +469,221 @@ export const PolicyTrackerSection: React.FC<PolicyTrackerSectionProps> = ({
         </div>
       </div>
 
-      {/* Policy Detail Modal */}
+      {/* Policy Detail Modal: Complete Pros, Cons, Under-18 Analysis & Real Firestore Comments */}
       {selectedBill && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B132B]/75 backdrop-blur-[2px] p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="policy-modal-title"
         >
-          <div className="w-full max-w-2xl bg-white border border-[#E6EAF0] rounded shadow-lg max-h-[88vh] flex flex-col overflow-hidden">
-            <div className="px-6 py-4 bg-[#F6EDDC] border-b border-[#E6EAF0] flex items-center justify-between gap-4">
-              <div className="text-xs text-[#667085]">
-                <span className="font-mono font-bold text-[#B72429]">
+          <div className="w-full max-w-3xl bg-white border border-[#E2DFD7] rounded-2xl shadow-xl max-h-[88vh] flex flex-col overflow-hidden">
+            <div className="px-6 py-4 bg-[#0B132B] text-white flex items-center justify-between gap-4">
+              <div className="text-xs text-white/80">
+                <span className="font-mono font-bold text-[#D4943A]">
                   {selectedBill.billCode}
                 </span>
                 <span className="mx-1.5">·</span>
-                <span className="font-semibold text-black">
+                <span className="font-semibold text-white">
                   {selectedBill.institution[lang]}
                 </span>
                 <span className="mx-1.5">·</span>
-                <span className="tabular-nums">{selectedBill.updatedAt}</span>
+                <span className="font-semibold text-[#FCA5A5]">
+                  {selectedBill.targetAgeGroup[lang]}
+                </span>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectBill(null)}
                 aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
-                className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-white text-black"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-lg hover:bg-white/10 text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-5">
-              <h3
-                id="policy-modal-title"
-                className="text-xl font-bold text-black leading-snug"
-              >
-                {selectedBill.title[lang]}
-              </h3>
-
-              {/* Full 5-Step Stage Timeline */}
-              <div className="border border-[#E6EAF0] rounded p-4">
-                <div className="text-xs font-bold text-black mb-3">
-                  {lang === 'mn' ? 'Хууль тогтоох 5 шатлал' : '5-Stage Legislative Pipeline'}
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
-                  {POLICY_STAGE_ORDER.map((step, idx) => {
-                    const currentIdx = getPolicyStageIndex(selectedBill.stage);
-                    const done = idx < currentIdx;
-                    const active = idx === currentIdx;
-                    return (
-                      <div
-                        key={step}
-                        className={`p-2.5 rounded border text-xs ${
-                          active
-                            ? 'bg-[#B72429] text-white border-[#B72429]'
-                            : done
-                            ? 'bg-black text-white border-black'
-                            : 'bg-white text-[#667085] border-[#E6EAF0]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="font-mono text-[10px]">0{idx + 1}</span>
-                          {done && <Check className="w-3.5 h-3.5" />}
-                          {active && <CheckCircle2 className="w-3.5 h-3.5" />}
-                        </div>
-                        <div className="font-bold leading-tight">
-                          {STAGE_META[step][lang]}
-                        </div>
-                        <div className="text-[10px] opacity-80 mt-0.5">
-                          {STAGE_META[step].en}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Plain Language Explainer */}
-              <div className="bg-[#F6EDDC] border border-[#E6EAF0] rounded p-4">
-                <div className="text-xs font-extrabold text-[#B72429] mb-1.5">
-                  {selectedBill.youthImpactTitle[lang]}
-                </div>
-                <p className="text-sm text-black leading-relaxed mb-3">
-                  {selectedBill.youthImpactSummary[lang]}
-                </p>
-                <p className="text-xs text-[#667085] leading-relaxed">
+            <div className="p-6 overflow-y-auto space-y-5 bg-[#FAF9F6]">
+              <div>
+                <h3
+                  id="policy-modal-title"
+                  className="font-serif text-xl sm:text-2xl font-semibold text-[#0B132B] leading-snug mb-2"
+                >
+                  {selectedBill.title[lang]}
+                </h3>
+                <p className="text-sm text-[#475569] leading-relaxed">
                   {selectedBill.details[lang]}
                 </p>
               </div>
 
-              {/* Key Changes */}
+              {/* Under-18 Dedicated Impact Highlight */}
+              <div className="bg-white border border-[#E2DFD7] rounded-xl p-4">
+                <div className="text-xs font-extrabold text-[#B72429] mb-1.5">
+                  {lang === 'mn'
+                    ? '-18 насныханд (Өсвөр үе, ЕБС-ийн сурагчдад) үзүүлэх шууд нөлөө'
+                    : 'Direct Impact on Under-18 Youth & Secondary Students'}
+                </div>
+                <p className="text-sm text-[#0B132B] leading-relaxed">
+                  {selectedBill.under18Impact[lang]}
+                </p>
+              </div>
+
+              {/* Full Side-by-Side Pros & Cons */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="border border-[#A7F3D0] rounded-xl p-4 bg-[#ECFDF5]/60">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#065F46] mb-3 pb-2 border-b border-[#A7F3D0]">
+                    <CheckCircle2 className="w-4 h-4 text-[#059669]" />
+                    <span>
+                      {lang === 'mn' ? 'Хуулийн давуу талууд (Pros)' : 'Key Pros for Youth'}
+                    </span>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {selectedBill.pros.map((pro, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0B132B] leading-relaxed"
+                      >
+                        <span className="font-mono font-bold text-[#059669] shrink-0">+</span>
+                        <span>{pro[lang]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="border border-[#FECACA] rounded-xl p-4 bg-[#FEF2F2]/60">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#B72429] mb-3 pb-2 border-b border-[#FECACA]">
+                    <AlertTriangle className="w-4 h-4 text-[#B72429]" />
+                    <span>
+                      {lang === 'mn'
+                        ? 'Сул тал ба Анхаарах эрсдэл (Cons)'
+                        : 'Cons, Gaps & Under-18 Risks'}
+                    </span>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {selectedBill.cons.map((con, idx) => (
+                      <li
+                        key={idx}
+                        className="flex items-start gap-2.5 text-xs sm:text-sm text-[#0B132B] leading-relaxed"
+                      >
+                        <span className="font-mono font-bold text-[#B72429] shrink-0">−</span>
+                        <span>{con[lang]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              {/* Key Provisions */}
               <div>
-                <div className="text-xs font-bold text-black mb-2">
-                  {lang === 'mn' ? 'Гол өөрчлөлтүүд' : 'Key Provisions'}
+                <div className="text-xs font-bold text-[#0B132B] mb-2">
+                  {lang === 'mn' ? 'Гол зохицуулалтууд' : 'Key Provisions'}
                 </div>
                 <ul className="space-y-2">
                   {selectedBill.keyChanges.map((change, idx) => (
                     <li
                       key={idx}
-                      className="flex items-start gap-2 text-sm text-black"
+                      className="flex items-start gap-2 text-sm text-[#475569]"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#B72429] shrink-0 mt-0.5" />
+                      <span className="font-mono text-xs font-bold text-[#B72429] mt-0.5">
+                        0{idx + 1}
+                      </span>
                       <span>{change[lang]}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              {/* Citizen Feedback Box */}
-              <div className="pt-4 border-t border-[#E6EAF0]">
-                <div className="text-xs font-bold text-black mb-2 flex items-center gap-1.5">
+              {/* Firestore Citizen Feedback Box */}
+              <div className="pt-4 border-t border-[#E2DFD7]">
+                <div className="text-xs font-bold text-[#0B132B] mb-2.5 flex items-center gap-1.5">
                   <MessageSquarePlus className="w-4 h-4 text-[#B72429]" />
                   <span>
                     {lang === 'mn'
-                      ? 'Төсөлд өгөх залуучуудын санал'
-                      : 'Submit Youth Feedback on This Bill'}
+                      ? 'Энэ хуулийн давуу/сул талын талаарх таны санал (-18 ба Залуучууд)'
+                      : 'Submit Youth & Under-18 Feedback on This Bill'}
                   </span>
                 </div>
 
-                <form
-                  onSubmit={(e) => handleSubmitComment(e, selectedBill.id)}
-                  className="flex gap-2 mb-3"
-                >
-                  <input
-                    type="text"
-                    value={commentInput}
-                    onChange={(e) => setCommentInput(e.target.value)}
-                    placeholder={
-                      lang === 'mn'
-                        ? 'Энэ хуулийн талаарх саналаа бичнэ үү...'
-                        : 'Share how this policy impacts students or youth...'
-                    }
-                    className="flex-1 h-10 px-3 text-xs sm:text-sm border border-[#E6EAF0] rounded focus:outline-none focus:border-[#B72429]"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 h-10 bg-[#B72429] hover:bg-[#931B1F] text-white text-xs font-bold rounded shrink-0 transition-colors"
+                {currentUserUid ? (
+                  <form
+                    onSubmit={(e) => handleSubmitComment(e, selectedBill.id)}
+                    className="flex gap-2 mb-3"
                   >
-                    {lang === 'mn' ? 'Илгээх' : 'Submit'}
-                  </button>
-                </form>
-
-                {(commentsByBill[selectedBill.id] ?? []).length > 0 && (
-                  <div className="space-y-2">
-                    {(commentsByBill[selectedBill.id] ?? []).map((c, idx) => (
-                      <div
-                        key={idx}
-                        className="p-3 bg-[#F6EDDC]/60 border border-[#E6EAF0] rounded text-xs"
+                    <input
+                      type="text"
+                      value={commentInput}
+                      onChange={(e) => setCommentInput(e.target.value)}
+                      placeholder={
+                        lang === 'mn'
+                          ? 'Сурагч, өсвөр үе болон залууст ямар нөлөөтэй вэ?'
+                          : 'Share how this policy impacts under-18s or youth...'
+                      }
+                      className="flex-1 h-10 px-3.5 text-xs sm:text-sm bg-white border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                    />
+                    <button
+                      type="submit"
+                      disabled={submittingComment}
+                      className="px-4 h-10 bg-[#B72429] hover:bg-[#0B132B] disabled:opacity-60 text-white text-xs font-bold rounded-xl shrink-0 transition-colors"
+                    >
+                      {submittingComment
+                        ? lang === 'mn'
+                          ? 'Илгээж байна...'
+                          : 'Posting...'
+                        : lang === 'mn'
+                        ? 'Илгээх'
+                        : 'Submit'}
+                    </button>
+                  </form>
+                ) : (
+                  <div className="p-3.5 bg-white border border-[#E2DFD7] rounded-xl flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <span className="text-xs text-[#475569]">
+                      {lang === 'mn'
+                        ? 'Хуулийн төсөлд албан ёсоор санал үлдээхийн тулд нэвтэрч бүртгүүлнэ үү.'
+                        : 'Sign in or register to post verified youth feedback on this bill.'}
+                    </span>
+                    {onRequireAuth && (
+                      <button
+                        type="button"
+                        onClick={onRequireAuth}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#B72429] hover:bg-[#0B132B] text-white text-xs font-bold rounded-xl transition-colors"
                       >
-                        <div className="flex items-center justify-between text-[#667085] mb-1">
-                          <span className="font-bold text-black">{c.author}</span>
-                          <span>{c.createdAt}</span>
+                        <LogIn className="w-3.5 h-3.5" />
+                        <span>{lang === 'mn' ? 'Бүртгүүлэх / Нэвтрэх' : 'Sign In / Register'}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {loadingComments ? (
+                  <div className="text-xs text-[#475569] py-2">
+                    {lang === 'mn' ? 'Саналуудыг ачаалж байна...' : 'Loading comments...'}
+                  </div>
+                ) : (commentsByBill[selectedBill.id] ?? []).length > 0 ? (
+                  <div className="space-y-2">
+                    {(commentsByBill[selectedBill.id] ?? []).map((c) => (
+                      <div
+                        key={c.id}
+                        className="p-3 bg-white border border-[#E2DFD7] rounded-xl text-xs"
+                      >
+                        <div className="flex items-center justify-between text-[#475569] mb-1">
+                          <span className="font-bold text-[#0B132B]">
+                            {c.authorName} ·{' '}
+                            <span className="font-normal text-[#B72429]">
+                              {c.ageGroup === 'under_18'
+                                ? '-18 нас'
+                                : c.ageGroup === '26_35'
+                                ? '26–35 нас'
+                                : '18–25 нас'}
+                            </span>
+                          </span>
+                          <span className="font-mono text-[11px]">
+                            {new Date(c.createdAtMs).toLocaleDateString()}
+                          </span>
                         </div>
-                        <p className="text-black">{c.text}</p>
+                        <p className="text-[#0B132B]">{c.text}</p>
                       </div>
                     ))}
                   </div>
-                )}
+                ) : null}
               </div>
             </div>
           </div>

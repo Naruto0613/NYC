@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Plus, X } from 'lucide-react';
 import type { Language, SurveyItem } from '../types/portal';
 import { validateSurveyAnswers } from '../utils/portalLogic';
 import { SurveyCard } from './SurveyCard';
@@ -11,6 +11,9 @@ interface SurveysSectionProps {
   onOpenSurvey: (survey: SurveyItem) => void;
   onCloseSurvey: () => void;
   onSubmitSurvey: (surveyId: string) => void;
+  isAdmin?: boolean;
+  onAdminAdd?: () => void;
+  onAdminEdit?: (surveyId: string) => void;
 }
 
 export const SurveysSection: React.FC<SurveysSectionProps> = ({
@@ -20,6 +23,9 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
   onOpenSurvey,
   onCloseSurvey,
   onSubmitSurvey,
+  isAdmin = false,
+  onAdminAdd,
+  onAdminEdit,
 }) => {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -55,32 +61,44 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
     <section
       id="section-surveys"
       aria-labelledby="heading-surveys"
-      className="w-full py-14 sm:py-18 bg-[#F6EDDC]/40"
+      className="w-full py-14 sm:py-18 bg-[#F3F1EC] border-b border-[#E2DFD7]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
           <div className="max-w-xl">
-            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-2">
+            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
               {lang === 'mn' ? 'САНАЛ АСУУЛГА' : 'YOUTH SURVEYS'}
             </div>
             <h2
               id="heading-surveys"
-              className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-black mb-1.5"
+              className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-[#0B132B] mb-1.5"
             >
               {lang === 'mn'
                 ? 'Залуучуудын санал асуулга'
                 : 'Youth Surveys & Public Opinion'}
             </h2>
-            <p className="text-sm text-[#667085]">
+            <p className="text-sm text-[#475569]">
               {lang === 'mn'
-                ? 'Үндэсний бодлогод залуусын дуу хоолойг тусгах нээлттэй судалгаанууд.'
+                ? 'Үндэсний бодлогод залуусын дуу хоолойг тусгах судалгаанууд.'
                 : 'Open consultations shaping national youth policy.'}
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-[#E6EAF0] rounded-xs text-xs font-semibold text-[#667085] tabular-nums">
-            <span>{lang === 'mn' ? 'Нийт:' : 'Active:'}</span>
-            <span className="font-mono font-bold text-[#B72429]">{surveys.length}</span>
+          <div className="flex items-center gap-2.5">
+            {isAdmin && onAdminAdd && (
+              <button
+                type="button"
+                onClick={onAdminAdd}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#0B132B] hover:bg-[#B72429] text-[#D4943A] hover:text-white text-xs font-bold rounded-xl transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{lang === 'mn' ? 'Санал асуулга нэмэх' : 'Add Survey'}</span>
+              </button>
+            )}
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-[#E2DFD7] rounded-xl text-xs font-semibold text-[#475569] tabular-nums">
+              <span>{lang === 'mn' ? 'Нийт:' : 'Active:'}</span>
+              <span className="font-mono font-bold text-[#B72429]">{surveys.length}</span>
+            </div>
           </div>
         </div>
 
@@ -91,6 +109,8 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
               lang={lang}
               survey={survey}
               onParticipate={handleOpen}
+              isAdmin={isAdmin}
+              onAdminEdit={onAdminEdit}
             />
           ))}
         </div>
@@ -99,20 +119,20 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
       {/* Interactive Survey Participation Modal */}
       {activeSurveyModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B132B]/70 p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="survey-modal-title"
         >
-          <div className="w-full max-w-xl bg-white border border-[#E6EAF0] rounded shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="px-6 py-4 bg-[#F6EDDC] border-b border-[#E6EAF0] flex items-start justify-between gap-4">
+          <div className="w-full max-w-xl bg-white border border-[#E2DFD7] rounded-2xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="px-6 py-4 bg-[#0B132B] text-white flex items-start justify-between gap-4">
               <div>
-                <div className="text-xs font-bold text-[#B72429] mb-1">
+                <div className="text-xs font-bold text-[#D4943A] mb-1">
                   {activeSurveyModal.targetAudience[lang]} · {activeSurveyModal.closingDate}
                 </div>
                 <h3
                   id="survey-modal-title"
-                  className="text-lg font-bold text-black leading-snug"
+                  className="text-lg font-bold text-white leading-snug"
                 >
                   {activeSurveyModal.title[lang]}
                 </h3>
@@ -121,32 +141,32 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
                 type="button"
                 onClick={onCloseSurvey}
                 aria-label={lang === 'mn' ? 'Хаах' : 'Close survey modal'}
-                className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-white text-black transition-colors shrink-0"
+                className="w-8 h-8 inline-flex items-center justify-center rounded-lg hover:bg-white/10 text-white transition-colors shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto flex-1">
+            <div className="p-6 overflow-y-auto flex-1 bg-[#FAF9F6]">
               {submittedId === activeSurveyModal.id ||
               activeSurveyModal.status === 'completed' ? (
                 <div className="py-6 text-center space-y-3">
                   <CheckCircle2 className="w-10 h-10 text-[#B72429] mx-auto" />
-                  <h4 className="text-lg font-bold text-black">
+                  <h4 className="text-lg font-bold text-[#0B132B]">
                     {lang === 'mn'
                       ? 'Таны санал амжилттай бүртгэгдлээ'
                       : 'Your response has been recorded'}
                   </h4>
-                  <p className="text-sm text-[#667085] max-w-md mx-auto">
+                  <p className="text-sm text-[#475569] max-w-md mx-auto">
                     {lang === 'mn'
-                      ? 'Оролцсонд баярлалаа. Таны хариулт залуучуудын бодлогын нэгдсэн тайланд тусгагдах болно.'
-                      : 'Thank you for participating. Your response contributes to the national youth policy synthesis.'}
+                      ? 'Оролцсонд баярлалаа. Таны хариулт үндэсний тайланд тусгагдах болно.'
+                      : 'Thank you for participating.'}
                   </p>
                   <div className="pt-3">
                     <button
                       type="button"
                       onClick={onCloseSurvey}
-                      className="px-5 py-2.5 bg-black text-white text-sm font-bold rounded hover:bg-[#B72429] transition-colors"
+                      className="px-5 py-2.5 bg-[#0B132B] text-white text-sm font-bold rounded-xl hover:bg-[#B72429] transition-colors"
                     >
                       {lang === 'mn' ? 'Портал руу буцах' : 'Return to portal'}
                     </button>
@@ -154,14 +174,14 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  <p className="text-sm text-[#667085]">
+                  <p className="text-sm text-[#475569]">
                     {activeSurveyModal.description[lang]}
                   </p>
 
                   {errorMsg && (
                     <div
                       role="alert"
-                      className="flex items-start gap-2.5 p-3.5 bg-[#F6EDDC] border border-[#B72429] rounded text-xs font-semibold text-[#B72429]"
+                      className="flex items-start gap-2.5 p-3.5 bg-[#FEF2F2] border border-[#FECACA] rounded-xl text-xs font-semibold text-[#B72429]"
                     >
                       <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{errorMsg}</span>
@@ -171,9 +191,9 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
                   {activeSurveyModal.questions.map((question, idx) => (
                     <fieldset
                       key={question.id}
-                      className="border border-[#E6EAF0] rounded p-4 space-y-3"
+                      className="bg-white border border-[#E2DFD7] rounded-xl p-4 space-y-3"
                     >
-                      <legend className="px-1 text-sm font-bold text-black">
+                      <legend className="px-1 text-sm font-bold text-[#0B132B]">
                         {idx + 1}. {question.prompt[lang]}
                         {question.required && (
                           <span className="text-[#B72429] ml-1" aria-hidden="true">
@@ -189,10 +209,10 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
                             return (
                               <label
                                 key={opt.id}
-                                className={`flex items-center gap-3 p-3 rounded border cursor-pointer transition-colors ${
+                                className={`flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
                                   checked
-                                    ? 'bg-[#F6EDDC] border-[#B72429] text-black font-semibold'
-                                    : 'bg-white border-[#E6EAF0] text-black hover:bg-[#F6EDDC]/50'
+                                    ? 'bg-[#FEF2F2] border-[#B72429] text-[#0B132B] font-semibold'
+                                    : 'bg-[#FAF9F6] border-[#E2DFD7] text-[#0B132B] hover:bg-white'
                                 }`}
                               >
                                 <input
@@ -228,23 +248,23 @@ export const SurveysSection: React.FC<SurveysSectionProps> = ({
                               ? 'Саналаа энд бичнэ үү...'
                               : 'Write your comment here...'
                           }
-                          className="w-full p-3 text-sm border border-[#E6EAF0] rounded focus:outline-none focus:border-[#B72429]"
+                          className="w-full p-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                         />
                       )}
                     </fieldset>
                   ))}
 
-                  <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E6EAF0]">
+                  <div className="flex items-center justify-end gap-3 pt-2 border-t border-[#E2DFD7]">
                     <button
                       type="button"
                       onClick={onCloseSurvey}
-                      className="px-4 py-2 text-sm font-semibold text-[#667085] hover:text-black"
+                      className="px-4 py-2 text-sm font-semibold text-[#475569] hover:text-[#0B132B]"
                     >
                       {lang === 'mn' ? 'Болих' : 'Cancel'}
                     </button>
                     <button
                       type="submit"
-                      className="px-5 py-2.5 bg-[#B72429] hover:bg-[#931B1F] text-white text-sm font-bold rounded transition-colors"
+                      className="px-5 py-2.5 bg-[#B72429] hover:bg-[#0B132B] text-white text-sm font-bold rounded-xl transition-colors"
                     >
                       {lang === 'mn' ? 'Санал илгээх' : 'Submit response'}
                     </button>

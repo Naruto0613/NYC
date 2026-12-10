@@ -1,0 +1,234 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return (isVerifiedUser() && request.auth.token.email == 'setsenbno@gmail.com') ||
+        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 128));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+        'uid',
+        'fullName',
+        'email',
+        'ageGroup',
+        'region',
+        'schoolOrOrg',
+        'role',
+        'savedUniversityIds',
+        'joinedHubIds',
+        'supportedBillIds',
+        'concernedBillIds',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'fullName',
+        'email',
+        'ageGroup',
+        'region',
+        'schoolOrOrg',
+        'photoUrl',
+        'phone',
+        'bio',
+        'interests',
+        'role',
+        'savedUniversityIds',
+        'joinedHubIds',
+        'supportedBillIds',
+        'concernedBillIds',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.uid) &&
+      data.uid == request.auth.uid &&
+      data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+      data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+      data.ageGroup in ['under_18', '18_25', '26_35'] &&
+      data.region is string && data.region.size() >= 1 && data.region.size() <= 60 &&
+      data.schoolOrOrg is string && data.schoolOrOrg.size() <= 140 &&
+      (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 512)) &&
+      (!('phone' in data) || (data.phone is string && data.phone.size() <= 32)) &&
+      (!('bio' in data) || (data.bio is string && data.bio.size() <= 240)) &&
+      (!('interests' in data) || isBoundedStringList(data.interests, 10)) &&
+      data.role == 'member' &&
+      isBoundedStringList(data.savedUniversityIds, 30) &&
+      isBoundedStringList(data.joinedHubIds, 30) &&
+      isBoundedStringList(data.supportedBillIds, 30) &&
+      isBoundedStringList(data.concernedBillIds, 30) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPolicyComment(data) {
+      return data.keys().hasAll([
+        'billId',
+        'authorUid',
+        'authorName',
+        'ageGroup',
+        'text',
+        'createdAt'
+      ]) &&
+      data.keys().hasOnly([
+        'billId',
+        'authorUid',
+        'authorName',
+        'ageGroup',
+        'text',
+        'createdAt'
+      ]) &&
+      isValidId(data.billId) &&
+      data.billId.size() >= 2 && data.billId.size() <= 64 &&
+      isValidId(data.authorUid) &&
+      data.authorUid == request.auth.uid &&
+      data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
+      data.ageGroup in ['under_18', '18_25', '26_35'] &&
+      data.text is string && data.text.size() >= 2 && data.text.size() <= 500 &&
+      data.createdAt is timestamp;
+    }
+
+    function isValidPortalContentRecord(data) {
+      return data.keys().hasAll([
+        'section',
+        'targetId',
+        'operation',
+        'payload',
+        'updatedBy',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'section',
+        'targetId',
+        'operation',
+        'payload',
+        'updatedBy',
+        'updatedAt'
+      ]) &&
+      data.section in ['hub', 'pulse', 'policy', 'survey', 'news', 'report', 'org'] &&
+      isValidId(data.targetId) &&
+      data.operation in ['upsert', 'delete'] &&
+      data.payload is map &&
+      data.payload.keys().size() <= 25 &&
+      isValidId(data.updatedBy) &&
+      data.updatedBy == request.auth.uid &&
+      data.updatedAt is timestamp;
+    }
+
+    // Owner-only registration profiles (PII protected)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().role == existing().role &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName',
+            'ageGroup',
+            'region',
+            'schoolOrOrg',
+            'photoUrl',
+            'phone',
+            'bio',
+            'interests',
+            'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['savedUniversityIds', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['joinedHubIds', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['supportedBillIds', 'concernedBillIds', 'updatedAt'])
+        );
+      allow delete: if isValidId(userId) && isVerifiedUser() && (isOwner(userId) || isAdmin());
+    }
+
+    // Public civic policy feedback comments (No PII)
+    match /policyComments/{commentId} {
+      allow get: if isValidId(commentId);
+      allow list: if true;
+      allow create: if isValidId(commentId) &&
+        isVerifiedUser() &&
+        isValidPolicyComment(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(commentId) &&
+        isVerifiedUser() &&
+        (existing().authorUid == request.auth.uid || isAdmin());
+    }
+
+    // Admin directory (bootstrapped admin & role check)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isOwner(adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // Admin-managed portal content across all sections
+    match /portalContent/{recordId} {
+      allow get: if isValidId(recordId);
+      allow list: if true;
+      allow create: if isValidId(recordId) &&
+        isAdmin() &&
+        isValidPortalContentRecord(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(recordId) &&
+        isAdmin() &&
+        isValidPortalContentRecord(incoming()) &&
+        incoming().section == existing().section &&
+        incoming().targetId == existing().targetId &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+  }
+}

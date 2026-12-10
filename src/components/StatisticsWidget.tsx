@@ -34,7 +34,7 @@ export const StatisticsWidget: React.FC<StatisticsWidgetProps> = ({
   return (
     <aside
       aria-label={lang === 'mn' ? 'Баруун талын мэдээлэл' : 'Featured sidebar widgets'}
-      className="flex flex-col justify-between border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-xs bg-white divide-y divide-[#E6EAF0] h-full"
+      className="flex flex-col justify-between border border-[#E6EAF0] border-t-2 border-t-[#B72429] rounded-2xl overflow-hidden bg-white divide-y divide-[#E6EAF0] h-full"
     >
       {/* 1. Weekly Featured News */}
       <div className="p-5 sm:p-6">
@@ -48,7 +48,7 @@ export const StatisticsWidget: React.FC<StatisticsWidgetProps> = ({
         </div>
 
         <div className="flex gap-3.5 items-start group">
-          <div className="w-24 aspect-[4/3] rounded-xs overflow-hidden shrink-0 border border-[#E6EAF0]">
+          <div className="w-24 aspect-[4/3] rounded-xl overflow-hidden shrink-0 border border-[#E6EAF0]">
             <SafeImage
               src={weeklyNews.imageUrl}
               alt={weeklyNews.title[lang]}
@@ -79,12 +79,18 @@ export const StatisticsWidget: React.FC<StatisticsWidgetProps> = ({
             {lang === 'mn' ? 'Залуучуудын статистик' : 'Youth Statistics'}
           </h2>
           <span className="text-[11px] text-[#667085]">
-            {lang === 'mn' ? 'Туршилтын өгөгдөл' : 'Sample data'}
+            {lang === 'mn' ? 'Шууд өгөгдөл' : 'Live data'}
           </span>
         </div>
 
         <div className="grid grid-cols-[124px_1fr] gap-4 items-center">
           <div className="relative w-[124px] h-[124px] mx-auto">
+            {distribution.totalVotes === 0 && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-[4px] rounded-full border-[18px] border-[#EAE7DF] pointer-events-none"
+              />
+            )}
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -111,7 +117,7 @@ export const StatisticsWidget: React.FC<StatisticsWidgetProps> = ({
                     backgroundColor: '#FFFFFF',
                     borderColor: '#E6EAF0',
                     fontSize: '12px',
-                    borderRadius: '2px',
+                    borderRadius: '12px',
                   }}
                 />
               </PieChart>
@@ -135,7 +141,7 @@ export const StatisticsWidget: React.FC<StatisticsWidgetProps> = ({
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span
-                    className="w-2 h-2 rounded-xs shrink-0"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{ backgroundColor: item.color }}
                     aria-hidden="true"
                   />
@@ -170,7 +176,7 @@ export const StatisticsWidget: React.FC<StatisticsWidgetProps> = ({
         <button
           type="button"
           onClick={onOpenVoiceModal}
-          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B72429] hover:bg-black text-white text-xs font-bold rounded-xs transition-colors duration-150"
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B72429] hover:bg-black text-white text-xs font-bold rounded-full transition-colors duration-150"
         >
           <span>
             {hasVotedVoice

@@ -28,7 +28,75 @@ export type RegionFilterKey =
   | 'western'
   | 'eastern';
 
-export type YouthHubTab = 'opportunities' | 'learn' | 'act' | 'impact';
+export type YouthHubTab = 'opportunities' | 'learn' | 'act' | 'impact' | 'university';
+
+export type UniversityCountryKey =
+  | 'usa'
+  | 'china'
+  | 'mongolia'
+  | 'south_korea'
+  | 'germany';
+
+export interface UniversityAdmissionWindow {
+  term: { mn: string; en: string };
+  openingDate: { mn: string; en: string };
+  deadline: { mn: string; en: string };
+  resultDate: { mn: string; en: string };
+  status: 'open' | 'upcoming' | 'closed' | 'estimated';
+}
+
+export interface UniversityDocumentRequirement {
+  label: { mn: string; en: string };
+  apostille?: boolean;
+  conditional?: boolean;
+}
+
+export interface UniversityInfo {
+  id: string;
+  slug: string;
+  country: UniversityCountryKey;
+  rank: number;
+  globalRanking?: number;
+  name: { mn: string; en: string };
+  nativeName?: string;
+  city: { mn: string; en: string };
+  type: { mn: string; en: string };
+  foundedYear: number;
+  undergraduateCount: string;
+  internationalShare: string;
+  graduationRate: string;
+  tuition: { mn: string; en: string };
+  currency: string;
+  tuitionFeeAnnual: number;
+  dormitoryFeeAnnual: number;
+  livingCostAnnual: number;
+  healthInsuranceAnnual: number;
+  applicationFee: number;
+  estimatedAnnualCost: number;
+  bankBalanceRequirement: { mn: string; en: string };
+  acceptanceRate: string;
+  minGpa: string;
+  ieltsMin: string;
+  toeflMin: string;
+  satOrExamMin: { mn: string; en: string };
+  nativeLangExam?: { mn: string; en: string };
+  requiredSubjects: { mn: string; en: string };
+  language: { mn: string; en: string };
+  languageTracks: { track: string; requirement: { mn: string; en: string } }[];
+  scholarships: { mn: string; en: string };
+  scholarshipDetails: { title: { mn: string; en: string }; coverage: { mn: string; en: string } }[];
+  requirements: { mn: string; en: string };
+  requiredDocuments: UniversityDocumentRequirement[];
+  submissionMethods: { mn: string; en: string };
+  accreditation: { mn: string; en: string };
+  deadline: { mn: string; en: string };
+  admissionWindows: UniversityAdmissionWindow[];
+  topPrograms: string[];
+  overview: { mn: string; en: string };
+  websiteUrl: string;
+  imageUrl?: string;
+  campusCaption?: { mn: string; en: string };
+}
 
 export type PolicyStageKey =
   | 'proposed'
@@ -36,6 +104,12 @@ export type PolicyStageKey =
   | 'passed'
   | 'implementation'
   | 'result';
+
+export type PolicyFocusKey =
+  | 'under_18'
+  | 'youth_18_25'
+  | 'young_families'
+  | 'digital_education';
 
 export interface LocalizedText {
   mn: string;
@@ -173,12 +247,19 @@ export interface PolicyBill {
   institution: LocalizedText;
   title: LocalizedText;
   stage: PolicyStageKey;
+  focusCategory: PolicyFocusKey;
+  targetAgeGroup: LocalizedText;
+  under18Relevance: 'high' | 'medium';
   updatedAt: string;
   youthImpactTitle: LocalizedText;
   youthImpactSummary: LocalizedText;
+  under18Impact: LocalizedText;
+  pros: LocalizedText[];
+  cons: LocalizedText[];
   details: LocalizedText;
   keyChanges: LocalizedText[];
   supportersCount: number;
+  concernCount: number;
 }
 
 export interface SearchResultBundle {

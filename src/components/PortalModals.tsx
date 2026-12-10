@@ -24,10 +24,10 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
       aria-modal="true"
       aria-labelledby="article-modal-title"
     >
-      <div className="w-full max-w-2xl bg-white border border-[#E6EAF0] rounded shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
-        <div className="px-6 py-4 border-b border-[#E6EAF0] flex items-center justify-between gap-4">
-          <div className="text-xs text-[#667085]">
-            <span className="font-bold text-[#B72429]">{article.categoryLabel[lang]}</span>
+      <div className="w-full max-w-2xl bg-white border border-[#E6EAF0] rounded-2xl shadow-lg overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between gap-4">
+          <div className="text-xs text-white/80">
+            <span className="font-bold text-[#FCA5A5]">{article.categoryLabel[lang]}</span>
             <span className="mx-1.5">·</span>
             <span className="tabular-nums">{article.publishedAt}</span>
           </div>
@@ -35,7 +35,7 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={lang === 'mn' ? 'Хаах' : 'Close article'}
-            className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-[#F6EDDC] text-black"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg hover:bg-white/10 text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -55,7 +55,7 @@ export const ArticleModal: React.FC<ArticleModalProps> = ({
           </div>
 
           {article.imageUrl && (
-            <div className="aspect-[16/9] w-full rounded overflow-hidden border border-[#E6EAF0]">
+            <div className="aspect-[16/9] w-full rounded-xl overflow-hidden border border-[#E6EAF0]">
               <SafeImage
                 src={article.imageUrl}
                 alt={article.title[lang]}
@@ -122,13 +122,13 @@ export const YouthVoiceModal: React.FC<YouthVoiceModalProps> = ({
       aria-modal="true"
       aria-labelledby="voice-modal-title"
     >
-      <div className="w-full max-w-lg bg-white border border-[#E6EAF0] rounded shadow-lg overflow-hidden">
-        <div className="px-6 py-4 bg-[#F6EDDC] border-b border-[#E6EAF0] flex items-center justify-between">
+      <div className="w-full max-w-lg bg-white border border-[#E2E8F0] rounded-2xl shadow-xl overflow-hidden">
+        <div className="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
           <div>
-            <div className="text-xs font-bold text-[#B72429]">
+            <div className="text-xs font-bold text-[#FCA5A5]">
               {lang === 'mn' ? 'ЗАЛУУЧУУДЫН ДУУ ХООЛОЙ' : 'YOUTH VOICE POLL'}
             </div>
-            <h2 id="voice-modal-title" className="text-base font-bold text-black">
+            <h2 id="voice-modal-title" className="text-base font-bold text-white">
               {lang === 'mn' ? 'Санал өгөх хэсэг' : 'Cast Your Priority Vote'}
             </h2>
           </div>
@@ -136,7 +136,7 @@ export const YouthVoiceModal: React.FC<YouthVoiceModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
-            className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-white text-black"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg hover:bg-white/10 text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -168,9 +168,9 @@ export const YouthVoiceModal: React.FC<YouthVoiceModalProps> = ({
                         {item.percentage}% ({formatNumber(item.votes, lang)})
                       </span>
                     </div>
-                    <div className="w-full h-2 bg-[#F6EDDC] rounded-xs overflow-hidden">
+                    <div className="w-full h-2 bg-[#F6EDDC] rounded-full overflow-hidden">
                       <div
-                        className="h-full transition-all duration-300"
+                        className="h-full rounded-full transition-all duration-300"
                         style={{
                           width: `${item.percentage}%`,
                           backgroundColor: item.color,
@@ -184,7 +184,7 @@ export const YouthVoiceModal: React.FC<YouthVoiceModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-5 py-2 bg-black text-white text-xs font-bold rounded hover:bg-[#B72429] transition-colors"
+                  className="px-5 py-2 bg-black text-white text-xs font-bold rounded-full hover:bg-[#B72429] transition-colors"
                 >
                   {lang === 'mn' ? 'Хаах' : 'Close'}
                 </button>
@@ -198,13 +198,13 @@ export const YouthVoiceModal: React.FC<YouthVoiceModalProps> = ({
               {options.map((opt) => (
                 <label
                   key={opt.id}
-                  className={`flex items-center justify-between p-3 border rounded cursor-pointer transition-colors ${
+                  className={`flex items-center justify-between p-3 border rounded-xl cursor-pointer transition-colors ${
                     selectedId === opt.id
-                      ? 'bg-[#F6EDDC] border-[#B72429] font-bold'
-                      : 'bg-white border-[#E6EAF0] hover:bg-[#F6EDDC]/40'
+                      ? 'bg-[#FEF2F2] border-[#B72429] font-bold'
+                      : 'bg-white border-[#E2E8F0] hover:bg-[#F8FAFC]'
                   }`}
                 >
-                  <span className="flex items-center gap-3 text-sm text-black">
+                  <span className="flex items-center gap-3 text-sm text-[#0F172A]">
                     <input
                       type="radio"
                       name="youth-voice-option"
@@ -221,13 +221,13 @@ export const YouthVoiceModal: React.FC<YouthVoiceModalProps> = ({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-semibold text-[#667085]"
+                  className="px-4 py-2 text-xs font-semibold text-[#475569]"
                 >
                   {lang === 'mn' ? 'Болих' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[#B72429] hover:bg-[#931B1F] text-white text-xs font-bold rounded transition-colors"
+                  className="px-5 py-2.5 bg-[#B72429] hover:bg-[#0F172A] text-white text-xs font-bold rounded-xl transition-colors"
                 >
                   {lang === 'mn' ? 'Санал илгээх' : 'Submit Vote'}
                 </button>
@@ -260,9 +260,9 @@ export const ReportModal: React.FC<ReportModalProps> = ({
       aria-modal="true"
       aria-labelledby="report-modal-title"
     >
-      <div className="w-full max-w-xl bg-white border border-[#E6EAF0] rounded shadow-lg overflow-hidden">
-        <div className="px-6 py-4 bg-[#F6EDDC] border-b border-[#E6EAF0] flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#B72429]">
+      <div className="w-full max-w-xl bg-white border border-[#E2E8F0] rounded-2xl shadow-xl overflow-hidden">
+        <div className="px-6 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#FCA5A5]">
             <FileText className="w-4 h-4" />
             <span>{report.code}</span>
           </div>
@@ -270,7 +270,7 @@ export const ReportModal: React.FC<ReportModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={lang === 'mn' ? 'Хаах' : 'Close report preview'}
-            className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-white text-black"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-lg hover:bg-white/10 text-white"
           >
             <X className="w-4 h-4" />
           </button>
@@ -346,7 +346,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       aria-modal="true"
       aria-labelledby="account-modal-title"
     >
-      <div className="w-full max-w-md bg-white border border-[#E6EAF0] rounded shadow-lg overflow-hidden">
+      <div className="w-full max-w-md bg-white border border-[#E6EAF0] rounded-2xl shadow-lg overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E6EAF0] flex items-center justify-between">
           <h2 id="account-modal-title" className="text-base font-bold text-black">
             {lang === 'mn' ? 'Иргэний оролцооны бүртгэл' : 'Citizen Portal Account'}
@@ -355,7 +355,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
-            className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-[#F6EDDC]"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-full hover:bg-[#F6EDDC]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -364,7 +364,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
         <div className="p-6">
           {userName ? (
             <div className="space-y-4">
-              <div className="flex items-center gap-3 p-4 bg-[#F6EDDC] rounded">
+              <div className="flex items-center gap-3 p-4 bg-[#F6EDDC] rounded-xl">
                 <UserCheck className="w-6 h-6 text-[#B72429]" />
                 <div>
                   <div className="text-sm font-bold text-black">{userName}</div>
@@ -380,14 +380,14 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                     onLogout();
                     onClose();
                   }}
-                  className="px-4 py-2 border border-[#E6EAF0] text-xs font-bold text-black rounded hover:bg-[#F6EDDC]"
+                  className="px-4 py-2 border border-[#E6EAF0] text-xs font-bold text-black rounded-full hover:bg-[#F6EDDC]"
                 >
                   {lang === 'mn' ? 'Гарах' : 'Sign out'}
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 bg-black text-white text-xs font-bold rounded"
+                  className="px-4 py-2 bg-black text-white text-xs font-bold rounded-full"
                 >
                   {lang === 'mn' ? 'Хаах' : 'Done'}
                 </button>
@@ -416,7 +416,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   value={nameInput}
                   onChange={(e) => setNameInput(e.target.value)}
                   placeholder={lang === 'mn' ? 'Ж.нь: Б. Тэмүүлэн' : 'e.g. Temuulen B.'}
-                  className="w-full h-10 px-3 text-sm border border-[#E6EAF0] rounded focus:outline-none focus:border-[#B72429]"
+                  className="w-full h-10 px-3.5 text-sm border border-[#E6EAF0] rounded-xl focus:outline-none focus:border-[#B72429]"
                 />
               </div>
               <div>
@@ -430,7 +430,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   id="nyv-user-region"
                   value={province}
                   onChange={(e) => setProvince(e.target.value)}
-                  className="w-full h-10 px-3 text-sm border border-[#E6EAF0] rounded bg-white focus:outline-none focus:border-[#B72429]"
+                  className="w-full h-10 px-3.5 text-sm border border-[#E6EAF0] rounded-xl bg-white focus:outline-none focus:border-[#B72429]"
                 >
                   <option value="Улаанбаатар">Улаанбаатар</option>
                   <option value="Дархан-Уул">Дархан-Уул</option>
@@ -450,7 +450,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 bg-[#B72429] hover:bg-[#931B1F] text-white text-xs font-bold rounded"
+                  className="px-5 py-2.5 bg-[#B72429] hover:bg-[#931B1F] text-white text-xs font-bold rounded-full"
                 >
                   {lang === 'mn' ? 'Нэвтрэх' : 'Sign in'}
                 </button>
@@ -507,7 +507,7 @@ export const InstitutionalDocModal: React.FC<InstitutionalDocModalProps> = ({
       aria-modal="true"
       aria-labelledby="inst-doc-title"
     >
-      <div className="w-full max-w-lg bg-white border border-[#E6EAF0] rounded shadow-lg overflow-hidden">
+      <div className="w-full max-w-lg bg-white border border-[#E6EAF0] rounded-2xl shadow-lg overflow-hidden">
         <div className="px-6 py-4 border-b border-[#E6EAF0] flex items-center justify-between">
           <h2 id="inst-doc-title" className="text-base font-bold text-black">
             {content.title}
@@ -516,7 +516,7 @@ export const InstitutionalDocModal: React.FC<InstitutionalDocModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
-            className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-[#F6EDDC]"
+            className="w-8 h-8 inline-flex items-center justify-center rounded-full hover:bg-[#F6EDDC]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -527,7 +527,7 @@ export const InstitutionalDocModal: React.FC<InstitutionalDocModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 bg-black text-white text-xs font-bold rounded hover:bg-[#B72429]"
+              className="px-5 py-2 bg-black text-white text-xs font-bold rounded-full hover:bg-[#B72429]"
             >
               {lang === 'mn' ? 'Ойлголоо' : 'Close'}
             </button>

@@ -17,7 +17,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenPolicyDoc,
 }) => {
   return (
-    <footer className="w-full bg-black text-white border-t border-black">
+    <footer className="w-full bg-[#0B132B] text-white border-t border-[#1E293B]">
       <div className="max-w-[1260px] mx-auto px-4 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/15">
           {/* LEFT: NYV Logo & Institutional Description */}

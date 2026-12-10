@@ -28,7 +28,7 @@ export const FeaturedNews: React.FC<FeaturedNewsProps> = ({
   };
 
   return (
-    <article className="relative flex flex-col justify-end min-h-[450px] lg:min-h-[560px] h-full rounded-xs overflow-hidden bg-black border border-black group">
+    <article className="relative flex flex-col justify-end min-h-[450px] lg:min-h-[560px] h-full rounded-2xl overflow-hidden bg-black border border-black group">
       <SafeImage
         src={current.imageUrl}
         alt={current.title[lang]}
@@ -61,7 +61,7 @@ export const FeaturedNews: React.FC<FeaturedNewsProps> = ({
             type="button"
             onClick={goPrev}
             aria-label={lang === 'mn' ? 'Өмнөх мэдээ' : 'Previous featured story'}
-            className="w-9 h-9 inline-flex items-center justify-center rounded-xs bg-black/65 text-white border border-white/20 hover:bg-[#B72429] hover:border-[#B72429] transition-colors duration-150"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-black/65 text-white border border-white/20 hover:bg-[#B72429] hover:border-[#B72429] transition-colors duration-150"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -69,7 +69,7 @@ export const FeaturedNews: React.FC<FeaturedNewsProps> = ({
             type="button"
             onClick={goNext}
             aria-label={lang === 'mn' ? 'Дараагийн мэдээ' : 'Next featured story'}
-            className="w-9 h-9 inline-flex items-center justify-center rounded-xs bg-black/65 text-white border border-white/20 hover:bg-[#B72429] hover:border-[#B72429] transition-colors duration-150"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-full bg-black/65 text-white border border-white/20 hover:bg-[#B72429] hover:border-[#B72429] transition-colors duration-150"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -100,7 +100,7 @@ export const FeaturedNews: React.FC<FeaturedNewsProps> = ({
           <button
             type="button"
             onClick={() => onOpenArticle(current)}
-            className="inline-flex items-center gap-2.5 px-4 py-2 bg-[#B72429] hover:bg-white text-white hover:text-black text-xs font-bold rounded-xs transition-colors duration-150 group/btn"
+            className="inline-flex items-center gap-2.5 px-5 py-2.5 bg-[#B72429] hover:bg-white text-white hover:text-black text-xs font-bold rounded-full transition-colors duration-150 group/btn"
           >
             <span>{lang === 'mn' ? 'Дэлгэрэнгүй унших' : 'Read full article'}</span>
             <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/btn:translate-x-0.5" />

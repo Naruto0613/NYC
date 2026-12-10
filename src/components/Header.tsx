@@ -1,163 +1,72 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Menu, User, X } from 'lucide-react';
-import type { CategoryKey, Language, YouthHubTab } from '../types/portal';
+import React, { useState } from 'react';
+import { LogIn, Menu, Shield, User, UserPlus, X } from 'lucide-react';
+import type { CategoryKey, Language } from '../types/portal';
 import { NyvEmblem } from './NyvEmblem';
 
-interface NavDropdownItem {
-  label: { mn: string; en: string };
-  category: CategoryKey;
-  youthHubTab?: YouthHubTab;
-}
+export type NavPillarKey = 'youthhub' | 'decision' | 'policy';
 
 interface NavPillar {
-  id: 'youthhub' | 'decision' | 'policy';
+  id: NavPillarKey;
   label: string;
   category: CategoryKey;
-  items: NavDropdownItem[];
 }
 
 interface HeaderProps {
   lang: Language;
-  activeCategory: CategoryKey;
-  onSelectCategory: (category: CategoryKey) => void;
-  onSelectYouthHubTab: (tab: YouthHubTab) => void;
+  activeNavPillar: NavPillarKey | null;
+  onSelectHome: () => void;
+  onSelectNavPillar: (pillar: NavPillarKey) => void;
   onToggleLanguage: (lang: Language) => void;
-  onOpenAccount: () => void;
+  onOpenAuth: (mode: 'login' | 'register') => void;
   userName: string | null;
+  userAvatarSrc?: string | null;
+  isAdmin?: boolean;
+  onOpenAdmin?: () => void;
 }
 
 const THREE_PILLARS: NavPillar[] = [
   {
     id: 'youthhub',
-    label: 'YouthHub Mongolia',
+    label: 'YouthHub',
     category: 'youthhub',
-    items: [
-      {
-        label: { mn: 'OPPORTUNITIES · Боломжууд', en: 'OPPORTUNITIES · Scholarships & MUN' },
-        category: 'youthhub',
-        youthHubTab: 'opportunities',
-      },
-      {
-        label: { mn: 'LEARN · Суралцах, ур чадвар', en: 'LEARN · Research, Debate & Skills' },
-        category: 'youthhub',
-        youthHubTab: 'learn',
-      },
-      {
-        label: { mn: 'ACT · Төсөл, сайн дурын ажил', en: 'ACT · Volunteer, Start Project & Team' },
-        category: 'youthhub',
-        youthHubTab: 'act',
-      },
-      {
-        label: { mn: 'IMPACT · Нөлөөлөл ба асуудал', en: 'IMPACT · Projects & Community Issues' },
-        category: 'youthhub',
-        youthHubTab: 'impact',
-      },
-    ],
   },
   {
     id: 'decision',
-    label: 'National Youth Decision Platform',
+    label: 'Decision Committee',
     category: 'decision',
-    items: [
-      {
-        label: { mn: 'Шууд асуулт · Youth Data Pulse', en: 'Live Youth Questions & Data' },
-        category: 'decision',
-      },
-      {
-        label: { mn: 'Олон нийтийн санал асуулга', en: 'National Youth Surveys' },
-        category: 'surveys',
-      },
-      {
-        label: { mn: 'Дата ба Статистик (Dashboard)', en: 'Youth Analytics Dashboard' },
-        category: 'statistics',
-      },
-      {
-        label: { mn: 'Mongolia Youth Report 2027', en: 'Mongolia Youth Report 2027' },
-        category: 'reports',
-      },
-    ],
   },
   {
     id: 'policy',
-    label: 'National Youth Policy Tracker',
+    label: 'Policy Tracker',
     category: 'policy',
-    items: [
-      {
-        label: { mn: 'Бүх хууль, бодлогын явц', en: 'All Tracked Youth Bills' },
-        category: 'policy',
-      },
-      {
-        label: { mn: 'Энэ хууль танд ямар хамаатай вэ?', en: 'Plain-Language Youth Impact' },
-        category: 'policy',
-      },
-    ],
   },
 ];
 
 export const Header: React.FC<HeaderProps> = ({
   lang,
-  activeCategory,
-  onSelectCategory,
-  onSelectYouthHubTab,
+  activeNavPillar,
+  onSelectHome,
+  onSelectNavPillar,
   onToggleLanguage,
-  onOpenAccount,
+  onOpenAuth,
   userName,
+  userAvatarSrc = null,
+  isAdmin = false,
+  onOpenAdmin,
 }) => {
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const headerRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
-        setOpenDropdown(null);
-      }
-    };
-    document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
-
-  const isPillarActive = (pillar: NavPillar) => {
-    if (pillar.id === 'youthhub') return activeCategory === 'youthhub';
-    if (pillar.id === 'decision') {
-      return (
-        activeCategory === 'decision' ||
-        activeCategory === 'surveys' ||
-        activeCategory === 'statistics' ||
-        activeCategory === 'reports'
-      );
-    }
-    return activeCategory === 'policy';
-  };
-
-  const handlePillarClick = (pillar: NavPillar) => {
-    onSelectCategory(pillar.category);
-    setOpenDropdown(null);
-  };
-
-  const handleSubItemClick = (item: NavDropdownItem) => {
-    setOpenDropdown(null);
-    setMobileMenuOpen(false);
-    if (item.youthHubTab) {
-      onSelectYouthHubTab(item.youthHubTab);
-    }
-    onSelectCategory(item.category);
-  };
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-40 w-full bg-white border-b border-[#E6EAF0]"
-    >
+    <header className="sticky top-0 z-40 w-full bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#E2DFD7] shadow-[0_1px_2px_rgba(11,19,43,0.04)]">
       <div className="max-w-[1260px] mx-auto px-3 sm:px-4 h-16 lg:h-[70px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
-        {/* Mobile Menu Trigger + Brand Wordmark */}
+        {/* Left: Mobile Menu Trigger + Brand Wordmark */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={lang === 'mn' ? 'Цэс нээх' : 'Toggle menu'}
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 text-black hover:bg-[#F6EDDC] rounded-xs transition-colors shrink-0"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 text-[#0B132B] hover:bg-[#EAE7DF] rounded-xl transition-colors shrink-0"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -166,168 +75,168 @@ export const Header: React.FC<HeaderProps> = ({
             href="#top"
             onClick={(e) => {
               e.preventDefault();
-              onSelectCategory('home');
+              setMobileMenuOpen(false);
+              onSelectHome();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 group"
+            className="flex items-center gap-2 sm:gap-2.5 min-w-0 group"
             aria-label="National Youth Voice"
           >
             <NyvEmblem className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
-            <span className="text-[11px] sm:text-[13.5px] font-extrabold tracking-[0.015em] sm:tracking-[0.04em] text-black whitespace-nowrap truncate">
+            <span className="text-[11px] sm:text-[13.5px] font-extrabold tracking-[0.02em] sm:tracking-[0.05em] text-[#0B132B] whitespace-nowrap truncate">
               NATIONAL YOUTH VOICE
             </span>
           </a>
         </div>
 
-        {/* Center 3-Section Institutional Navigation (ONLY 3 ITEMS) */}
+        {/* Center 3-Pillar Navigation */}
         <nav
           aria-label={lang === 'mn' ? 'Үндсэн цэс' : 'Primary navigation'}
-          className="hidden lg:flex items-center justify-center gap-8 xl:gap-10"
+          className="hidden lg:flex items-center justify-center gap-2 xl:gap-3"
         >
           {THREE_PILLARS.map((pillar) => {
-            const active = isPillarActive(pillar);
-            const isOpen = openDropdown === pillar.id;
-
+            const active = activeNavPillar === pillar.id;
             return (
-              <div
+              <button
                 key={pillar.id}
-                className="relative"
-                onMouseEnter={() => setOpenDropdown(pillar.id)}
-                onMouseLeave={() =>
-                  setOpenDropdown((prev) => (prev === pillar.id ? null : prev))
-                }
+                type="button"
+                onClick={() => onSelectNavPillar(pillar.id)}
+                aria-current={active ? 'page' : undefined}
+                className={`px-4 py-2 text-[13px] font-bold tracking-tight whitespace-nowrap shrink-0 rounded-xl transition-colors duration-150 ${
+                  active
+                    ? 'bg-[#B72429] text-white shadow-sm'
+                    : 'text-[#0B132B] hover:bg-[#EAE7DF] hover:text-[#B72429]'
+                }`}
               >
-                <div className="inline-flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => handlePillarClick(pillar)}
-                    aria-current={active ? 'page' : undefined}
-                    className={`py-2 text-[13px] font-semibold tracking-tight whitespace-nowrap shrink-0 transition-colors duration-150 border-b-[1.5px] ${
-                      active
-                        ? 'text-[#B72429] border-[#B72429]'
-                        : 'text-black/85 border-transparent hover:text-black'
-                    }`}
-                  >
-                    {pillar.label}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenDropdown((prev) => (prev === pillar.id ? null : pillar.id))
-                    }
-                    aria-label={`${pillar.label} submenu`}
-                    aria-expanded={isOpen}
-                    className="p-0.5 text-[#667085] hover:text-[#B72429] transition-colors"
-                  >
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                        isOpen ? 'rotate-180 text-[#B72429]' : ''
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                {isOpen && (
-                  <div className="absolute left-0 top-full pt-1.5 z-50 min-w-[270px]">
-                    <div className="bg-white border border-[#E6EAF0] rounded-xs py-1">
-                      {pillar.items.map((sub, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => handleSubItemClick(sub)}
-                          className="w-full text-left px-4 py-2.5 text-[12.5px] font-medium text-black hover:bg-[#F6EDDC]/60 hover:text-[#B72429] transition-colors duration-150 whitespace-nowrap"
-                        >
-                          {sub.label[lang]}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
+                {pillar.label}
+              </button>
             );
           })}
         </nav>
 
-        {/* Right: Minimal Language Switcher & User Account */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Right: Language Switcher + Admin + Login / Register */}
+        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <div
-            className="inline-flex items-center text-[11px] font-bold tracking-wider shrink-0"
+            className="inline-flex items-center text-[11px] font-bold tracking-wider shrink-0 bg-[#EAE7DF] rounded-xl p-0.5 border border-[#D8D3C8]"
             role="group"
             aria-label={lang === 'mn' ? 'Хэл сонгох' : 'Language selector'}
           >
             <button
               type="button"
               onClick={() => onToggleLanguage('mn')}
-              className={`px-1 py-1 border-b transition-colors duration-150 whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-lg transition-colors duration-150 whitespace-nowrap ${
                 lang === 'mn'
-                  ? 'text-[#B72429] border-[#B72429]'
-                  : 'text-[#667085] border-transparent hover:text-black'
+                  ? 'bg-[#0B132B] text-white'
+                  : 'text-[#475569] hover:text-[#0B132B]'
               }`}
             >
               MN
             </button>
-            <span className="text-[#E6EAF0] mx-1" aria-hidden="true">
-              /
-            </span>
             <button
               type="button"
               onClick={() => onToggleLanguage('en')}
-              className={`px-1 py-1 border-b transition-colors duration-150 whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-lg transition-colors duration-150 whitespace-nowrap ${
                 lang === 'en'
-                  ? 'text-[#B72429] border-[#B72429]'
-                  : 'text-[#667085] border-transparent hover:text-black'
+                  ? 'bg-[#0B132B] text-white'
+                  : 'text-[#475569] hover:text-[#0B132B]'
               }`}
             >
               EN
             </button>
           </div>
 
-          <div className="hidden sm:block w-px h-4 bg-[#E6EAF0]" aria-hidden="true" />
+          {isAdmin && onOpenAdmin && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              data-testid="header-admin-btn"
+              className="inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-[#0B132B] text-[#D4943A] border border-[#D4943A]/45 hover:bg-[#D4943A] hover:text-[#0B132B] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+            >
+              <Shield className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{lang === 'mn' ? 'Админ' : 'Admin'}</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={onOpenAccount}
-            aria-label={lang === 'mn' ? 'Хэрэглэгчийн бүртгэл' : 'User account'}
-            className="inline-flex items-center justify-center gap-1.5 w-8 h-8 sm:w-auto sm:h-auto sm:px-2 sm:py-1 rounded-xs text-black hover:text-[#B72429] transition-colors duration-150 shrink-0"
-          >
-            <User className="w-4 h-4 text-[#B72429] shrink-0" />
-            <span className="hidden sm:inline text-xs font-semibold whitespace-nowrap max-w-[90px] truncate">
-              {userName || (lang === 'mn' ? 'Нэвтрэх' : 'Account')}
-            </span>
-          </button>
+          {userName ? (
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              aria-label={lang === 'mn' ? 'Хэрэглэгчийн булан' : 'Member account'}
+              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0B132B] hover:bg-[#B72429] text-white text-xs font-bold transition-colors shrink-0 whitespace-nowrap"
+            >
+              {userAvatarSrc ? (
+                <img
+                  src={userAvatarSrc}
+                  alt={userName}
+                  className="w-5 h-5 rounded-md object-cover border border-white/25 shrink-0"
+                />
+              ) : (
+                <User className="w-3.5 h-3.5 shrink-0" />
+              )}
+              <span className="max-w-[100px] truncate">{userName}</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenAuth('login')}
+                aria-label={lang === 'mn' ? 'Нэвтрэх' : 'Sign in'}
+                className="inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-white border border-[#E2DFD7] hover:border-[#0B132B] text-[#0B132B] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+              >
+                <LogIn className="w-3.5 h-3.5 text-[#B72429] shrink-0" />
+                <span className="hidden sm:inline">{lang === 'mn' ? 'Нэвтрэх' : 'Sign In'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('register')}
+                aria-label={lang === 'mn' ? 'Бүртгүүлэх' : 'Register'}
+                className="inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-[#B72429] hover:bg-[#0B132B] text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+              >
+                <UserPlus className="w-3.5 h-3.5 shrink-0" />
+                <span>{lang === 'mn' ? 'Бүртгүүлэх' : 'Register'}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer (ONLY 3 Pillars) */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#E6EAF0] bg-white px-4 py-4 max-h-[75vh] overflow-y-auto">
-          <div className="space-y-4">
-            {THREE_PILLARS.map((pillar) => (
-              <div key={pillar.id} className="border-b border-[#E6EAF0] pb-3 last:border-b-0">
+        <div className="lg:hidden border-t border-[#E2DFD7] bg-[#FAF9F6] px-4 py-3">
+          <div className="flex flex-col gap-1.5">
+            {THREE_PILLARS.map((pillar) => {
+              const active = activeNavPillar === pillar.id;
+              return (
                 <button
+                  key={pillar.id}
                   type="button"
                   onClick={() => {
-                    handlePillarClick(pillar);
+                    onSelectNavPillar(pillar.id);
                     setMobileMenuOpen(false);
                   }}
-                  className="text-left text-sm font-bold text-[#B72429] mb-2"
+                  className={`text-left px-4 py-2.5 text-sm font-bold rounded-xl transition-colors ${
+                    active
+                      ? 'bg-[#B72429] text-white'
+                      : 'text-[#0B132B] hover:bg-[#EAE7DF]'
+                  }`}
                 >
                   {pillar.label}
                 </button>
-                <div className="grid grid-cols-1 gap-1">
-                  {pillar.items.map((item, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleSubItemClick(item)}
-                      className="text-left px-2.5 py-2 text-xs font-medium text-black hover:bg-[#F6EDDC] hover:text-[#B72429] rounded-xs transition-colors"
-                    >
-                      {item.label[lang]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
+              );
+            })}
+            {isAdmin && onOpenAdmin && (
+              <button
+                type="button"
+                onClick={() => {
+                  onOpenAdmin();
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left px-4 py-2.5 text-sm font-bold rounded-xl bg-[#0B132B] text-[#D4943A] flex items-center gap-2"
+              >
+                <Shield className="w-4 h-4" />
+                <span>{lang === 'mn' ? 'Админ удирдлага' : 'Admin Console'}</span>
+              </button>
+            )}
           </div>
         </div>
       )}

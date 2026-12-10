@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, MapPin, Users } from 'lucide-react';
+import { Edit3, Mail, MapPin, Plus, Users } from 'lucide-react';
 import type { Language, RegionFilterKey, YouthOrganization } from '../types/portal';
 import { formatNumber } from '../utils/portalLogic';
 import { SafeImage } from './SafeImage';
@@ -8,6 +8,9 @@ interface ParticipationSectionProps {
   lang: Language;
   organizations: YouthOrganization[];
   onOpenAbout: () => void;
+  isAdmin?: boolean;
+  onAdminAdd?: () => void;
+  onAdminEdit?: (orgId: string) => void;
 }
 
 const REGION_TABS: { key: RegionFilterKey; label: { mn: string; en: string } }[] = [
@@ -23,6 +26,9 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
   lang,
   organizations,
   onOpenAbout,
+  isAdmin = false,
+  onAdminAdd,
+  onAdminEdit,
 }) => {
   const [regionFilter, setRegionFilter] = useState<RegionFilterKey>('all');
 
@@ -35,7 +41,7 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
     <section
       id="section-participation"
       aria-labelledby="heading-participation"
-      className="w-full py-14 sm:py-18 bg-[#F6EDDC]/45 border-t border-[#E6EAF0]"
+      className="w-full py-14 sm:py-18 bg-[#FAF9F6]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
@@ -45,31 +51,43 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
             </div>
             <h2
               id="heading-participation"
-              className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-black mb-1.5"
+              className="font-serif text-[26px] sm:text-[34px] font-semibold leading-[1.15] tracking-tight text-[#0B132B] mb-1.5"
             >
               {lang === 'mn'
                 ? 'Залуучуудын байгууллага ба оролцоо'
                 : 'Youth Organizations & Network'}
             </h2>
-            <p className="text-sm text-[#667085]">
+            <p className="text-sm text-[#475569]">
               {lang === 'mn'
                 ? '21 аймаг, 9 дүүргийн залуучуудын зөвлөл, холбоодын бүртгэл.'
-                : 'Regional youth councils and civic partner networks across Mongolia.'}
+                : 'Regional youth councils and civic partner networks.'}
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenAbout}
-            className="px-4 py-2.5 bg-[#B72429] hover:bg-black text-white text-xs font-bold rounded-xs transition-colors"
-          >
-            {lang === 'mn' ? 'НҮЗ-ийн дүрэм' : 'NYV Governance'}
-          </button>
+          <div className="flex items-center gap-2.5">
+            {isAdmin && onAdminAdd && (
+              <button
+                type="button"
+                onClick={onAdminAdd}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-[#0B132B] hover:bg-[#B72429] text-[#D4943A] hover:text-white text-xs font-bold rounded-xl transition-colors"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>{lang === 'mn' ? 'Байгууллага нэмэх' : 'Add Org'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              className="px-4 py-2.5 bg-[#B72429] hover:bg-[#0B132B] text-white text-xs font-bold rounded-xl transition-colors"
+            >
+              {lang === 'mn' ? 'НҮЗ-ийн дүрэм' : 'NYV Governance'}
+            </button>
+          </div>
         </div>
 
         {/* 3-Photo Visual Strip */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="aspect-[16/9] rounded-xs overflow-hidden border border-[#E6EAF0]">
+          <div className="aspect-[16/9] rounded-2xl overflow-hidden border border-[#E2DFD7]">
             <SafeImage
               src="/src/assets/images/youth_volunteers_rural_1796663247135.jpg"
               alt={lang === 'mn' ? 'Орон нутгийн залуучууд' : 'Rural youth library network'}
@@ -77,7 +95,7 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="aspect-[16/9] rounded-xs overflow-hidden border border-[#E6EAF0]">
+          <div className="aspect-[16/9] rounded-2xl overflow-hidden border border-[#E2DFD7]">
             <SafeImage
               src="/src/assets/images/hub_community_action_1796663245924.jpg"
               alt={lang === 'mn' ? 'Сайн дурын ажил' : 'Youth community volunteers'}
@@ -85,7 +103,7 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="aspect-[16/9] rounded-xs overflow-hidden border border-[#E6EAF0]">
+          <div className="aspect-[16/9] rounded-2xl overflow-hidden border border-[#E2DFD7]">
             <SafeImage
               src="/src/assets/images/nyv_news_regions_1796134361713.jpg"
               alt={lang === 'mn' ? 'Бүсийн чуулган' : 'Regional youth assembly'}
@@ -96,7 +114,7 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
         </div>
 
         {/* Minimal Region Filter */}
-        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar pb-2 mb-7 border-b border-[#E6EAF0]">
+        <div className="flex items-center gap-5 overflow-x-auto no-scrollbar pb-2 mb-7 border-b border-[#E2DFD7]">
           {REGION_TABS.map((tab) => {
             const active = regionFilter === tab.key;
             return (
@@ -107,7 +125,7 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
                 className={`pb-2 text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                   active
                     ? 'text-[#B72429] border-[#B72429]'
-                    : 'text-[#667085] border-transparent hover:text-black'
+                    : 'text-[#475569] border-transparent hover:text-[#0B132B]'
                 }`}
               >
                 {tab.label[lang]}
@@ -116,33 +134,45 @@ export const ParticipationSection: React.FC<ParticipationSectionProps> = ({
           })}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-[#E6EAF0] border border-[#E6EAF0] rounded-xs gap-px overflow-hidden">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-[#E2DFD7] border border-[#E2DFD7] rounded-2xl gap-px overflow-hidden shadow-[0_1px_3px_rgba(11,19,43,0.04)]">
           {filtered.map((org) => (
             <article
               key={org.id}
-              className="bg-white p-6 sm:p-7 hover:bg-[#F6EDDC]/25 transition-colors flex flex-col justify-between"
+              className="bg-white p-6 sm:p-7 hover:bg-[#FAF9F6] transition-colors flex flex-col justify-between"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#667085] mb-3">
+                <div className="flex items-center justify-between gap-2 text-[11px] text-[#64748B] mb-3">
                   <span className="inline-flex items-center gap-1 font-bold tracking-[0.06em] uppercase text-[#B72429]">
                     <MapPin className="w-3 h-3" />
                     <span>{org.regionLabel[lang]}</span>
                   </span>
-                  <span className="font-mono tabular-nums">
-                    {lang === 'mn' ? 'Байгуулагдсан:' : 'Est.'} {org.establishedYear}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono tabular-nums">
+                      {lang === 'mn' ? 'Байгуулагдсан:' : 'Est.'} {org.establishedYear}
+                    </span>
+                    {isAdmin && onAdminEdit && (
+                      <button
+                        type="button"
+                        onClick={() => onAdminEdit(org.id)}
+                        aria-label="Edit org"
+                        className="p-1 text-[#0B132B] hover:text-[#B72429]"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
 
-                <h3 className="font-serif text-[18px] font-semibold text-black mb-1.5">
+                <h3 className="font-serif text-[18px] font-semibold text-[#0B132B] mb-1.5">
                   {org.name[lang]}
                 </h3>
 
-                <p className="text-xs text-[#667085] mb-6">{org.focus[lang]}</p>
+                <p className="text-xs text-[#475569] mb-6">{org.focus[lang]}</p>
               </div>
 
-              <div className="pt-4 border-t border-[#E6EAF0] flex items-center justify-between text-xs">
-                <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-black tabular-nums">
-                  <Users className="w-3.5 h-3.5 text-[#667085]" />
+              <div className="pt-4 border-t border-[#E2DFD7] flex items-center justify-between text-xs">
+                <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#0B132B] tabular-nums">
+                  <Users className="w-3.5 h-3.5 text-[#64748B]" />
                   <span>
                     {formatNumber(org.memberCount, lang)}{' '}
                     {lang === 'mn' ? 'гишүүн' : 'members'}
