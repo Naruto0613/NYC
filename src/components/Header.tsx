@@ -14,8 +14,10 @@ interface NavPillar {
 interface HeaderProps {
   lang: Language;
   activeNavPillar: NavPillarKey | null;
+  activeCategory: CategoryKey;
   onSelectHome: () => void;
   onSelectNavPillar: (pillar: NavPillarKey) => void;
+  onSelectCategory: (category: CategoryKey) => void;
   onToggleLanguage: (lang: Language) => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
   userName: string | null;
@@ -27,17 +29,17 @@ interface HeaderProps {
 const THREE_PILLARS: NavPillar[] = [
   {
     id: 'youthhub',
-    label: 'YouthHub',
+    label: 'YOUTH HUB',
     category: 'youthhub',
   },
   {
     id: 'decision',
-    label: 'Decision Committee',
+    label: 'DECISION COMMITTEE',
     category: 'decision',
   },
   {
     id: 'policy',
-    label: 'Policy Tracker',
+    label: 'POLICY TRACKER',
     category: 'policy',
   },
 ];
@@ -45,8 +47,10 @@ const THREE_PILLARS: NavPillar[] = [
 export const Header: React.FC<HeaderProps> = ({
   lang,
   activeNavPillar,
+  activeCategory,
   onSelectHome,
   onSelectNavPillar,
+  onSelectCategory,
   onToggleLanguage,
   onOpenAuth,
   userName,
@@ -57,16 +61,16 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#FAF9F6]/95 backdrop-blur-md border-b border-[#E2DFD7] shadow-[0_1px_2px_rgba(11,19,43,0.04)]">
-      <div className="max-w-[1260px] mx-auto px-3 sm:px-4 h-16 lg:h-[70px] flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
-        {/* Left: Mobile Menu Trigger + Brand Wordmark */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+    <header className="sticky top-0 z-40 w-full bg-[#FAF9F6]/92 backdrop-blur-md border-b border-[#E2DFD7]">
+      <div className="max-w-[1220px] mx-auto px-2.5 sm:px-4 h-16 flex items-center justify-between gap-1.5 sm:gap-6">
+        {/* Zone 1: Single-line Brand Wordmark */}
+        <div className="flex items-center gap-1 sm:gap-2.5 min-w-0 shrink-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={lang === 'mn' ? 'Цэс нээх' : 'Toggle menu'}
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden inline-flex items-center justify-center w-9 h-9 text-[#0B132B] hover:bg-[#EAE7DF] rounded-xl transition-colors shrink-0"
+            className="lg:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 text-[#0B132B] hover:bg-[#EAE7DF] rounded-xl transition-colors shrink-0"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -79,21 +83,34 @@ export const Header: React.FC<HeaderProps> = ({
               onSelectHome();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="flex items-center gap-2 sm:gap-2.5 min-w-0 group"
-            aria-label="National Youth Voice"
+            className="flex items-center gap-2 whitespace-nowrap shrink-0"
+            aria-label="NYV — National Youth Voice"
           >
             <NyvEmblem className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" />
-            <span className="text-[11px] sm:text-[13.5px] font-extrabold tracking-[0.02em] sm:tracking-[0.05em] text-[#0B132B] whitespace-nowrap truncate">
-              NATIONAL YOUTH VOICE
+            <span className="text-[15px] font-extrabold tracking-[0.08em] text-[#0B132B] whitespace-nowrap">
+              NYV
             </span>
           </a>
         </div>
 
-        {/* Center 3-Pillar Navigation */}
+        {/* Zone 2: Clean Typographic Pillar Links */}
         <nav
           aria-label={lang === 'mn' ? 'Үндсэн цэс' : 'Primary navigation'}
-          className="hidden lg:flex items-center justify-center gap-2 xl:gap-3"
+          className="hidden lg:flex items-center justify-center gap-6"
         >
+          <button
+            type="button"
+            onClick={onSelectHome}
+            aria-current={activeCategory === 'home' ? 'page' : undefined}
+            className={`py-1.5 text-[12px] font-bold tracking-[0.06em] uppercase whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+              activeCategory === 'home'
+                ? 'border-[#B72429] text-[#0B132B]'
+                : 'border-transparent text-[#475569] hover:text-[#0B132B]'
+            }`}
+          >
+            {lang === 'mn' ? 'Нүүр' : 'Home'}
+          </button>
+
           {THREE_PILLARS.map((pillar) => {
             const active = activeNavPillar === pillar.id;
             return (
@@ -102,10 +119,10 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => onSelectNavPillar(pillar.id)}
                 aria-current={active ? 'page' : undefined}
-                className={`px-4 py-2 text-[13px] font-bold tracking-tight whitespace-nowrap shrink-0 rounded-xl transition-colors duration-150 ${
+                className={`py-1.5 text-[12px] font-bold tracking-[0.06em] uppercase whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                   active
-                    ? 'bg-[#B72429] text-white shadow-sm'
-                    : 'text-[#0B132B] hover:bg-[#EAE7DF] hover:text-[#B72429]'
+                    ? 'border-[#B72429] text-[#B72429]'
+                    : 'border-transparent text-[#475569] hover:text-[#0B132B]'
                 }`}
               >
                 {pillar.label}
@@ -114,17 +131,17 @@ export const Header: React.FC<HeaderProps> = ({
           })}
         </nav>
 
-        {/* Right: Language Switcher + Admin + Login / Register */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {/* Zone 3: Language Switcher + Admin + Auth */}
+        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
           <div
-            className="inline-flex items-center text-[11px] font-bold tracking-wider shrink-0 bg-[#EAE7DF] rounded-xl p-0.5 border border-[#D8D3C8]"
+            className="inline-flex items-center text-[10.5px] sm:text-[11px] font-bold tracking-wider shrink-0 bg-[#EAE7DF] rounded-lg p-0.5 border border-[#D8D3C8]"
             role="group"
             aria-label={lang === 'mn' ? 'Хэл сонгох' : 'Language selector'}
           >
             <button
               type="button"
               onClick={() => onToggleLanguage('mn')}
-              className={`px-2.5 py-1 rounded-lg transition-colors duration-150 whitespace-nowrap ${
+              className={`px-1.5 sm:px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
                 lang === 'mn'
                   ? 'bg-[#0B132B] text-white'
                   : 'text-[#475569] hover:text-[#0B132B]'
@@ -135,7 +152,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => onToggleLanguage('en')}
-              className={`px-2.5 py-1 rounded-lg transition-colors duration-150 whitespace-nowrap ${
+              className={`px-1.5 sm:px-2.5 py-1 rounded-md transition-colors whitespace-nowrap ${
                 lang === 'en'
                   ? 'bg-[#0B132B] text-white'
                   : 'text-[#475569] hover:text-[#0B132B]'
@@ -150,7 +167,8 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenAdmin}
               data-testid="header-admin-btn"
-              className="inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-[#0B132B] text-[#D4943A] border border-[#D4943A]/45 hover:bg-[#D4943A] hover:text-[#0B132B] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+              aria-label={lang === 'mn' ? 'Админ удирдлага' : 'Admin Console'}
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg bg-[#0B132B] text-[#D4943A] border border-[#D4943A]/45 hover:bg-[#D4943A] hover:text-[#0B132B] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
             >
               <Shield className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">{lang === 'mn' ? 'Админ' : 'Admin'}</span>
@@ -162,7 +180,7 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => onOpenAuth('login')}
               aria-label={lang === 'mn' ? 'Хэрэглэгчийн булан' : 'Member account'}
-              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0B132B] hover:bg-[#B72429] text-white text-xs font-bold transition-colors shrink-0 whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-lg bg-[#0B132B] hover:bg-[#B72429] text-white text-xs font-bold transition-colors shrink-0 whitespace-nowrap"
             >
               {userAvatarSrc ? (
                 <img
@@ -173,15 +191,15 @@ export const Header: React.FC<HeaderProps> = ({
               ) : (
                 <User className="w-3.5 h-3.5 shrink-0" />
               )}
-              <span className="max-w-[100px] truncate">{userName}</span>
+              <span className="max-w-[76px] sm:max-w-[110px] truncate">{userName}</span>
             </button>
           ) : (
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={() => onOpenAuth('login')}
                 aria-label={lang === 'mn' ? 'Нэвтрэх' : 'Sign in'}
-                className="inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-white border border-[#E2DFD7] hover:border-[#0B132B] text-[#0B132B] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 h-9 px-2 sm:px-3 rounded-lg bg-white border border-[#E2DFD7] hover:border-[#0B132B] text-[#0B132B] text-xs font-bold transition-colors whitespace-nowrap shrink-0"
               >
                 <LogIn className="w-3.5 h-3.5 text-[#B72429] shrink-0" />
                 <span className="hidden sm:inline">{lang === 'mn' ? 'Нэвтрэх' : 'Sign In'}</span>
@@ -190,7 +208,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => onOpenAuth('register')}
                 aria-label={lang === 'mn' ? 'Бүртгүүлэх' : 'Register'}
-                className="inline-flex items-center justify-center gap-1.5 h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-[#B72429] hover:bg-[#0B132B] text-white text-xs font-bold transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-1 sm:gap-1.5 h-9 px-2 sm:px-3.5 rounded-lg bg-[#B72429] hover:bg-[#0B132B] text-white text-[11px] sm:text-xs font-bold transition-colors whitespace-nowrap shrink-0"
               >
                 <UserPlus className="w-3.5 h-3.5 shrink-0" />
                 <span>{lang === 'mn' ? 'Бүртгүүлэх' : 'Register'}</span>
@@ -204,6 +222,21 @@ export const Header: React.FC<HeaderProps> = ({
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-[#E2DFD7] bg-[#FAF9F6] px-4 py-3">
           <div className="flex flex-col gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectHome();
+                setMobileMenuOpen(false);
+              }}
+              className={`text-left px-4 min-h-[44px] py-2.5 text-sm font-bold rounded-xl transition-colors ${
+                activeCategory === 'home'
+                  ? 'bg-[#0B132B] text-white'
+                  : 'text-[#0B132B] hover:bg-[#EAE7DF]'
+              }`}
+            >
+              {lang === 'mn' ? 'Нүүр · Төслийн танилцуулга' : 'Home · Overview'}
+            </button>
+
             {THREE_PILLARS.map((pillar) => {
               const active = activeNavPillar === pillar.id;
               return (
@@ -214,7 +247,7 @@ export const Header: React.FC<HeaderProps> = ({
                     onSelectNavPillar(pillar.id);
                     setMobileMenuOpen(false);
                   }}
-                  className={`text-left px-4 py-2.5 text-sm font-bold rounded-xl transition-colors ${
+                  className={`text-left px-4 min-h-[44px] py-2.5 text-sm font-bold rounded-xl transition-colors ${
                     active
                       ? 'bg-[#B72429] text-white'
                       : 'text-[#0B132B] hover:bg-[#EAE7DF]'
@@ -224,6 +257,50 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               );
             })}
+
+            <div className="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#E2DFD7] mt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectCategory('surveys');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left px-3 min-h-[42px] py-2 text-xs font-bold rounded-xl bg-white border border-[#E2DFD7] text-[#0B132B]"
+              >
+                {lang === 'mn' ? 'Санал асуулга' : 'Surveys'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectCategory('statistics');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left px-3 min-h-[42px] py-2 text-xs font-bold rounded-xl bg-white border border-[#E2DFD7] text-[#0B132B]"
+              >
+                {lang === 'mn' ? 'Залуусын дата' : 'Youth Data'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectCategory('reports');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left px-3 min-h-[42px] py-2 text-xs font-bold rounded-xl bg-white border border-[#E2DFD7] text-[#0B132B]"
+              >
+                {lang === 'mn' ? 'Тайлан, Судалгаа' : 'Reports'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onSelectCategory('participation');
+                  setMobileMenuOpen(false);
+                }}
+                className="text-left px-3 min-h-[42px] py-2 text-xs font-bold rounded-xl bg-white border border-[#E2DFD7] text-[#0B132B]"
+              >
+                {lang === 'mn' ? 'Байгууллагууд' : 'Organizations'}
+              </button>
+            </div>
+
             {isAdmin && onOpenAdmin && (
               <button
                 type="button"
@@ -231,7 +308,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onOpenAdmin();
                   setMobileMenuOpen(false);
                 }}
-                className="text-left px-4 py-2.5 text-sm font-bold rounded-xl bg-[#0B132B] text-[#D4943A] flex items-center gap-2"
+                className="text-left px-4 min-h-[44px] py-2.5 text-sm font-bold rounded-xl bg-[#0B132B] text-[#D4943A] flex items-center gap-2 mt-1"
               >
                 <Shield className="w-4 h-4" />
                 <span>{lang === 'mn' ? 'Админ удирдлага' : 'Admin Console'}</span>

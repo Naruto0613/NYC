@@ -27,10 +27,11 @@ const YOUTHHUB_SUB_ITEMS: { key: YouthHubTab; label: { mn: string; en: string } 
 ];
 
 const DECISION_SUB_ITEMS: { key: CategoryKey; label: { mn: string; en: string } }[] = [
-  { key: 'decision', label: { mn: 'Шууд санал · Pulse', en: 'Live Questions' } },
+  { key: 'decision', label: { mn: 'DECISION COMMITTEE', en: 'DECISION COMMITTEE' } },
   { key: 'surveys', label: { mn: 'Санал асуулга', en: 'Surveys' } },
-  { key: 'statistics', label: { mn: '5 График Статистик', en: 'Analytics' } },
-  { key: 'reports', label: { mn: 'Тайлан 2027', en: 'Report 2027' } },
+  { key: 'statistics', label: { mn: 'Залуусын Дата', en: 'Youth Data' } },
+  { key: 'reports', label: { mn: 'Тайлан, Судалгаа', en: 'Reports' } },
+  { key: 'participation', label: { mn: 'Байгууллагууд', en: 'Organizations' } },
 ];
 
 const POLICY_SUB_ITEMS: { key: PolicyFocusKey | 'all'; label: { mn: string; en: string } }[] = [
@@ -58,10 +59,10 @@ export const CategoryNavigation: React.FC<CategoryNavigationProps> = ({
   return (
     <div
       data-testid="pillar-extended-bar"
-      className="w-full bg-[#EAE7DF] border-b border-[#D8D3C8]"
+      className="w-full bg-[#F3F1EC] border-b border-[#E2DFD7]"
     >
-      <div className="max-w-[1260px] mx-auto px-4 py-2.5">
-        <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="max-w-[1220px] mx-auto px-3 sm:px-4 py-2">
+        <div className="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar">
           {activeNavPillar === 'youthhub' &&
             YOUTHHUB_SUB_ITEMS.map((item) => {
               const active = youthHubTab === item.key;
@@ -70,7 +71,7 @@ export const CategoryNavigation: React.FC<CategoryNavigationProps> = ({
                   key={item.key}
                   type="button"
                   onClick={() => onSelectYouthHubTab(item.key)}
-                  className={`px-3.5 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[36px] px-3.5 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'bg-[#0B132B] text-white'
                       : 'bg-white text-[#0B132B] border border-[#D8D3C8] hover:border-[#B72429]'
@@ -89,7 +90,7 @@ export const CategoryNavigation: React.FC<CategoryNavigationProps> = ({
                   key={item.key}
                   type="button"
                   onClick={() => onSelectDecisionCategory(item.key)}
-                  className={`px-3.5 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[36px] px-3.5 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'bg-[#0B132B] text-white'
                       : 'bg-white text-[#0B132B] border border-[#D8D3C8] hover:border-[#B72429]'
@@ -108,7 +109,7 @@ export const CategoryNavigation: React.FC<CategoryNavigationProps> = ({
                   key={item.key}
                   type="button"
                   onClick={() => onSelectPolicyFocus(item.key)}
-                  className={`px-3.5 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
+                  className={`min-h-[36px] px-3.5 py-1.5 text-xs font-bold rounded-lg whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? 'bg-[#0B132B] text-white'
                       : 'bg-white text-[#0B132B] border border-[#D8D3C8] hover:border-[#B72429]'

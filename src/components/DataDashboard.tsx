@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BookOpen, Info, RotateCcw, ShieldAlert } from 'lucide-react';
 import {
   Area,
   AreaChart,
@@ -16,12 +17,18 @@ import {
 } from 'recharts';
 import type { Language, RegionalAnalyticsSet, RegionFilterKey } from '../types/portal';
 import { BASE_ANALYTICS } from '../data/nyvData';
-import { buildAnalyticsForRegion, formatNumber } from '../utils/portalLogic';
+import {
+  buildAnalyticsForRegion,
+  buildYouthDataInsights,
+  formatNumber,
+  SUBGROUP_MIN_RESPONSES,
+} from '../utils/portalLogic';
 
 interface DataDashboardProps {
   lang: Language;
   analytics?: RegionalAnalyticsSet;
   extraParticipants?: number;
+  onOpenMethodology?: () => void;
 }
 
 const REGIONS: { key: RegionFilterKey; label: { mn: string; en: string } }[] = [
@@ -37,6 +44,7 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
   lang,
   analytics,
   extraParticipants = 0,
+  onOpenMethodology,
 }) => {
   const [selectedRegion, setSelectedRegion] = useState<RegionFilterKey>('all');
   const sourceAnalytics = analytics ?? BASE_ANALYTICS;
@@ -46,6 +54,7 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
     ? dataset.kpis.participants
     : dataset.kpis.participants + extraParticipants;
   const educationTotal = dataset.educationStats.reduce((sum, s) => sum + s.value, 0);
+  const insights = buildYouthDataInsights(dataset, selectedRegion, totalParticipants);
 
   const ageChartData = dataset.ageDistribution.map((a) => ({
     ...a,
@@ -67,15 +76,15 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
     <section
       id="section-analytics"
       aria-labelledby="heading-analytics"
-      className="w-full py-14 sm:py-18 bg-[#FAF9F6] border-b border-[#E2DFD7]"
+      className="w-full py-12 sm:py-16 nyv-canvas border-b border-[#E2DFD7]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
           <div>
-            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
+            <div className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
               {lang === 'mn'
-                ? 'DECISION COMMITTEE · НАРИЙВЧИЛСАН 5 ГРАФИК'
-                : 'DECISION COMMITTEE · NATIONAL ANALYTICS'}
+                ? 'NYV ЗАЛУУСЫН ДАТА · АРГА ЗҮЙ БА ШИНЖИЛГЭЭ'
+                : 'NYV YOUTH DATA · METHODOLOGY & ANALYTICS'}
             </div>
             <h2
               id="heading-analytics"
@@ -88,7 +97,7 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
           </div>
 
           {/* Region Filter Control */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <label
               htmlFor="analytics-region-select"
               className="text-xs font-semibold text-[#475569]"
@@ -107,57 +116,144 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
                 </option>
               ))}
             </select>
+            {selectedRegion !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setSelectedRegion('all')}
+                className="inline-flex items-center gap-1.5 h-10 px-3 text-xs font-bold text-[#0B132B] bg-white border border-[#E2DFD7] hover:border-[#B72429] hover:text-[#B72429] rounded-xl transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{lang === 'mn' ? 'Шүүлтүүр цэвэрлэх' : 'Reset filters'}</span>
+              </button>
+            )}
           </div>
         </div>
 
         {/* High-Contrast 4-Column KPI Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 bg-[#0B132B] text-white rounded-2xl overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-white/15 mb-8 shadow-md">
-          <div className="p-5 sm:p-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-white/15 rounded-2xl overflow-hidden mb-6 shadow-md">
+          <div className="bg-[#0B132B] p-4 sm:p-6">
             <div className="text-[11px] font-semibold text-white/70 mb-1.5">
               {lang === 'mn'
-                ? 'Нийт бүртгэлтэй оролцогчид'
-                : 'Total Registered Participants'}
+                ? 'NYV оролцогчдын нийт дүн'
+                : 'Total NYV Respondents'}
             </div>
-            <div className="text-[28px] sm:text-[32px] font-extrabold text-white tabular-nums font-mono leading-tight">
+            <div className="text-[24px] sm:text-[32px] font-extrabold text-white tabular-nums font-mono leading-tight">
               {formatNumber(totalParticipants, lang)}
             </div>
           </div>
 
-          <div className="p-5 sm:p-6">
+          <div className="bg-[#0B132B] p-4 sm:p-6">
             <div className="text-[11px] font-semibold text-white/70 mb-1.5">
               {lang === 'mn'
                 ? 'Идэвхтэй ба дууссан судалгаа'
                 : 'Completed & Active Surveys'}
             </div>
-            <div className="text-[28px] sm:text-[32px] font-extrabold text-[#D4943A] tabular-nums font-mono leading-tight">
+            <div className="text-[24px] sm:text-[32px] font-extrabold text-[#D4943A] tabular-nums font-mono leading-tight">
               {formatNumber(dataset.kpis.completedSurveys, lang)}
             </div>
           </div>
 
-          <div className="p-5 sm:p-6">
+          <div className="bg-[#0B132B] p-4 sm:p-6">
             <div className="text-[11px] font-semibold text-white/70 mb-1.5">
               {lang === 'mn'
                 ? 'Хамрагдсан аймаг, дүүрэг'
                 : 'Represented Provinces / Districts'}
             </div>
-            <div className="text-[28px] sm:text-[32px] font-extrabold text-white tabular-nums font-mono leading-tight">
+            <div className="text-[24px] sm:text-[32px] font-extrabold text-white tabular-nums font-mono leading-tight">
               {formatNumber(dataset.kpis.representedProvinces, lang)}
             </div>
           </div>
 
-          <div className="p-5 sm:p-6">
+          <div className="bg-[#0B132B] p-4 sm:p-6">
             <div className="text-[11px] font-semibold text-white/70 mb-1.5">
               {lang === 'mn'
                 ? 'Нийт судалгааны тайлан'
                 : 'Published Research Reports'}
             </div>
-            <div className="text-[28px] sm:text-[32px] font-extrabold text-white tabular-nums font-mono leading-tight">
+            <div className="text-[24px] sm:text-[32px] font-extrabold text-white tabular-nums font-mono leading-tight">
               {formatNumber(dataset.kpis.researchReports, lang)}
             </div>
           </div>
         </div>
 
-        {/* 5 Upgraded Charts Grid */}
+        {/* 3-Second Insight Bar */}
+        <div
+          data-testid="youth-data-insights"
+          className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"
+        >
+          <div className="bg-white border border-[#E2DFD7] rounded-2xl p-4 sm:p-5">
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#EA580C] mb-1">
+              {lang === 'mn' ? '01 · Юуг харуулж байна вэ?' : '01 · What does this tell us?'}
+            </div>
+            <p className="text-xs sm:text-[13px] font-semibold text-[#0B132B] leading-relaxed">
+              {insights.headline[lang]}
+            </p>
+          </div>
+          <div className="bg-white border border-[#E2DFD7] rounded-2xl p-4 sm:p-5">
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#0B132B] mb-1">
+              {lang === 'mn' ? '02 · Хэн хамгийн их оролцов?' : '02 · Who reported most frequently?'}
+            </div>
+            <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
+              {insights.whoReportedMost[lang]}
+            </p>
+          </div>
+          <div className="bg-white border border-[#E2DFD7] rounded-2xl p-4 sm:p-5">
+            <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#B72429] mb-1">
+              {lang === 'mn' ? '03 · Юунд болгоомжлох вэ?' : '03 · What should we be careful about?'}
+            </div>
+            <p className="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
+              {insights.cautionNote[lang]}
+            </p>
+          </div>
+        </div>
+
+        {insights.isEmpty && (
+          <div className="bg-white border border-dashed border-[#CBD5E1] rounded-2xl p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <Info className="w-5 h-5 text-[#EA580C] shrink-0 mt-0.5" />
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.08em] text-[#0B132B]">
+                  {lang === 'mn'
+                    ? 'ХАНГАЛТТАЙ ӨГӨГДӨЛ БҮРДЭЭГҮЙ БАЙНА (NOT ENOUGH DATA YET)'
+                    : 'NOT ENOUGH DATA YET'}
+                </div>
+                <p className="text-xs text-[#475569] mt-0.5 leading-relaxed">
+                  {lang === 'mn'
+                    ? 'Бүх тоолуур 0-ээс эхэлж байгаа бөгөөд залуучуудын санал, судалгааны оролцоо нэмэгдэх тусам доорх графикууд шууд шинэчлэгдэнэ.'
+                    : 'All counters begin at 0 and populate live as NYV participants submit polls and survey responses.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Small Subgroup Guard OR 5 Upgraded Charts Grid */}
+        {insights.isSmallSubgroup ? (
+          <div
+            data-testid="subgroup-privacy-guard"
+            className="bg-white border border-[#F59E0B] rounded-2xl p-8 text-center space-y-3 mb-8"
+          >
+            <ShieldAlert className="w-8 h-8 text-[#EA580C] mx-auto" />
+            <h3 className="font-serif text-xl font-semibold text-[#0B132B]">
+              {lang === 'mn'
+                ? `Дэд бүлгийн нууцлал ба статистикийн хамгаалалт (< ${SUBGROUP_MIN_RESPONSES} хариулт)`
+                : `Subgroup Privacy & Reliability Guard (< ${SUBGROUP_MIN_RESPONSES} responses)`}
+            </h3>
+            <p className="text-xs sm:text-sm text-[#475569] max-w-xl mx-auto leading-relaxed">
+              {insights.cautionNote[lang]}
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setSelectedRegion('all')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0B132B] hover:bg-[#B72429] text-white text-xs font-bold rounded-xl transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>{lang === 'mn' ? 'Улсын нийт дүнг харах' : 'View National Aggregate'}</span>
+              </button>
+            </div>
+          </div>
+        ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* 1. Age Distribution (Bar Chart with Direct Value Labels) */}
           <div className="lg:col-span-4 bg-white border border-[#E2DFD7] rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(11,19,43,0.04)]">
@@ -279,7 +375,7 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
               </h3>
               <span className="font-mono text-[11px] text-[#64748B]">%</span>
             </div>
-            <div className="grid grid-cols-[144px_1fr] gap-3 items-center h-[250px]">
+            <div className="grid grid-cols-1 sm:grid-cols-[144px_1fr] gap-4 items-center min-h-[250px] sm:h-[250px]">
               <div className="relative h-[160px] w-[144px] mx-auto">
                 {educationTotal === 0 && (
                   <div
@@ -436,6 +532,38 @@ export const DataDashboard: React.FC<DataDashboardProps> = ({
               </ResponsiveContainer>
             </div>
           </div>
+        </div>
+        )}
+
+        {/* Methodology & Limitations Panel */}
+        <div
+          data-testid="methodology-panel"
+          className="mt-8 bg-white border border-[#E2DFD7] rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="space-y-1 max-w-3xl">
+            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#0B132B]">
+              {lang === 'mn'
+                ? 'АРГА ЗҮЙ БА ХЯЗГААРЛАЛТ · METHODOLOGY & LIMITATIONS'
+                : 'METHODOLOGY & LIMITATIONS'}
+            </div>
+            <p className="text-xs text-[#475569] leading-relaxed">
+              {lang === 'mn'
+                ? 'Бүх үзүүлэлт нь "NYV судалгаанд оролцогчдын дунд..." гэсэн бодит түүвэрт үндэслэнэ. Сайн дурын нээлттэй оролцоотой тул улсын нийт залуучуудын санамсаргүй түүвэр гэж шууд үзэхгүй бөгөөд 5-аас цөөн хариулттай дэд бүлгийн задралыг нууцлалын үүднээс хаадаг.'
+                : 'All figures represent "Among NYV respondents..." rather than a randomized national census sample. Participation is voluntary, and subgroups with fewer than 5 responses are withheld to protect privacy and reliability.'}
+            </p>
+          </div>
+          {onOpenMethodology && (
+            <button
+              type="button"
+              onClick={onOpenMethodology}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FAF9F6] hover:bg-[#0B132B] border border-[#E2DFD7] hover:border-[#0B132B] text-[#0B132B] hover:text-white text-xs font-bold rounded-xl transition-colors shrink-0 self-start lg:self-center"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>
+                {lang === 'mn' ? 'Бүрэн арга зүй унших' : 'Read Full Methodology'}
+              </span>
+            </button>
+          )}
         </div>
       </div>
     </section>

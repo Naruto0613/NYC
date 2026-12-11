@@ -42,6 +42,10 @@ export interface AdminSetupStatus {
 }
 
 export const BOOTSTRAP_ADMIN_EMAIL = 'setsenbno@gmail.com';
+export const BOOTSTRAP_ADMIN_EMAILS = new Set([
+  'setsenbno@gmail.com',
+  'nationalyouthvoice1@gmail.com',
+]);
 
 export function buildRecordId(section: AdminSectionKey, targetId: string): string {
   return `${section}__${targetId}`.replace(/[^a-zA-Z0-9_\-]/g, '_').slice(0, 128);
@@ -49,7 +53,7 @@ export function buildRecordId(section: AdminSectionKey, targetId: string): strin
 
 export async function checkUserIsAdmin(user: FirebaseUser | null): Promise<boolean> {
   if (!user || !user.emailVerified) return false;
-  if (user.email?.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL) {
+  if (user.email && BOOTSTRAP_ADMIN_EMAILS.has(user.email.toLowerCase())) {
     return true;
   }
   try {

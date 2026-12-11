@@ -68,6 +68,25 @@ export const SurveyCard: React.FC<SurveyCardProps> = ({
         {survey.title[lang]}
       </h3>
 
+      {(survey.category || survey.estimatedMinutes || survey.questions.length > 0) && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold text-[#EA580C] mb-2">
+          {survey.category?.[lang] && <span>{survey.category[lang]}</span>}
+          {survey.category?.[lang] && <span aria-hidden="true">·</span>}
+          <span>
+            {survey.questions.length}{' '}
+            {lang === 'mn' ? 'асуулт' : survey.questions.length === 1 ? 'question' : 'questions'}
+          </span>
+          {survey.estimatedMinutes && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono text-[#475569]">
+                ~{survey.estimatedMinutes} {lang === 'mn' ? 'мин' : 'min'}
+              </span>
+            </>
+          )}
+        </div>
+      )}
+
       <p className="text-xs text-[#475569] leading-relaxed mb-5 line-clamp-2">
         {survey.description[lang]}
       </p>

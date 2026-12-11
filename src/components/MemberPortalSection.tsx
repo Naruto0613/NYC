@@ -17,10 +17,12 @@ interface MemberPortalSectionProps {
   isAuthenticated: boolean;
   userAvatarSrc?: string | null;
   isAdmin?: boolean;
+  youthHubUnlocked?: boolean;
   savedUniCount: number;
   joinedHubCount: number;
   policyActionCount: number;
   onOpenAuth: (mode: 'login' | 'register', category?: 'member' | 'admin') => void;
+  onOpenYouthHub?: () => void;
   onOpenAdmin?: () => void;
 }
 
@@ -30,17 +32,19 @@ export const MemberPortalSection: React.FC<MemberPortalSectionProps> = ({
   isAuthenticated,
   userAvatarSrc = null,
   isAdmin = false,
+  youthHubUnlocked = false,
   savedUniCount,
   joinedHubCount,
   policyActionCount,
   onOpenAuth,
+  onOpenYouthHub,
   onOpenAdmin,
 }) => {
   return (
     <section
       id="section-member-portal"
       aria-labelledby="heading-member-portal"
-      className="w-full py-12 sm:py-16 bg-[#0B132B] text-white border-y border-[#1E293B]"
+      className="w-full py-12 sm:py-16 nyv-navy-hero text-white border-y border-[#1E293B]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -80,7 +84,7 @@ export const MemberPortalSection: React.FC<MemberPortalSectionProps> = ({
 
           <div className="lg:col-span-5">
             {isAuthenticated ? (
-              <div className="bg-[#131C38] border border-white/15 rounded-2xl p-6 space-y-4">
+              <div className="bg-[#131C38] border border-white/15 rounded-2xl p-4 sm:p-6 space-y-4">
                 <div className="flex items-center justify-between gap-3 pb-3 border-b border-white/10">
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#0B132B] border border-white/20 overflow-hidden flex items-center justify-center shrink-0 text-sm font-bold text-[#D4943A]">
@@ -135,6 +139,33 @@ export const MemberPortalSection: React.FC<MemberPortalSectionProps> = ({
                       {lang === 'mn' ? 'Санал' : 'Votes'}
                     </div>
                   </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-2 px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-[11px]">
+                  <span className="text-white/75">
+                    {youthHubUnlocked
+                      ? lang === 'mn'
+                        ? 'Youth Hub: Төлбөрийн купон идэвхтэй'
+                        : 'Youth Hub: Active'
+                      : lang === 'mn'
+                      ? 'Youth Hub: Төлбөрийн купон идэвхжээгүй'
+                      : 'Youth Hub: Coupon required'}
+                  </span>
+                  {onOpenYouthHub && (
+                    <button
+                      type="button"
+                      onClick={onOpenYouthHub}
+                      className="font-bold text-[#D4943A] hover:underline shrink-0"
+                    >
+                      {youthHubUnlocked
+                        ? lang === 'mn'
+                          ? 'Нээх →'
+                          : 'Open →'
+                        : lang === 'mn'
+                        ? 'Код оруулах →'
+                        : 'Unlock →'}
+                    </button>
+                  )}
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-2.5">

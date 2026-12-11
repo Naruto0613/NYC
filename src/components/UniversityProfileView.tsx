@@ -18,7 +18,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { Language, UniversityInfo } from '../types/portal';
-import { estimateUniversityNetCost } from '../utils/portalLogic';
+import { estimateUniversityNetCost, sanitizeSafeUrl } from '../utils/portalLogic';
 import { SafeImage } from './SafeImage';
 
 interface UniversityProfileViewProps {
@@ -117,8 +117,8 @@ export const UniversityProfileView: React.FC<UniversityProfileViewProps> = ({
         </div>
       </div>
 
-      {/* BNX + NYV Architectural University Hero Dossier */}
-      <div className="p-6 sm:p-8 border-b border-[#1E293B] bg-[#0B132B] text-white">
+      {/* NYV Architectural University Hero Dossier */}
+      <div className="p-4 sm:p-8 border-b border-[#1E293B] bg-[#0B132B] text-white">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Campus Showcase Photo + University Identity */}
           <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
@@ -213,23 +213,25 @@ export const UniversityProfileView: React.FC<UniversityProfileViewProps> = ({
             </div>
 
             <div className="flex flex-col gap-2">
-              <a
-                href={uni.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B72429] hover:bg-[#0B132B] text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
-              >
-                <span>
-                  {lang === 'mn' ? 'Албан ёсны элсэлтийн сайт' : 'Official Admissions Portal'}
-                </span>
-                <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
-              </a>
+              {sanitizeSafeUrl(uni.websiteUrl) && (
+                <a
+                  href={sanitizeSafeUrl(uni.websiteUrl)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#B72429] hover:bg-[#0B132B] text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
+                >
+                  <span>
+                    {lang === 'mn' ? 'Албан ёсны элсэлтийн сайт' : 'Official Admissions Portal'}
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                </a>
+              )}
 
               {onToggleSave && (
                 <button
                   type="button"
                   onClick={onToggleSave}
-                  className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-xl border transition-colors whitespace-nowrap ${
+                  className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-xs font-bold rounded-xl border transition-colors whitespace-nowrap ${
                     isSaved
                       ? 'bg-[#FEF2F2] border-[#B72429] text-[#B72429]'
                       : 'bg-white border-[#E2DFD7] hover:border-[#0B132B] text-[#0B132B]'
@@ -254,8 +256,8 @@ export const UniversityProfileView: React.FC<UniversityProfileViewProps> = ({
       </div>
 
       {/* 4 Key Metrics Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#E2DFD7] border-b border-[#E2DFD7] bg-[#FAF9F6]">
-        <div className="p-4 sm:p-5">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px border-b border-[#E2DFD7] bg-[#E2DFD7]">
+        <div className="p-4 sm:p-5 bg-[#FAF9F6]">
           <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B] mb-1">
             {lang === 'mn' ? 'Тэнцэх хувь' : 'Acceptance Rate'}
           </div>
@@ -264,7 +266,7 @@ export const UniversityProfileView: React.FC<UniversityProfileViewProps> = ({
           </div>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-4 sm:p-5 bg-[#FAF9F6]">
           <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B] mb-1">
             {lang === 'mn' ? 'Жилийн нийт зардал (Тооцоо)' : 'Est. Annual Total Cost'}
           </div>
@@ -273,7 +275,7 @@ export const UniversityProfileView: React.FC<UniversityProfileViewProps> = ({
           </div>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-4 sm:p-5 bg-[#FAF9F6]">
           <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B] mb-1">
             {lang === 'mn' ? 'Дүнгийн босго (Min GPA)' : 'Minimum GPA'}
           </div>
@@ -282,7 +284,7 @@ export const UniversityProfileView: React.FC<UniversityProfileViewProps> = ({
           </div>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-4 sm:p-5 bg-[#FAF9F6]">
           <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B] mb-1">
             {lang === 'mn' ? 'Хэлний шаардлага' : 'Language Threshold'}
           </div>
@@ -457,7 +459,7 @@ export const UniversityProfileView: React.FC<UniversityProfileViewProps> = ({
               </h4>
             </div>
 
-            <div className="inline-flex items-center p-1 bg-[#F3F1EC] border border-[#E2DFD7] rounded-xl">
+            <div className="inline-flex flex-wrap items-center p-1 bg-[#F3F1EC] border border-[#E2DFD7] rounded-xl max-w-full">
               <button
                 type="button"
                 onClick={() => setAdmissionsTrack('undergraduate')}
@@ -634,8 +636,8 @@ export const UniversityProfileView: React.FC<UniversityProfileViewProps> = ({
 
               <div className="text-[11px] text-[#64748B] pt-3 border-t border-[#E2DFD7]">
                 {lang === 'mn'
-                  ? 'Тайлбар: Нийт зардал нь тэтгэлэг аваагүй үндсэн дүн бөгөөд доорх тооцоолуураар цэвэр зардлаа тооцож үзнэ үү.'
-                  : 'Note: Estimated annual total reflects sticker cost prior to merit or need-based scholarships.'}
+                  ? 'Анхаар: Дотуур байр болон амьжиргааны зардал нь тухайн улсын баримжаалсан жишиг дүн бөгөөд тэтгэлэг аваагүй үндсэн зардлыг харуулна. Бодит төлбөрийг албан ёсны сайтаас шалгана уу.'
+                  : 'Reference note: Living and dormitory baselines reflect country-level sticker estimates before scholarships; verify exact current fees on the official admissions portal.'}
               </div>
             </div>
           </div>

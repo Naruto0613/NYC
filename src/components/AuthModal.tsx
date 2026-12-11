@@ -45,6 +45,7 @@ import {
   type ServerAdminSession,
 } from '../services/adminService';
 import type { Language, UniversityInfo } from '../types/portal';
+import { sanitizeSafeUrl } from '../utils/portalLogic';
 
 interface AuthModalProps {
   lang: Language;
@@ -58,11 +59,15 @@ interface AuthModalProps {
   savedUniversities: UniversityInfo[];
   joinedHubCount: number;
   policyActionCount: number;
+  youthHubUnlocked?: boolean;
+  redeemedCouponCode?: string | null;
   onProfileSaved: (profile: MemberProfile) => void;
   onServerAdminLogin: (session: ServerAdminSession) => void;
   onServerAdminLogout: () => void;
   onOpenAdminConsole: () => void;
   onOpenUniversity?: (uni: UniversityInfo) => void;
+  onOpenYouthHub?: () => void;
+  onOpenPolicyDoc?: (doc: 'privacy' | 'terms') => void;
   onClose: () => void;
 }
 
@@ -99,11 +104,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   savedUniversities,
   joinedHubCount,
   policyActionCount,
+  youthHubUnlocked = false,
+  redeemedCouponCode = null,
   onProfileSaved,
   onServerAdminLogin,
   onServerAdminLogout,
   onOpenAdminConsole,
   onOpenUniversity,
+  onOpenYouthHub,
+  onOpenPolicyDoc,
   onClose,
 }) => {
   // Two explicit account categories: Хэрэглэгч vs Админ
@@ -139,6 +148,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [consoleGuideVisible, setConsoleGuideVisible] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -151,7 +161,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setConsoleGuideVisible(false);
     setAdminPassword('');
     setAdminConfirmPassword('');
-  }, [initialMode, initialCategory, isOpen]);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [initialMode, initialCategory, isOpen, onClose]);
 
   useEffect(() => {
     if (!isOpen || roleCategory !== 'admin') return;
@@ -186,20 +202,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         firebaseUser ? loadLocalMemberAvatar(firebaseUser.uid) : null
       );
       setIsEditingProfile(false);
+      setConsentAccepted(true);
     } else if (firebaseUser) {
       setFullName(firebaseUser.displayName ?? '');
       setPhotoUrl(firebaseUser.photoURL ?? '');
       setLocalAvatarPreview(loadLocalMemberAvatar(firebaseUser.uid));
       setIsEditingProfile(true);
+      setConsentAccepted(false);
     }
   }, [memberProfile, firebaseUser]);
 
   if (!isOpen) return null;
 
+  const safePhotoUrlInput = sanitizeSafeUrl(photoUrl);
+  const safeFirebasePhoto = sanitizeSafeUrl(firebaseUser?.photoURL);
   const activeAvatarSrc =
     localAvatarPreview ||
-    (photoUrl && photoUrl.startsWith('http') ? photoUrl : null) ||
-    firebaseUser?.photoURL ||
+    safePhotoUrlInput ||
+    safeFirebasePhoto ||
     null;
 
   const isAnyAdminActive = Boolean(serverAdminSession) || isFirebaseAdmin;
@@ -438,6 +458,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       );
       return;
     }
+    if (!memberProfile && !consentAccepted) {
+      setErrorMsg(
+        lang === 'mn'
+          ? 'Нууцлалын бодлого болон үйлчилгээний нөхцөлийг зөвшөөрснөө баталгаажуулна уу.'
+          : 'Please review and accept the Privacy Policy and Terms of Use.'
+      );
+      return;
+    }
+
+    const rawPhotoUrl = photoUrl.trim();
+    const cleanedPhotoUrl = rawPhotoUrl ? sanitizeSafeUrl(rawPhotoUrl) : '';
+    if (rawPhotoUrl && !rawPhotoUrl.startsWith('local:') && !cleanedPhotoUrl) {
+      setErrorMsg(
+        lang === 'mn'
+          ? 'Зургийн холбоос зөвхөн http:// эсвэл https:// хаягтай байх ёстой.'
+          : 'Avatar URL must use http:// or https://.'
+      );
+      return;
+    }
 
     setErrorMsg(null);
     setSuccessMsg(null);
@@ -453,8 +492,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         ageGroup,
         region,
         schoolOrOrg: schoolOrOrg.trim(),
-        photoUrl: photoUrl.trim(),
-        phone: phone.trim(),
+        photoUrl: rawPhotoUrl.startsWith('local:') ? rawPhotoUrl : cleanedPhotoUrl || '',
+        phone: ageGroup === 'under_18' ? '' : phone.trim(),
         bio: bio.trim(),
         interests,
         existingProfile: memberProfile,
@@ -499,14 +538,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B132B]/75 backdrop-blur-[2px] p-4"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B132B]/75 backdrop-blur-[2px] p-2.5 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
       <div className="w-full max-w-xl bg-white border border-[#E2DFD7] rounded-2xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
         {/* Top Modal Header */}
-        <div className="px-6 py-4 bg-[#0B132B] text-white flex items-center justify-between gap-4">
+        <div className="px-4 sm:px-6 py-4 bg-[#0B132B] text-white flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
             {roleCategory === 'admin' ? (
               <Shield className="w-4 h-4 text-[#D4943A]" />
@@ -541,14 +583,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={lang === 'mn' ? 'Хаах' : 'Close'}
-            className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+            className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Strict 2-Category Role Switcher: Хэрэглэгч (User) vs Админ (Admin) */}
-        <div className="px-6 pt-4 pb-3 bg-[#F3F1EC] border-b border-[#E2DFD7]">
+        <div className="px-4 sm:px-6 pt-3.5 pb-3 bg-[#F3F1EC] border-b border-[#E2DFD7]">
           <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#64748B] mb-2">
             {lang === 'mn' ? 'БҮРТГЭЛИЙН АНГИЛАЛ СОНГОХ' : 'SELECT ACCOUNT CATEGORY'}
           </div>
@@ -561,7 +603,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold rounded-xl border transition-colors ${
+              className={`flex items-center justify-center gap-2 min-h-[44px] py-2 px-3 text-xs font-bold rounded-xl border transition-colors ${
                 roleCategory === 'member'
                   ? 'bg-[#B72429] text-white border-[#B72429] shadow-xs'
                   : 'bg-white text-[#0B132B] border-[#E2DFD7] hover:border-[#0B132B]'
@@ -578,7 +620,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 setErrorMsg(null);
                 setSuccessMsg(null);
               }}
-              className={`flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-bold rounded-xl border transition-colors ${
+              className={`flex items-center justify-center gap-2 min-h-[44px] py-2 px-3 text-xs font-bold rounded-xl border transition-colors ${
                 roleCategory === 'admin'
                   ? 'bg-[#0B132B] text-[#D4943A] border-[#0B132B] shadow-xs'
                   : 'bg-white text-[#0B132B] border-[#E2DFD7] hover:border-[#0B132B]'
@@ -590,7 +632,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         </div>
 
-        <div className="p-6 overflow-y-auto space-y-5 bg-[#FAF9F6]">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-5 bg-[#FAF9F6]">
           {errorMsg && (
             <div
               role="alert"
@@ -633,7 +675,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </h3>
                     <p className="text-xs text-[#475569] mt-1">
                       {lang === 'mn'
-                        ? 'YouthHub, Decision Pulse, Хууль, Мэдээ, Судалгаа, Тайлан болон Байгууллагын мэдээллийг нэмэх, засах, устгах бүрэн эрх нээлттэй.'
+                        ? 'YouthHub, Decision Committee, Policy Tracker, Судалгаа, Тайлан болон Байгууллагын мэдээллийг нэмэх, засах, устгах бүрэн эрх нээлттэй.'
                         : 'Full add, edit, and delete permissions are enabled across all portal sections.'}
                     </p>
                   </div>
@@ -735,7 +777,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={adminUsername}
                         onChange={(e) => setAdminUsername(e.target.value)}
                         placeholder={lang === 'mn' ? 'ж.нь: nyv_admin' : 'e.g. nyv_admin'}
-                        className="w-full h-10 px-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                        className="w-full h-11 px-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                       />
                     </div>
 
@@ -766,7 +808,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                                 : 'At least 8 characters'
                               : '••••••••'
                           }
-                          className="w-full h-10 pl-9 pr-10 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                          className="w-full h-11 pl-9 pr-10 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                         />
                         <button
                           type="button"
@@ -798,7 +840,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           value={adminConfirmPassword}
                           onChange={(e) => setAdminConfirmPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="w-full h-10 px-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                          className="w-full h-11 px-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                         />
                       </div>
                     )}
@@ -957,7 +999,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder={lang === 'mn' ? 'Ж.нь: Б. Тэмүүлэн' : 'e.g. Temuulen B.'}
-                      className="w-full h-10 px-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                      className="w-full h-11 px-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                     />
                   </div>
                 )}
@@ -976,7 +1018,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
                     placeholder="name@example.com"
-                    className="w-full h-10 px-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                    className="w-full h-11 px-3 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                   />
                 </div>
 
@@ -997,7 +1039,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={passwordInput}
                       onChange={(e) => setPasswordInput(e.target.value)}
                       placeholder={lang === 'mn' ? 'Хамгийн багадаа 6 тэмдэгт' : 'At least 6 characters'}
-                      className="w-full h-10 pl-9 pr-10 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                      className="w-full h-11 pl-9 pr-10 text-sm bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                     />
                     <button
                       type="button"
@@ -1126,27 +1168,49 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder={lang === 'mn' ? 'Ж.нь: Б. Тэмүүлэн' : 'e.g. Temuulen B.'}
-                    className="w-full h-10 px-3 text-sm bg-white border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                    className="w-full h-11 px-3 text-sm bg-white border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                   />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="nyv-reg-phone"
-                    className="block text-xs font-bold text-[#0F172A] mb-1"
-                  >
-                    {lang === 'mn' ? 'Утасны дугаар' : 'Phone Number'}
-                  </label>
-                  <input
-                    id="nyv-reg-phone"
-                    type="tel"
-                    maxLength={32}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+976 9911-xxxx"
-                    className="w-full h-10 px-3 text-sm bg-white border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
-                  />
-                </div>
+                {ageGroup !== 'under_18' ? (
+                  <div>
+                    <label
+                      htmlFor="nyv-reg-phone"
+                      className="block text-xs font-bold text-[#0F172A] mb-1"
+                    >
+                      {lang === 'mn' ? 'Утасны дугаар' : 'Phone Number'}
+                    </label>
+                    <input
+                      id="nyv-reg-phone"
+                      type="tel"
+                      maxLength={32}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+976 9911-xxxx"
+                      className="w-full h-11 px-3 text-sm bg-white border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                    />
+                  </div>
+                ) : (
+                  <div className="p-3 bg-[#ECFDF5] border border-[#A7F3D0] rounded-xl text-[11px] text-[#065F46] flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 shrink-0 text-[#059669]" />
+                    <span>
+                      {lang === 'mn'
+                        ? '-18 насны гишүүний утасны дугаар хадгалахгүй бөгөөд олон нийтийн саналд нэр нууцлагдана.'
+                        : 'Under-18 protection: phone number is omitted and public comments are anonymized.'}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-3 bg-[#F3F1EC] border border-[#E2DFD7] rounded-xl text-[11px] text-[#475569] leading-relaxed">
+                <strong className="text-[#0B132B]">
+                  {lang === 'mn'
+                    ? 'Яагаад нас, бүс нутаг, сургуулийг асуудаг вэ? '
+                    : 'Why we ask for age, region, and school: '}
+                </strong>
+                {lang === 'mn'
+                  ? 'Эдгээр мэдээллийг зөвхөн хот, хөдөө болон насны бүлгийн ялгааг нэгтгэсэн (aggregated) графикаар гаргахад ашиглана. Таны нэрийг хэзээ ч нийтийн графикт харуулахгүй.'
+                  : 'Used strictly to calculate aggregated regional and generational youth statistics. Individual names are never displayed publicly alongside data.'}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -1160,8 +1224,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   <select
                     id="nyv-reg-age"
                     value={ageGroup}
-                    onChange={(e) => setAgeGroup(e.target.value as MemberAgeGroup)}
-                    className="w-full h-10 px-3 text-sm border border-[#E2DFD7] rounded-xl bg-white focus:outline-none focus:border-[#B72429]"
+                    onChange={(e) => {
+                      const nextAge = e.target.value as MemberAgeGroup;
+                      setAgeGroup(nextAge);
+                      if (nextAge === 'under_18') setPhone('');
+                    }}
+                    className="w-full h-11 px-3 text-sm border border-[#E2DFD7] rounded-xl bg-white focus:outline-none focus:border-[#B72429]"
                   >
                     <option value="under_18">
                       {lang === 'mn' ? '-18 нас (ЕБС / Өсвөр үе)' : 'Under 18 (High School)'}
@@ -1186,7 +1254,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     id="nyv-reg-region"
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    className="w-full h-10 px-3 text-sm border border-[#E2DFD7] rounded-xl bg-white focus:outline-none focus:border-[#B72429]"
+                    className="w-full h-11 px-3 text-sm border border-[#E2DFD7] rounded-xl bg-white focus:outline-none focus:border-[#B72429]"
                   >
                     {REGION_OPTIONS.map((r) => (
                       <option key={r} value={r}>
@@ -1215,7 +1283,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       ? 'Ж.нь: МУИС / 1-р сургууль / Клуб'
                       : 'e.g. NUM / High School #1'
                   }
-                  className="w-full h-10 px-3 text-sm bg-white border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                  className="w-full h-11 px-3 text-sm bg-white border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
                 />
               </div>
 
@@ -1265,6 +1333,62 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   })}
                 </div>
               </div>
+
+              {!memberProfile && (
+                <div className="p-3.5 bg-white border border-[#E2DFD7] rounded-xl">
+                  <label className="flex items-start gap-2.5 text-xs text-[#0B132B] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={consentAccepted}
+                      onChange={(e) => setConsentAccepted(e.target.checked)}
+                      className="mt-0.5 accent-[#B72429] w-4 h-4 shrink-0"
+                    />
+                    <span className="leading-relaxed">
+                      {lang === 'mn' ? (
+                        <>
+                          Миний мэдээллийг зөвхөн нэгтгэсэн судалгаанд ашиглахыг зөвшөөрч,{' '}
+                          <button
+                            type="button"
+                            onClick={() => onOpenPolicyDoc?.('privacy')}
+                            className="font-bold text-[#B72429] hover:underline"
+                          >
+                            Нууцлалын бодлого
+                          </button>{' '}
+                          болон{' '}
+                          <button
+                            type="button"
+                            onClick={() => onOpenPolicyDoc?.('terms')}
+                            className="font-bold text-[#B72429] hover:underline"
+                          >
+                            Үйлчилгээний нөхцөлтэй
+                          </button>{' '}
+                          танилцсан. *
+                        </>
+                      ) : (
+                        <>
+                          I agree to aggregated civic analytics usage and accept the{' '}
+                          <button
+                            type="button"
+                            onClick={() => onOpenPolicyDoc?.('privacy')}
+                            className="font-bold text-[#B72429] hover:underline"
+                          >
+                            Privacy Policy
+                          </button>{' '}
+                          and{' '}
+                          <button
+                            type="button"
+                            onClick={() => onOpenPolicyDoc?.('terms')}
+                            className="font-bold text-[#B72429] hover:underline"
+                          >
+                            Terms of Use
+                          </button>
+                          . *
+                        </>
+                      )}
+                    </span>
+                  </label>
+                </div>
+              )}
 
               <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#E2DFD7]">
                 {memberProfile ? (
@@ -1375,6 +1499,49 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     {lang === 'mn' ? 'Хуулийн санал' : 'Policy Votes'}
                   </div>
                 </div>
+              </div>
+
+              <div
+                className={`p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs ${
+                  youthHubUnlocked
+                    ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]'
+                    : 'bg-[#FFFDF5] border-[#D4943A] text-[#0B132B]'
+                }`}
+              >
+                <div className="flex items-center gap-2 font-bold">
+                  <KeyRound className="w-4 h-4 shrink-0" />
+                  <span>
+                    {youthHubUnlocked
+                      ? redeemedCouponCode
+                        ? lang === 'mn'
+                          ? `Youth Hub эрх идэвхтэй (${redeemedCouponCode})`
+                          : `Youth Hub Active (${redeemedCouponCode})`
+                        : lang === 'mn'
+                        ? 'Youth Hub эрх идэвхтэй'
+                        : 'Youth Hub Active'
+                      : lang === 'mn'
+                      ? 'Youth Hub эрх идэвхжээгүй (Купон шаардлагатай)'
+                      : 'Youth Hub Locked (Coupon Required)'}
+                  </span>
+                </div>
+                {onOpenYouthHub && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onOpenYouthHub();
+                      onClose();
+                    }}
+                    className="font-bold text-[#B72429] hover:underline"
+                  >
+                    {youthHubUnlocked
+                      ? lang === 'mn'
+                        ? 'Youth Hub нээх →'
+                        : 'Open Youth Hub →'
+                      : lang === 'mn'
+                      ? 'Купон оруулах →'
+                      : 'Enter Coupon →'}
+                  </button>
+                )}
               </div>
 
               <div className="bg-white border border-[#E2DFD7] rounded-xl p-4">

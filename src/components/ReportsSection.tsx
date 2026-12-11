@@ -1,6 +1,7 @@
 import React from 'react';
-import { Download, Edit3, FileText, Plus } from 'lucide-react';
+import { ArrowUpRight, Download, Edit3, FileText, Plus } from 'lucide-react';
 import type { Language, ReportItem } from '../types/portal';
+import { sanitizeSafeUrl } from '../utils/portalLogic';
 import { SafeImage } from './SafeImage';
 
 interface ReportsSectionProps {
@@ -21,12 +22,14 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({
   onAdminEdit,
 }) => {
   const handleDownloadBrief = (report: ReportItem) => {
+    const pagesSuffix = report.pages ? ` (${report.pages} pages)` : '';
     const content = [
-      `NATIONAL YOUTH VOICE (NYV) — OFFICIAL PUBLICATION BRIEF`,
+      `NYV — SOURCE BRIEF SUMMARY`,
       `Document Code: ${report.code}`,
       `Title: ${report.title[lang]}`,
       `Publisher: ${report.publisher[lang]}`,
-      `Published: ${report.publishedAt} (${report.pages} pages)`,
+      `Published: ${report.publishedAt}${pagesSuffix}`,
+      ...(report.sourceUrl ? [`Official Source: ${report.sourceUrl}`] : []),
       ``,
       `SUMMARY`,
       report.summary[lang],
@@ -50,7 +53,7 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({
     <section
       id="section-reports"
       aria-labelledby="heading-reports"
-      className="w-full py-14 sm:py-18 bg-[#FAF9F6] border-b border-[#E2DFD7]"
+      className="w-full py-12 sm:py-16 nyv-canvas border-b border-[#E2DFD7]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-9">
@@ -187,7 +190,10 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({
               {/* Metadata & Actions */}
               <div className="p-5 flex flex-col flex-1">
                 <div className="text-[11px] font-mono text-[#64748B] mb-1.5 tabular-nums">
-                  {report.publishedAt} · {report.pages} {lang === 'mn' ? 'хуудас' : 'pp.'}
+                  {report.publishedAt}
+                  {report.pages
+                    ? ` · ${report.pages} ${lang === 'mn' ? 'хуудас' : 'pp.'}`
+                    : ` · ${report.code}`}
                 </div>
 
                 <h3 className="text-sm font-bold text-[#0B132B] leading-snug mb-2 line-clamp-2">
@@ -208,15 +214,28 @@ export const ReportsSection: React.FC<ReportsSectionProps> = ({
                     <span>{lang === 'mn' ? 'Унших' : 'Preview'}</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadBrief(report)}
-                    aria-label={`${lang === 'mn' ? 'Тайлан татах:' : 'Download brief:'} ${report.title[lang]}`}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#0B132B] hover:bg-[#B72429] text-white text-xs font-bold rounded-xl transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>PDF</span>
-                  </button>
+                  {sanitizeSafeUrl(report.sourceUrl) ? (
+                    <a
+                      href={sanitizeSafeUrl(report.sourceUrl)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${lang === 'mn' ? 'Албан ёсны эх сурвалж:' : 'Official source:'} ${report.title[lang]}`}
+                      className="inline-flex items-center justify-center gap-1 px-3 py-2 bg-[#0B132B] hover:bg-[#B72429] text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
+                    >
+                      <span>{lang === 'mn' ? 'Эх сурвалж' : 'Source'}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleDownloadBrief(report)}
+                      aria-label={`${lang === 'mn' ? 'Хураангуй татах:' : 'Download brief:'} ${report.title[lang]}`}
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-[#0B132B] hover:bg-[#B72429] text-white text-xs font-bold rounded-xl transition-colors"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>TXT</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </article>

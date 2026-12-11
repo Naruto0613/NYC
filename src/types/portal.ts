@@ -7,10 +7,10 @@ export type CategoryKey =
   | 'youthhub'
   | 'decision'
   | 'policy'
-  | 'news'
   | 'surveys'
   | 'statistics'
-  | 'reports';
+  | 'reports'
+  | 'participation';
 
 export type NewsCategoryKey =
   | 'all'
@@ -130,10 +130,20 @@ export interface NewsItem {
   featured?: boolean;
 }
 
+export type SurveyQuestionType =
+  | 'single'
+  | 'multiple'
+  | 'yes_no'
+  | 'rating'
+  | 'number'
+  | 'short_text'
+  | 'long_text'
+  | 'text';
+
 export interface SurveyQuestion {
   id: string;
   prompt: LocalizedText;
-  type: 'single' | 'text';
+  type: SurveyQuestionType;
   required: boolean;
   options?: { id: string; label: LocalizedText }[];
 }
@@ -147,6 +157,10 @@ export interface SurveyItem {
   closingDate: string;
   status: 'open' | 'closing_soon' | 'completed';
   questions: SurveyQuestion[];
+  category?: LocalizedText;
+  estimatedMinutes?: number;
+  methodology?: LocalizedText;
+  workflowStatus?: 'draft' | 'published' | 'closed' | 'archived';
 }
 
 export interface YouthVoiceOption {
@@ -162,9 +176,11 @@ export interface ReportItem {
   title: LocalizedText;
   publisher: LocalizedText;
   publishedAt: string;
-  pages: number;
+  pages?: number;
   summary: LocalizedText;
   keyFindings: LocalizedText[];
+  sourceUrl?: string;
+  sourceLabel?: LocalizedText;
   coverImageUrl?: string;
   accentVariant: 'red' | 'black' | 'cream';
 }
@@ -177,7 +193,10 @@ export interface YouthOrganization {
   focus: LocalizedText;
   memberCount: number;
   establishedYear: number;
-  contactEmail: string;
+  contactEmail?: string;
+  phone?: string;
+  websiteUrl?: string;
+  address?: LocalizedText;
 }
 
 export interface RegionalAnalyticsSet {
@@ -251,6 +270,7 @@ export interface PolicyBill {
   targetAgeGroup: LocalizedText;
   under18Relevance: 'high' | 'medium';
   updatedAt: string;
+  sourceUrl?: string;
   youthImpactTitle: LocalizedText;
   youthImpactSummary: LocalizedText;
   under18Impact: LocalizedText;
@@ -271,3 +291,54 @@ export interface SearchResultBundle {
   policyBills: PolicyBill[];
   totalCount: number;
 }
+
+export interface CouponCodeRecord {
+  code: string;
+  label: string;
+  active: boolean;
+  maxUses: number;
+  usedCount: number;
+  expiresAt?: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+  redeemedByUid?: string;
+  redeemedByEmail?: string;
+  redeemedAt?: string;
+}
+
+export type GateDenyReason =
+  | 'UNAUTHENTICATED'
+  | 'EMAIL_UNVERIFIED'
+  | 'PROFILE_INCOMPLETE'
+  | 'COUPON_REQUIRED';
+
+export interface VotingEligibilityResult {
+  allowed: boolean;
+  reason?: Exclude<GateDenyReason, 'COUPON_REQUIRED'>;
+  title?: LocalizedText;
+  message?: LocalizedText;
+  ctaLabel?: LocalizedText;
+}
+
+export interface YouthHubAccessResult {
+  allowed: boolean;
+  grantedBy?: 'admin' | 'coupon';
+  redeemedCouponCode?: string | null;
+  reason?: GateDenyReason;
+  title?: LocalizedText;
+  message?: LocalizedText;
+  ctaLabel?: LocalizedText;
+}
+
+export type AlertSeverity = 'warning' | 'error' | 'info' | 'success';
+
+export interface PortalAlert {
+  id: string;
+  severity: AlertSeverity;
+  title: string;
+  message: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}
+

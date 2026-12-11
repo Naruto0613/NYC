@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 import type {
   CategoryKey,
@@ -7,6 +7,7 @@ import type {
   NewsItem,
   PolicyBill,
   PolicyFocusKey,
+  PortalAlert,
   ReportItem,
   SurveyItem,
   YouthHubItem,
@@ -28,6 +29,8 @@ import { TOP_UNIVERSITIES_BY_COUNTRY } from './data/universitiesData';
 import {
   computeLiveAnalytics,
   createEmptyLiveTallies,
+  evaluateVotingEligibility,
+  evaluateYouthHubAccess,
   toggleYouthHubJoin,
   type LiveTalliesState,
 } from './utils/portalLogic';
@@ -47,22 +50,30 @@ import {
   type ServerAdminSession,
 } from './services/adminService';
 import {
+  fetchMyCouponStatus,
+  redeemCouponCode,
+  type CouponRedeemResult,
+  type CouponRedemptionStatus,
+} from './services/couponService';
+import {
+  createEmptyClientActions,
   fetchLiveTallies,
-  loadClientActions,
+  fetchUserRecordedActions,
   mapMemberAgeToChartBucket,
   mapProvinceToRegion,
   recordLiveTally,
   saveClientActions,
   type ClientActionState,
 } from './services/tallyService';
+import { AlertSystem } from './components/AlertSystem';
 import { Header, type NavPillarKey } from './components/Header';
 import { CategoryNavigation } from './components/CategoryNavigation';
 import { CivicHero } from './components/CivicHero';
+import { HomeIntroSection } from './components/HomeIntroSection';
 import { YouthHubSection } from './components/YouthHubSection';
 import { DecisionPlatformSection } from './components/DecisionPlatformSection';
 import { PolicyTrackerSection } from './components/PolicyTrackerSection';
 import { MemberPortalSection } from './components/MemberPortalSection';
-import { NewsSection } from './components/NewsSection';
 import { SurveysSection } from './components/SurveysSection';
 import { DataDashboard } from './components/DataDashboard';
 import { ReportsSection } from './components/ReportsSection';
@@ -71,7 +82,6 @@ import { Footer } from './components/Footer';
 import { AuthModal } from './components/AuthModal';
 import { AdminPanel } from './components/AdminPanel';
 import {
-  ArticleModal,
   InstitutionalDocModal,
   ReportModal,
   YouthVoiceModal,
@@ -82,12 +92,20 @@ export default function App() {
   const [activeNavPillar, setActiveNavPillar] = useState<NavPillarKey | null>(null);
   const [activeCategory, setActiveCategory] = useState<CategoryKey>('home');
 
+  // Toast / Alert Queue
+  const [alerts, setAlerts] = useState<PortalAlert[]>([]);
+
   // Firebase Auth & Member Profile State
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
   const [memberProfile, setMemberProfile] = useState<MemberProfile | null>(null);
   const [isFirebaseAdmin, setIsFirebaseAdmin] = useState(false);
   const [serverAdminSession, setServerAdminSession] = useState<ServerAdminSession | null>(null);
+  const [serverCouponStatus, setServerCouponStatus] = useState<CouponRedemptionStatus>({
+    unlocked: false,
+    redeemedCouponCode: null,
+    unlockedAt: null,
+  });
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
   const [authModalCategory, setAuthModalCategory] = useState<'member' | 'admin'>('member');
@@ -95,18 +113,16 @@ export default function App() {
   // Admin Content Overrides & Modal State
   const [contentOverrides, setContentOverrides] = useState<PortalContentRecord[]>([]);
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
-  const [adminInitialSection, setAdminInitialSection] = useState<AdminSectionKey>('hub');
+  const [adminInitialSection, setAdminInitialSection] = useState<AdminSectionKey | 'coupons'>('hub');
   const [adminInitialEditId, setAdminInitialEditId] = useState<string | null>(null);
 
   const isAdmin =
     isFirebaseAdmin ||
     Boolean(serverAdminSession && serverAdminSession.expiresAt > Date.now());
 
-  // Live Participation Tallies (server-persisted, starts at 0) & Per-Browser Action State
+  // Live Participation Tallies (server-persisted) & Authenticated User Action State
   const [liveTallies, setLiveTallies] = useState<LiveTalliesState>(createEmptyLiveTallies);
-  const [clientActions, setClientActions] = useState<ClientActionState>(() =>
-    loadClientActions()
-  );
+  const [clientActions, setClientActions] = useState<ClientActionState>(createEmptyClientActions);
 
   // 3 Core Pillars State
   const [youthHubTab, setYouthHubTab] = useState<YouthHubTab>('university');
@@ -114,20 +130,42 @@ export default function App() {
   const [savedUniversityIds, setSavedUniversityIds] = useState<string[]>([]);
   const [externalSelectedUniId, setExternalSelectedUniId] = useState<string | null>(null);
   const [policyFocusFilter, setPolicyFocusFilter] = useState<PolicyFocusKey | 'all'>('all');
-  const [supportedBillIds, setSupportedBillIds] = useState<string[]>(
-    () => clientActions.supportedBillIds
-  );
-  const [concernedBillIds, setConcernedBillIds] = useState<string[]>(
-    () => clientActions.concernedBillIds
-  );
+  const [supportedBillIds, setSupportedBillIds] = useState<string[]>([]);
+  const [concernedBillIds, setConcernedBillIds] = useState<string[]>([]);
   const [activePolicyBill, setActivePolicyBill] = useState<PolicyBill | null>(null);
 
   // Modals
-  const [activeArticle, setActiveArticle] = useState<NewsItem | null>(null);
   const [activeSurvey, setActiveSurvey] = useState<SurveyItem | null>(null);
   const [activeReport, setActiveReport] = useState<ReportItem | null>(null);
   const [voiceModalOpen, setVoiceModalOpen] = useState(false);
-  const [docModalType, setDocModalType] = useState<'about' | 'privacy' | 'terms' | null>(null);
+  const [docModalType, setDocModalType] = useState<'about' | 'methodology' | 'privacy' | 'terms' | null>(null);
+
+  const dismissAlert = useCallback((id: string) => {
+    setAlerts((prev) => prev.filter((a) => a.id !== id));
+  }, []);
+
+  const pushAlert = useCallback(
+    (
+      severity: PortalAlert['severity'],
+      title: string,
+      message: string,
+      action?: { label: string; onClick: () => void }
+    ) => {
+      const id = `alert_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const entry: PortalAlert = {
+        id,
+        severity,
+        title,
+        message,
+        ...(action ? { actionLabel: action.label, onAction: action.onClick } : {}),
+      };
+      setAlerts((prev) => [...prev.slice(-3), entry]);
+      window.setTimeout(() => {
+        setAlerts((prev) => prev.filter((a) => a.id !== id));
+      }, 6500);
+    },
+    []
+  );
 
   useEffect(() => {
     fetchPortalContentOverrides()
@@ -149,41 +187,94 @@ export default function App() {
       setAuthReady(true);
       if (user) {
         try {
-          const [profile, adminFlag] = await Promise.all([
+          const [profile, adminFlag, couponStatus, recordedActions] = await Promise.all([
             fetchMemberProfile(user.uid),
             checkUserIsAdmin(user),
+            fetchMyCouponStatus(user),
+            fetchUserRecordedActions(user),
           ]);
           setIsFirebaseAdmin(adminFlag);
           setMemberProfile(profile);
-          if (profile) {
-            setSavedUniversityIds(profile.savedUniversityIds);
-            setSupportedBillIds((prev) =>
-              Array.from(new Set([...prev, ...profile.supportedBillIds]))
-            );
-            setConcernedBillIds((prev) =>
-              Array.from(new Set([...prev, ...profile.concernedBillIds]))
-            );
-            if (profile.joinedHubIds.length > 0) {
-              setYouthHubItems((prev) =>
-                prev.map((item) => ({
-                  ...item,
-                  joined: profile.joinedHubIds.includes(item.id) || item.joined,
-                }))
-              );
-            }
-          }
+          setServerCouponStatus(couponStatus);
+
+          const mergedSupported = Array.from(
+            new Set([
+              ...recordedActions.supportedBillIds,
+              ...(profile?.supportedBillIds ?? []),
+            ])
+          );
+          const mergedConcerned = Array.from(
+            new Set([
+              ...recordedActions.concernedBillIds,
+              ...(profile?.concernedBillIds ?? []),
+            ])
+          );
+          const nextClientActions: ClientActionState = {
+            ...recordedActions,
+            supportedBillIds: mergedSupported,
+            concernedBillIds: mergedConcerned,
+          };
+          setClientActions(nextClientActions);
+          setSupportedBillIds(mergedSupported);
+          setConcernedBillIds(mergedConcerned);
+          setSavedUniversityIds(profile?.savedUniversityIds ?? []);
+          setYouthHubItems(
+            YOUTH_HUB_ITEMS.map((item) => ({
+              ...item,
+              joined: Boolean(profile?.joinedHubIds.includes(item.id)),
+            }))
+          );
         } catch {
           setMemberProfile(null);
           setIsFirebaseAdmin(false);
+          setServerCouponStatus({ unlocked: false, redeemedCouponCode: null, unlockedAt: null });
+          setClientActions(createEmptyClientActions());
+          setSupportedBillIds([]);
+          setConcernedBillIds([]);
+          setSavedUniversityIds([]);
         }
       } else {
         setMemberProfile(null);
         setIsFirebaseAdmin(false);
+        setServerCouponStatus({ unlocked: false, redeemedCouponCode: null, unlockedAt: null });
+        setClientActions(createEmptyClientActions());
+        setSupportedBillIds([]);
+        setConcernedBillIds([]);
         setSavedUniversityIds([]);
+        setYouthHubItems(YOUTH_HUB_ITEMS.map((item) => ({ ...item, joined: false })));
       }
     });
     return () => unsub();
   }, []);
+
+  const votingEligibility = useMemo(
+    () =>
+      evaluateVotingEligibility({
+        isAuthenticated: Boolean(firebaseUser),
+        isEmailVerified: Boolean(firebaseUser?.emailVerified),
+        hasMemberProfile: Boolean(memberProfile),
+      }),
+    [firebaseUser, memberProfile]
+  );
+
+  const effectiveYouthHubUnlocked = Boolean(
+    memberProfile?.youthHubUnlocked || serverCouponStatus.unlocked
+  );
+  const effectiveCouponCode =
+    memberProfile?.redeemedCouponCode ?? serverCouponStatus.redeemedCouponCode ?? null;
+
+  const youthHubAccess = useMemo(
+    () =>
+      evaluateYouthHubAccess({
+        isAuthenticated: Boolean(firebaseUser),
+        isEmailVerified: Boolean(firebaseUser?.emailVerified),
+        hasMemberProfile: Boolean(memberProfile),
+        youthHubUnlocked: effectiveYouthHubUnlocked,
+        redeemedCouponCode: effectiveCouponCode,
+        isAdmin,
+      }),
+    [firebaseUser, memberProfile, effectiveYouthHubUnlocked, effectiveCouponCode, isAdmin]
+  );
 
   const seedIdsBySection = useMemo<Record<AdminSectionKey, Set<string>>>(
     () => ({
@@ -201,6 +292,11 @@ export default function App() {
   const effectiveHubItems = useMemo(
     () => applySectionOverrides(youthHubItems, contentOverrides, 'hub'),
     [youthHubItems, contentOverrides]
+  );
+
+  const effectiveNewsItems = useMemo<NewsItem[]>(
+    () => applySectionOverrides(NEWS_ITEMS, contentOverrides, 'news'),
+    [contentOverrides]
   );
 
   const hasVotedVoice = Boolean(clientActions.voiceVotedOptionId);
@@ -257,9 +353,12 @@ export default function App() {
     }));
   }, [contentOverrides, clientActions.completedSurveyIds, liveTallies.surveyCounts]);
 
-  const effectiveNewsItems = useMemo(
-    () => applySectionOverrides(NEWS_ITEMS, contentOverrides, 'news'),
-    [contentOverrides]
+  const publicSurveys = useMemo(
+    () =>
+      effectiveSurveys.filter(
+        (s) => s.workflowStatus !== 'draft' && s.workflowStatus !== 'archived'
+      ),
+    [effectiveSurveys]
   );
 
   const effectiveReports = useMemo(
@@ -308,20 +407,63 @@ export default function App() {
     [youthHubItems]
   );
 
-  const openAuthModal = (
-    mode: 'login' | 'register',
-    category: 'member' | 'admin' = 'member'
-  ) => {
-    setAuthModalMode(mode);
-    setAuthModalCategory(category);
-    setAuthModalOpen(true);
-  };
+  const openAuthModal = useCallback(
+    (mode: 'login' | 'register', category: 'member' | 'admin' = 'member') => {
+      setAuthModalMode(mode);
+      setAuthModalCategory(category);
+      setAuthModalOpen(true);
+    },
+    []
+  );
 
-  const openAdminFor = (section: AdminSectionKey, editId: string | null = null) => {
+  const openAdminFor = (section: AdminSectionKey | 'coupons', editId: string | null = null) => {
     setAdminInitialSection(section);
     setAdminInitialEditId(editId);
     setAdminPanelOpen(true);
   };
+
+  const notifyVotingBlocked = useCallback(() => {
+    const ctaMode: 'login' | 'register' = !firebaseUser ? 'register' : 'login';
+    pushAlert(
+      'warning',
+      votingEligibility.title?.[lang] ??
+        (lang === 'mn' ? 'Санал өгөх эрхгүй байна' : 'Voting Restricted'),
+      votingEligibility.message?.[lang] ??
+        (lang === 'mn'
+          ? 'Зөвхөн бүртгэл баталгаажуулсан гишүүн санал өгнө.'
+          : 'Registered and verified members only.'),
+      {
+        label:
+          lang === 'mn'
+            ? !firebaseUser
+              ? 'Бүртгүүлэх / Нэвтрэх'
+              : 'Бүртгэл шалгах'
+            : !firebaseUser
+            ? 'Register / Sign In'
+            : 'Verify Account',
+        onClick: () => openAuthModal(ctaMode, 'member'),
+      }
+    );
+    openAuthModal(ctaMode, 'member');
+  }, [firebaseUser, lang, openAuthModal, pushAlert, votingEligibility]);
+
+  const notifyYouthHubBlocked = useCallback(() => {
+    pushAlert(
+      'warning',
+      youthHubAccess.title?.[lang] ??
+        (lang === 'mn' ? 'Youth Hub эрх хаалттай байна' : 'Youth Hub Locked'),
+      youthHubAccess.message?.[lang] ??
+        (lang === 'mn'
+          ? 'Youth Hub ашиглахын тулд купон код идэвхжүүлнэ үү.'
+          : 'Redeem a valid coupon code to access Youth Hub.'),
+      !firebaseUser
+        ? {
+            label: lang === 'mn' ? 'Бүртгүүлэх / Нэвтрэх' : 'Register / Sign In',
+            onClick: () => openAuthModal('register', 'member'),
+          }
+        : undefined
+    );
+  }, [firebaseUser, lang, openAuthModal, pushAlert, youthHubAccess]);
 
   const handleAdminRecordChanged = (
     record: PortalContentRecord | null,
@@ -351,14 +493,19 @@ export default function App() {
   const userAgeBucket = mapMemberAgeToChartBucket(memberProfile?.ageGroup);
 
   const handleSurveySubmit = (surveyId: string) => {
+    if (!votingEligibility.allowed) {
+      notifyVotingBlocked();
+      return;
+    }
     if (clientActions.completedSurveyIds.includes(surveyId)) return;
 
+    const prevActions = clientActions;
     const nextActions: ClientActionState = {
       ...clientActions,
       completedSurveyIds: [...clientActions.completedSurveyIds, surveyId],
     };
     setClientActions(nextActions);
-    saveClientActions(nextActions);
+    saveClientActions(firebaseUser?.uid, nextActions);
 
     setLiveTallies((prev) => ({
       ...prev,
@@ -386,25 +533,44 @@ export default function App() {
         : prev
     );
 
-    void recordLiveTally({
-      kind: 'survey',
-      targetId: surveyId,
-      region: userRegion,
-      ageGroup: userAgeBucket,
-    }).then((updated) => {
-      if (updated) setLiveTallies(updated);
+    void recordLiveTally(
+      {
+        kind: 'survey',
+        targetId: surveyId,
+        region: userRegion,
+        ageGroup: userAgeBucket,
+      },
+      firebaseUser
+    ).then((res) => {
+      if (res.tallies) {
+        setLiveTallies(res.tallies);
+      } else if (res.error) {
+        setClientActions(prevActions);
+        saveClientActions(firebaseUser?.uid, prevActions);
+        void fetchLiveTallies().then(setLiveTallies);
+        pushAlert(
+          'error',
+          lang === 'mn' ? 'Санал бүртгэгдсэнгүй' : 'Vote not recorded',
+          res.error
+        );
+      }
     });
   };
 
   const handleYouthVoiceVote = (optionId: string) => {
+    if (!votingEligibility.allowed) {
+      notifyVotingBlocked();
+      return;
+    }
     if (clientActions.voiceVotedOptionId) return;
 
+    const prevActions = clientActions;
     const nextActions: ClientActionState = {
       ...clientActions,
       voiceVotedOptionId: optionId,
     };
     setClientActions(nextActions);
-    saveClientActions(nextActions);
+    saveClientActions(firebaseUser?.uid, nextActions);
 
     setLiveTallies((prev) => ({
       ...prev,
@@ -422,25 +588,51 @@ export default function App() {
       },
     }));
 
-    void recordLiveTally({
-      kind: 'voice',
-      targetId: optionId,
-      region: userRegion,
-      ageGroup: userAgeBucket,
-    }).then((updated) => {
-      if (updated) setLiveTallies(updated);
+    void recordLiveTally(
+      {
+        kind: 'voice',
+        targetId: optionId,
+        region: userRegion,
+        ageGroup: userAgeBucket,
+      },
+      firebaseUser
+    ).then((res) => {
+      if (res.tallies) {
+        setLiveTallies(res.tallies);
+        pushAlert(
+          'success',
+          lang === 'mn' ? 'Санал бүртгэгдлээ' : 'Vote Recorded',
+          lang === 'mn'
+            ? 'Таны санал үндэсний дуу хоолойд амжилттай нэмэгдлээ.'
+            : 'Your vote has been recorded.'
+        );
+      } else if (res.error) {
+        setClientActions(prevActions);
+        saveClientActions(firebaseUser?.uid, prevActions);
+        void fetchLiveTallies().then(setLiveTallies);
+        pushAlert(
+          'error',
+          lang === 'mn' ? 'Санал өгөх эрхгүй эсвэл алдаа гарлаа' : 'Voting failed',
+          res.error
+        );
+      }
     });
   };
 
   const handlePulseVote = (questionId: string, optionId: string) => {
+    if (!votingEligibility.allowed) {
+      notifyVotingBlocked();
+      return;
+    }
     if (clientActions.pulseVotedMap[questionId]) return;
 
+    const prevActions = clientActions;
     const nextActions: ClientActionState = {
       ...clientActions,
       pulseVotedMap: { ...clientActions.pulseVotedMap, [questionId]: optionId },
     };
     setClientActions(nextActions);
-    saveClientActions(nextActions);
+    saveClientActions(firebaseUser?.uid, nextActions);
 
     setLiveTallies((prev) => {
       const qMap = prev.pulseVotes[questionId] ?? {};
@@ -464,31 +656,57 @@ export default function App() {
       };
     });
 
-    void recordLiveTally({
-      kind: 'pulse',
-      targetId: questionId,
-      optionId,
-      region: userRegion,
-      ageGroup: userAgeBucket,
-    }).then((updated) => {
-      if (updated) setLiveTallies(updated);
+    void recordLiveTally(
+      {
+        kind: 'pulse',
+        targetId: questionId,
+        optionId,
+        region: userRegion,
+        ageGroup: userAgeBucket,
+      },
+      firebaseUser
+    ).then((res) => {
+      if (res.tallies) {
+        setLiveTallies(res.tallies);
+      } else if (res.error) {
+        setClientActions(prevActions);
+        saveClientActions(firebaseUser?.uid, prevActions);
+        void fetchLiveTallies().then(setLiveTallies);
+        pushAlert(
+          'error',
+          lang === 'mn' ? 'Санал бүртгэгдсэнгүй' : 'Vote not recorded',
+          res.error
+        );
+      }
     });
   };
 
   const handleToggleJoinHub = (itemId: string) => {
+    if (!youthHubAccess.allowed) {
+      notifyYouthHubBlocked();
+      if (!firebaseUser) openAuthModal('register');
+      return;
+    }
+    if (!authReady || !firebaseUser || !memberProfile) {
+      notifyVotingBlocked();
+      return;
+    }
     setYouthHubItems((prev) => {
       const next = toggleYouthHubJoin(prev, itemId);
-      if (authReady && firebaseUser && memberProfile) {
-        const nextJoinedIds = next.filter((i) => i.joined).map((i) => i.id);
-        void syncMemberSavedLists(firebaseUser.uid, { joinedHubIds: nextJoinedIds });
-      }
+      const nextJoinedIds = next.filter((i) => i.joined).map((i) => i.id);
+      void syncMemberSavedLists(firebaseUser.uid, { joinedHubIds: nextJoinedIds });
       return next;
     });
   };
 
   const handleToggleSaveUniversity = (uniId: string) => {
+    if (!youthHubAccess.allowed) {
+      notifyYouthHubBlocked();
+      if (!firebaseUser) openAuthModal('register');
+      return;
+    }
     if (!firebaseUser || !memberProfile) {
-      openAuthModal('register');
+      notifyVotingBlocked();
       return;
     }
     setSavedUniversityIds((prev) => {
@@ -501,6 +719,13 @@ export default function App() {
   };
 
   const handleToggleSupportBill = (billId: string) => {
+    if (!votingEligibility.allowed) {
+      notifyVotingBlocked();
+      return;
+    }
+
+    const prevSupported = supportedBillIds;
+    const prevActions = clientActions;
     const isCurrentlySupported = supportedBillIds.includes(billId);
     const delta: 1 | -1 = isCurrentlySupported ? -1 : 1;
     const next = isCurrentlySupported
@@ -513,7 +738,7 @@ export default function App() {
       supportedBillIds: next,
     };
     setClientActions(nextActions);
-    saveClientActions(nextActions);
+    saveClientActions(firebaseUser?.uid, nextActions);
 
     if (authReady && firebaseUser && memberProfile) {
       void syncMemberSavedLists(firebaseUser.uid, { supportedBillIds: next });
@@ -539,17 +764,39 @@ export default function App() {
         : {}),
     }));
 
-    void recordLiveTally({
-      kind: 'policy_support',
-      targetId: billId,
-      delta,
-      ...(delta === 1 ? { region: userRegion, ageGroup: userAgeBucket } : {}),
-    }).then((updated) => {
-      if (updated) setLiveTallies(updated);
+    void recordLiveTally(
+      {
+        kind: 'policy_support',
+        targetId: billId,
+        delta,
+        ...(delta === 1 ? { region: userRegion, ageGroup: userAgeBucket } : {}),
+      },
+      firebaseUser
+    ).then((res) => {
+      if (res.tallies) {
+        setLiveTallies(res.tallies);
+      } else if (res.error) {
+        setSupportedBillIds(prevSupported);
+        setClientActions(prevActions);
+        saveClientActions(firebaseUser?.uid, prevActions);
+        void fetchLiveTallies().then(setLiveTallies);
+        pushAlert(
+          'error',
+          lang === 'mn' ? 'Санал бүртгэгдсэнгүй' : 'Action failed',
+          res.error
+        );
+      }
     });
   };
 
   const handleToggleConcernBill = (billId: string) => {
+    if (!votingEligibility.allowed) {
+      notifyVotingBlocked();
+      return;
+    }
+
+    const prevConcerned = concernedBillIds;
+    const prevActions = clientActions;
     const isCurrentlyConcerned = concernedBillIds.includes(billId);
     const delta: 1 | -1 = isCurrentlyConcerned ? -1 : 1;
     const next = isCurrentlyConcerned
@@ -562,7 +809,7 @@ export default function App() {
       concernedBillIds: next,
     };
     setClientActions(nextActions);
-    saveClientActions(nextActions);
+    saveClientActions(firebaseUser?.uid, nextActions);
 
     if (authReady && firebaseUser && memberProfile) {
       void syncMemberSavedLists(firebaseUser.uid, { concernedBillIds: next });
@@ -588,14 +835,64 @@ export default function App() {
         : {}),
     }));
 
-    void recordLiveTally({
-      kind: 'policy_concern',
-      targetId: billId,
-      delta,
-      ...(delta === 1 ? { region: userRegion, ageGroup: userAgeBucket } : {}),
-    }).then((updated) => {
-      if (updated) setLiveTallies(updated);
+    void recordLiveTally(
+      {
+        kind: 'policy_concern',
+        targetId: billId,
+        delta,
+        ...(delta === 1 ? { region: userRegion, ageGroup: userAgeBucket } : {}),
+      },
+      firebaseUser
+    ).then((res) => {
+      if (res.tallies) {
+        setLiveTallies(res.tallies);
+      } else if (res.error) {
+        setConcernedBillIds(prevConcerned);
+        setClientActions(prevActions);
+        saveClientActions(firebaseUser?.uid, prevActions);
+        void fetchLiveTallies().then(setLiveTallies);
+        pushAlert(
+          'error',
+          lang === 'mn' ? 'Санал бүртгэгдсэнгүй' : 'Action failed',
+          res.error
+        );
+      }
     });
+  };
+
+  const handleRedeemCoupon = async (code: string): Promise<CouponRedeemResult> => {
+    const result = await redeemCouponCode(code, firebaseUser);
+    if (result.success && result.unlocked) {
+      setServerCouponStatus({
+        unlocked: true,
+        redeemedCouponCode: result.redeemedCouponCode,
+        unlockedAt: result.unlockedAt,
+      });
+      setMemberProfile((prev) =>
+        prev
+          ? {
+              ...prev,
+              youthHubUnlocked: true,
+              redeemedCouponCode: result.redeemedCouponCode ?? undefined,
+              youthHubUnlockedAt: result.unlockedAt ?? undefined,
+            }
+          : prev
+      );
+      pushAlert(
+        'success',
+        lang === 'mn' ? 'Youth Hub амжилттай нээгдлээ' : 'Youth Hub Unlocked',
+        lang === 'mn'
+          ? `Таны купон код (${result.redeemedCouponCode}) баталгаажлаа. Бүх хөтөлбөр, их сургуулийн сан нээлттэй боллоо.`
+          : `Coupon ${result.redeemedCouponCode} verified. Full Youth Hub access is now active.`
+      );
+    } else if (result.error) {
+      pushAlert(
+        'warning',
+        lang === 'mn' ? 'Купон код баталгаажсангүй' : 'Coupon Code Rejected',
+        result.error
+      );
+    }
+    return result;
   };
 
   const handleSelectHome = () => {
@@ -626,7 +923,8 @@ export default function App() {
       category === 'decision' ||
       category === 'surveys' ||
       category === 'statistics' ||
-      category === 'reports'
+      category === 'reports' ||
+      category === 'participation'
     ) {
       setActiveNavPillar('decision');
     } else if (category === 'policy') {
@@ -643,26 +941,26 @@ export default function App() {
     memberProfile?.photoUrl ?? firebaseUser?.photoURL
   );
 
-  const showHomeHero = activeCategory === 'home';
-  const showYouthHub = activeCategory === 'home' || activeCategory === 'youthhub';
-  const showDecisionPlatform = activeCategory === 'home' || activeCategory === 'decision';
-  const showPolicyTracker = activeCategory === 'home' || activeCategory === 'policy';
-  const showNews = activeCategory === 'home' || activeCategory === 'news';
-  const showSurveys =
-    activeCategory === 'home' || activeCategory === 'surveys' || activeCategory === 'decision';
-  const showAnalytics =
-    activeCategory === 'home' || activeCategory === 'statistics' || activeCategory === 'decision';
-  const showReports =
-    activeCategory === 'home' || activeCategory === 'reports' || activeCategory === 'decision';
-  const showParticipation = activeCategory === 'home' || activeCategory === 'youthhub';
+  const isHomeView = activeCategory === 'home';
+  const showYouthHub = activeCategory === 'youthhub';
+  const showDecisionPlatform = activeCategory === 'decision';
+  const showPolicyTracker = activeCategory === 'policy';
+  const showSurveys = activeCategory === 'surveys';
+  const showAnalytics = activeCategory === 'statistics';
+  const showReports = activeCategory === 'reports';
+  const showParticipation = activeCategory === 'participation';
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#F3F1EC] text-[#0B132B]">
+    <div id="top" className="min-h-screen flex flex-col nyv-canvas text-[#0B132B]">
+      <AlertSystem alerts={alerts} onDismiss={dismissAlert} />
+
       <Header
         lang={lang}
         activeNavPillar={activeNavPillar}
+        activeCategory={activeCategory}
         onSelectHome={handleSelectHome}
         onSelectNavPillar={handleSelectNavPillar}
+        onSelectCategory={handleSelectCategory}
         onToggleLanguage={setLang}
         onOpenAuth={openAuthModal}
         userName={displayUserName}
@@ -681,7 +979,7 @@ export default function App() {
           setYouthHubTab(tab);
           setActiveCategory('youthhub');
         }}
-        onSelectDecisionCategory={(category) => setActiveCategory(category)}
+        onSelectDecisionCategory={(category) => handleSelectCategory(category)}
         onSelectPolicyFocus={(focus) => {
           setPolicyFocusFilter(focus);
           setActiveCategory('policy');
@@ -689,21 +987,29 @@ export default function App() {
       />
 
       <main className="flex-1 w-full">
-        {/* ARCHITECTURAL CIVIC PLATFORM HERO */}
-        {showHomeHero && (
-          <CivicHero
-            lang={lang}
-            voiceOptions={effectiveVoiceOptions}
-            hasVotedVoice={hasVotedVoice}
-            userName={displayUserName}
-            onSelectPillar={handleSelectNavPillar}
-            onOpenDecisionCharts={() => {
-              const el = document.getElementById('section-decision-platform');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
-            onOpenVoiceModal={() => setVoiceModalOpen(true)}
-            onOpenAuth={openAuthModal}
-          />
+        {/* HOME: Compact Dark-Navy Banner + Clean Minimal Project Introduction */}
+        {isHomeView && (
+          <>
+            <CivicHero
+              lang={lang}
+              voiceOptions={effectiveVoiceOptions}
+              hasVotedVoice={hasVotedVoice}
+              userName={displayUserName}
+              votingEligibility={votingEligibility}
+              onOpenSurveys={() => handleSelectCategory('surveys')}
+              onOpenVoiceModal={() => setVoiceModalOpen(true)}
+              onOpenAuth={openAuthModal}
+            />
+            <HomeIntroSection
+              lang={lang}
+              userName={displayUserName}
+              onNavigateCategory={handleSelectCategory}
+              onOpenVoiceModal={() => setVoiceModalOpen(true)}
+              onOpenMethodology={() => setDocModalType('methodology')}
+              onOpenPrivacy={() => setDocModalType('privacy')}
+              onOpenAuth={openAuthModal}
+            />
+          </>
         )}
 
         {/* DECISION COMMITTEE: PROMINENT CHARTS SPOTLIGHT + VOTING */}
@@ -713,12 +1019,11 @@ export default function App() {
             questions={effectivePulseQuestions}
             bills={effectivePolicyBills}
             analytics={liveAnalytics}
+            votingEligibility={votingEligibility}
+            onRequireAuth={(mode) => openAuthModal(mode ?? 'register')}
             onVotePulse={handlePulseVote}
             onOpenReport2027={() => setActiveReport(effectiveReports[0] ?? REPORTS[0])}
-            onJumpToFullAnalytics={() => {
-              const el = document.getElementById('section-analytics');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
+            onJumpToFullAnalytics={() => handleSelectCategory('statistics')}
             isAdmin={isAdmin}
             onAdminAdd={() => openAdminFor('pulse')}
             onAdminEdit={(id) => openAdminFor('pulse', id)}
@@ -727,10 +1032,14 @@ export default function App() {
 
         {/* FULL 5-CHART NATIONAL ANALYTICS DASHBOARD */}
         {showAnalytics && (
-          <DataDashboard lang={lang} analytics={liveAnalytics} />
+          <DataDashboard
+            lang={lang}
+            analytics={liveAnalytics}
+            onOpenMethodology={() => setDocModalType('methodology')}
+          />
         )}
 
-        {/* YOUTHHUB MONGOLIA & 100 ORIGINAL-LANGUAGE UNIVERSITIES */}
+        {/* YOUTHHUB MONGOLIA (PAID / COUPON GATED) & 100 UNIVERSITIES */}
         {showYouthHub && (
           <YouthHubSection
             lang={lang}
@@ -743,6 +1052,9 @@ export default function App() {
             externalSelectedUniId={externalSelectedUniId}
             onClearExternalSelectedUni={() => setExternalSelectedUniId(null)}
             hideInlineTabs={activeNavPillar === 'youthhub'}
+            youthHubAccess={youthHubAccess}
+            onRedeemCoupon={handleRedeemCoupon}
+            onRequireAuth={(mode) => openAuthModal(mode ?? 'register')}
             isAdmin={isAdmin}
             onAdminAdd={() => openAdminFor('hub')}
             onAdminEdit={(id) => openAdminFor('hub', id)}
@@ -751,50 +1063,60 @@ export default function App() {
 
         {/* NATIONAL YOUTH POLICY TRACKER (Real Mongolian Laws · Pros & Cons · -18) */}
         {showPolicyTracker && (
-          <PolicyTrackerSection
-            lang={lang}
-            bills={effectivePolicyBills}
-            supportedBillIds={supportedBillIds}
-            concernedBillIds={concernedBillIds}
-            onToggleSupportBill={handleToggleSupportBill}
-            onToggleConcernBill={handleToggleConcernBill}
-            selectedBill={activePolicyBill}
-            onSelectBill={setActivePolicyBill}
-            focusFilter={policyFocusFilter}
-            onFocusFilterChange={setPolicyFocusFilter}
-            currentUserUid={firebaseUser?.uid ?? null}
-            currentUserName={displayUserName}
-            currentUserAgeGroup={memberProfile?.ageGroup ?? '18_25'}
-            onRequireAuth={() => openAuthModal('register')}
-            isAdmin={isAdmin}
-            onAdminAdd={() => openAdminFor('policy')}
-            onAdminEdit={(id) => openAdminFor('policy', id)}
-          />
+          <>
+            <PolicyTrackerSection
+              lang={lang}
+              bills={effectivePolicyBills}
+              supportedBillIds={supportedBillIds}
+              concernedBillIds={concernedBillIds}
+              onToggleSupportBill={handleToggleSupportBill}
+              onToggleConcernBill={handleToggleConcernBill}
+              selectedBill={activePolicyBill}
+              onSelectBill={setActivePolicyBill}
+              focusFilter={policyFocusFilter}
+              onFocusFilterChange={setPolicyFocusFilter}
+              currentUserUid={firebaseUser?.uid ?? null}
+              currentUserName={displayUserName}
+              currentUserAgeGroup={memberProfile?.ageGroup ?? '18_25'}
+              votingEligibility={votingEligibility}
+              onRequireAuth={() => openAuthModal('register')}
+              isAdmin={isAdmin}
+              onAdminAdd={() => openAdminFor('policy')}
+              onAdminEdit={(id) => openAdminFor('policy', id)}
+            />
+            <MemberPortalSection
+              lang={lang}
+              memberProfile={memberProfile}
+              isAuthenticated={Boolean(firebaseUser)}
+              userAvatarSrc={userAvatarSrc}
+              isAdmin={isAdmin}
+              youthHubUnlocked={youthHubAccess.allowed}
+              savedUniCount={savedUniversityIds.length}
+              joinedHubCount={joinedHubIds.length}
+              policyActionCount={supportedBillIds.length + concernedBillIds.length}
+              onOpenAuth={openAuthModal}
+              onOpenYouthHub={() => handleSelectCategory('youthhub')}
+              onOpenAdmin={() => openAdminFor('hub')}
+            />
+          </>
         )}
-
-        {/* VISIBLE MEMBER REGISTRATION & LOGIN PORTAL SECTION */}
-        <MemberPortalSection
-          lang={lang}
-          memberProfile={memberProfile}
-          isAuthenticated={Boolean(firebaseUser)}
-          userAvatarSrc={userAvatarSrc}
-          isAdmin={isAdmin}
-          savedUniCount={savedUniversityIds.length}
-          joinedHubCount={joinedHubIds.length}
-          policyActionCount={supportedBillIds.length + concernedBillIds.length}
-          onOpenAuth={openAuthModal}
-          onOpenAdmin={() => openAdminFor('hub')}
-        />
 
         {/* YOUTH SURVEYS & PUBLIC OPINION */}
         {showSurveys && (
           <SurveysSection
             lang={lang}
-            surveys={effectiveSurveys}
+            surveys={publicSurveys}
             activeSurveyModal={activeSurvey}
+            votingEligibility={votingEligibility}
+            onRequireAuth={(mode) => openAuthModal(mode ?? 'register')}
+            onNotifyBlocked={notifyVotingBlocked}
             onOpenSurvey={(survey) => setActiveSurvey(survey)}
             onCloseSurvey={() => setActiveSurvey(null)}
             onSubmitSurvey={handleSurveySubmit}
+            onExploreYouthData={() => {
+              setActiveSurvey(null);
+              handleSelectCategory('statistics');
+            }}
             isAdmin={isAdmin}
             onAdminAdd={() => openAdminFor('survey')}
             onAdminEdit={(id) => openAdminFor('survey', id)}
@@ -810,20 +1132,6 @@ export default function App() {
             isAdmin={isAdmin}
             onAdminAdd={() => openAdminFor('report')}
             onAdminEdit={(id) => openAdminFor('report', id)}
-          />
-        )}
-
-        {/* POLICY BRIEFINGS & UPDATES */}
-        {showNews && (
-          <NewsSection
-            lang={lang}
-            items={effectiveNewsItems}
-            onOpenArticle={(item) => setActiveArticle(item)}
-            showViewAll={activeCategory === 'home'}
-            onViewAll={() => handleSelectCategory('news')}
-            isAdmin={isAdmin}
-            onAdminAdd={() => openAdminFor('news')}
-            onAdminEdit={(id) => openAdminFor('news', id)}
           />
         )}
 
@@ -848,16 +1156,13 @@ export default function App() {
       />
 
       {/* Interactive Modals */}
-      <ArticleModal
-        lang={lang}
-        article={activeArticle}
-        onClose={() => setActiveArticle(null)}
-      />
       <YouthVoiceModal
         lang={lang}
         isOpen={voiceModalOpen}
         options={effectiveVoiceOptions}
         hasVoted={hasVotedVoice}
+        votingEligibility={votingEligibility}
+        onRequireAuth={(mode) => openAuthModal(mode ?? 'register')}
         onVote={handleYouthVoiceVote}
         onClose={() => setVoiceModalOpen(false)}
       />
@@ -878,6 +1183,8 @@ export default function App() {
         savedUniversities={savedUniversities}
         joinedHubCount={joinedHubIds.length}
         policyActionCount={supportedBillIds.length + concernedBillIds.length}
+        youthHubUnlocked={youthHubAccess.allowed}
+        redeemedCouponCode={effectiveCouponCode}
         onProfileSaved={(profile) => setMemberProfile(profile)}
         onServerAdminLogin={(session) => setServerAdminSession(session)}
         onServerAdminLogout={() => {
@@ -885,12 +1192,14 @@ export default function App() {
           setAdminPanelOpen(false);
         }}
         onOpenAdminConsole={() => openAdminFor('hub')}
+        onOpenYouthHub={() => handleSelectCategory('youthhub')}
         onOpenUniversity={(uni) => {
           setYouthHubTab('university');
           setActiveNavPillar('youthhub');
           setActiveCategory('youthhub');
           setExternalSelectedUniId(uni.id);
         }}
+        onOpenPolicyDoc={(doc) => setDocModalType(doc)}
         onClose={() => setAuthModalOpen(false)}
       />
       {isAdmin && (
@@ -903,6 +1212,7 @@ export default function App() {
           adminEmail={
             serverAdminSession?.username ?? firebaseUser?.email ?? 'NYV Admin'
           }
+          firebaseUser={firebaseUser}
           serverAdminToken={serverAdminSession?.token ?? null}
           seedIdsBySection={seedIdsBySection}
           hubItems={effectiveHubItems}

@@ -1,3 +1,4 @@
+import type { User as FirebaseUser } from 'firebase/auth';
 import type { RegionFilterKey } from '../types/portal';
 import {
   createEmptyLiveTallies,
@@ -5,7 +6,7 @@ import {
 } from '../utils/portalLogic';
 import type { MemberAgeGroup } from './userService';
 
-const CLIENT_ACTIONS_STORAGE_KEY = 'nyv_client_actions_v1';
+const CLIENT_ACTIONS_PREFIX = 'nyv_client_actions_v2_';
 
 export interface ClientActionState {
   voiceVotedOptionId: string | null;
@@ -15,17 +16,24 @@ export interface ClientActionState {
   concernedBillIds: string[];
 }
 
-export function loadClientActions(): ClientActionState {
+export function createEmptyClientActions(): ClientActionState {
+  return {
+    voiceVotedOptionId: null,
+    pulseVotedMap: {},
+    completedSurveyIds: [],
+    supportedBillIds: [],
+    concernedBillIds: [],
+  };
+}
+
+export function loadClientActions(uid?: string | null): ClientActionState {
+  if (!uid) {
+    return createEmptyClientActions();
+  }
   try {
-    const raw = window.localStorage.getItem(CLIENT_ACTIONS_STORAGE_KEY);
+    const raw = window.localStorage.getItem(`${CLIENT_ACTIONS_PREFIX}${uid}`);
     if (!raw) {
-      return {
-        voiceVotedOptionId: null,
-        pulseVotedMap: {},
-        completedSurveyIds: [],
-        supportedBillIds: [],
-        concernedBillIds: [],
-      };
+      return createEmptyClientActions();
     }
     const parsed = JSON.parse(raw) as Partial<ClientActionState>;
     return {
@@ -48,19 +56,14 @@ export function loadClientActions(): ClientActionState {
         : [],
     };
   } catch {
-    return {
-      voiceVotedOptionId: null,
-      pulseVotedMap: {},
-      completedSurveyIds: [],
-      supportedBillIds: [],
-      concernedBillIds: [],
-    };
+    return createEmptyClientActions();
   }
 }
 
-export function saveClientActions(next: ClientActionState): void {
+export function saveClientActions(uid: string | null | undefined, next: ClientActionState): void {
+  if (!uid) return;
   try {
-    window.localStorage.setItem(CLIENT_ACTIONS_STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(`${CLIENT_ACTIONS_PREFIX}${uid}`, JSON.stringify(next));
   } catch {
     // Ignore storage quota / private mode failures
   }
@@ -104,6 +107,54 @@ export async function fetchLiveTallies(): Promise<LiveTalliesState> {
   }
 }
 
+export async function fetchUserRecordedActions(
+  user: FirebaseUser | null
+): Promise<ClientActionState> {
+  if (!user) return createEmptyClientActions();
+  try {
+    const idToken = await user.getIdToken();
+    const res = await fetch('/api/live-tallies/my-actions', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${idToken}`,
+      },
+    });
+    if (!res.ok) {
+      return loadClientActions(user.uid);
+    }
+    const data = (await res.json()) as {
+      actions?: {
+        voiceChoice?: string;
+        pulseVotes?: Record<string, string>;
+        completedSurveys?: string[];
+        supportedBills?: string[];
+        concernedBills?: string[];
+      };
+    };
+    const next: ClientActionState = {
+      voiceVotedOptionId:
+        typeof data.actions?.voiceChoice === 'string' ? data.actions.voiceChoice : null,
+      pulseVotedMap:
+        data.actions?.pulseVotes && typeof data.actions.pulseVotes === 'object'
+          ? data.actions.pulseVotes
+          : {},
+      completedSurveyIds: Array.isArray(data.actions?.completedSurveys)
+        ? data.actions.completedSurveys
+        : [],
+      supportedBillIds: Array.isArray(data.actions?.supportedBills)
+        ? data.actions.supportedBills
+        : [],
+      concernedBillIds: Array.isArray(data.actions?.concernedBills)
+        ? data.actions.concernedBills
+        : [],
+    };
+    saveClientActions(user.uid, next);
+    return next;
+  } catch {
+    return loadClientActions(user.uid);
+  }
+}
+
 export type LiveTallyRecordInput = {
   kind: 'voice' | 'pulse' | 'survey' | 'policy_support' | 'policy_concern';
   targetId: string;
@@ -113,19 +164,56 @@ export type LiveTallyRecordInput = {
   ageGroup?: '15–19' | '20–24' | '25–29' | '30–34';
 };
 
+export interface LiveTallyRecordResult {
+  tallies: LiveTalliesState | null;
+  error?: string;
+  code?: string;
+  status?: number;
+}
+
 export async function recordLiveTally(
-  input: LiveTallyRecordInput
-): Promise<LiveTalliesState | null> {
+  input: LiveTallyRecordInput,
+  user: FirebaseUser | null
+): Promise<LiveTallyRecordResult> {
+  if (!user) {
+    return {
+      tallies: null,
+      error: 'Санал өгөхийн тулд эхлээд бүртгэлээрээ нэвтэрнэ үү.',
+      code: 'AUTH_REQUIRED',
+      status: 401,
+    };
+  }
   try {
+    const idToken = await user.getIdToken();
     const res = await fetch('/api/live-tallies/record', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${idToken}`,
+      },
       body: JSON.stringify(input),
     });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { tallies?: LiveTalliesState };
-    return data.tallies ?? null;
+    const data = (await res.json()) as {
+      tallies?: LiveTalliesState;
+      error?: string;
+      code?: string;
+    };
+    if (!res.ok) {
+      return {
+        tallies: null,
+        error: data.error || 'Санал бүртгэхэд алдаа гарлаа.',
+        code: data.code,
+        status: res.status,
+      };
+    }
+    return {
+      tallies: data.tallies ?? null,
+      status: res.status,
+    };
   } catch {
-    return null;
+    return {
+      tallies: null,
+      error: 'Сүлжээний алдаа гарлаа. Дахин оролдоно уу.',
+    };
   }
 }

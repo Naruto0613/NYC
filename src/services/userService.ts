@@ -11,6 +11,7 @@ import {
   where,
 } from 'firebase/firestore';
 import { OperationType, auth, db, handleFirestoreError } from '../firebase';
+import { UNDER_18_PUBLIC_ALIAS, sanitizeSafeUrl } from '../utils/portalLogic';
 
 export type MemberAgeGroup = 'under_18' | '18_25' | '26_35';
 
@@ -26,6 +27,9 @@ export interface MemberProfile {
   bio: string;
   interests: string[];
   role: 'member';
+  youthHubUnlocked?: boolean;
+  redeemedCouponCode?: string;
+  youthHubUnlockedAt?: string;
   savedUniversityIds: string[];
   joinedHubIds: string[];
   supportedBillIds: string[];
@@ -44,6 +48,7 @@ export interface PolicyCommentRecord {
 
 const VALID_ID_PATTERN = /^[a-zA-Z0-9_\-]+$/;
 const LOCAL_AVATAR_PREFIX = 'nyv_member_avatar_';
+const LEGACY_AVATAR_PREFIX = 'nycc_member_avatar_';
 
 function clampString(val: string, maxLen: number): string {
   return val.trim().slice(0, maxLen);
@@ -64,6 +69,7 @@ export function saveLocalMemberAvatar(uid: string, dataUrl: string | null): void
   try {
     if (!dataUrl) {
       window.localStorage.removeItem(`${LOCAL_AVATAR_PREFIX}${uid}`);
+      window.localStorage.removeItem(`${LEGACY_AVATAR_PREFIX}${uid}`);
     } else {
       window.localStorage.setItem(`${LOCAL_AVATAR_PREFIX}${uid}`, dataUrl);
     }
@@ -74,7 +80,15 @@ export function saveLocalMemberAvatar(uid: string, dataUrl: string | null): void
 
 export function loadLocalMemberAvatar(uid: string): string | null {
   try {
-    return window.localStorage.getItem(`${LOCAL_AVATAR_PREFIX}${uid}`);
+    const current = window.localStorage.getItem(`${LOCAL_AVATAR_PREFIX}${uid}`);
+    if (current) return current;
+    const legacy = window.localStorage.getItem(`${LEGACY_AVATAR_PREFIX}${uid}`);
+    if (legacy) {
+      window.localStorage.setItem(`${LOCAL_AVATAR_PREFIX}${uid}`, legacy);
+      window.localStorage.removeItem(`${LEGACY_AVATAR_PREFIX}${uid}`);
+      return legacy;
+    }
+    return null;
   } catch {
     return null;
   }
@@ -86,12 +100,9 @@ export function resolveMemberAvatarSrc(
 ): string | null {
   if (uid) {
     const local = loadLocalMemberAvatar(uid);
-    if (local) return local;
+    if (local && local.startsWith('data:image/')) return local;
   }
-  if (photoUrl && photoUrl.startsWith('http')) {
-    return photoUrl;
-  }
-  return null;
+  return sanitizeSafeUrl(photoUrl);
 }
 
 export async function resizeImageToAvatarDataUrl(file: File): Promise<string> {
@@ -145,6 +156,11 @@ export async function fetchMemberProfile(uid: string): Promise<MemberProfile | n
       bio: String(data.bio ?? ''),
       interests: Array.isArray(data.interests) ? data.interests.map(String) : [],
       role: 'member',
+      youthHubUnlocked: Boolean(data.youthHubUnlocked),
+      redeemedCouponCode:
+        typeof data.redeemedCouponCode === 'string' ? data.redeemedCouponCode : undefined,
+      youthHubUnlockedAt:
+        typeof data.youthHubUnlockedAt === 'string' ? data.youthHubUnlockedAt : undefined,
       savedUniversityIds: Array.isArray(data.savedUniversityIds)
         ? data.savedUniversityIds.map(String)
         : [],
@@ -182,8 +198,11 @@ export async function saveMemberRegistration(input: {
   const region = clampString(input.region, 60) || 'Улаанбаатар';
   const schoolOrOrg = clampString(input.schoolOrOrg, 140);
   const rawPhoto = clampString(input.photoUrl ?? '', 512);
-  const photoUrl = rawPhoto.startsWith('data:') ? 'local:uploaded' : rawPhoto;
-  const phone = clampString(input.phone ?? '', 32);
+  const photoUrl = rawPhoto.startsWith('data:')
+    ? 'local:uploaded'
+    : sanitizeSafeUrl(rawPhoto) ?? '';
+  // Strict minor data minimization: never store phone numbers for under_18 accounts
+  const phone = input.ageGroup === 'under_18' ? '' : clampString(input.phone ?? '', 32);
   const bio = clampString(input.bio ?? '', 240);
   const interests = clampStringList(input.interests ?? [], 10);
 
@@ -226,6 +245,7 @@ export async function saveMemberRegistration(input: {
       bio,
       interests,
       role: 'member',
+      youthHubUnlocked: false,
       savedUniversityIds: [],
       joinedHubIds: [],
       supportedBillIds: [],
@@ -323,7 +343,11 @@ export async function createPolicyComment(input: {
   );
   const path = `policyComments/${safeId}`;
   const cleanText = clampString(input.text, 500);
-  const cleanName = clampString(input.authorName, 120) || 'NYV Гишүүн';
+  // Protect minors (< 18): never expose real names in public policy comments
+  const cleanName =
+    input.ageGroup === 'under_18'
+      ? UNDER_18_PUBLIC_ALIAS
+      : clampString(input.authorName, 120) || 'NYV Гишүүн';
 
   try {
     await setDoc(doc(db, 'policyComments', safeId), {

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   ArrowUpRight,
   Bookmark,
@@ -10,18 +11,24 @@ import {
   Columns3,
   Edit3,
   GraduationCap,
+  KeyRound,
+  Lock,
   MapPin,
   Plus,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
+  Ticket,
   X,
 } from 'lucide-react';
 import type {
   Language,
   UniversityCountryKey,
+  YouthHubAccessResult,
   YouthHubItem,
   YouthHubTab,
 } from '../types/portal';
+import type { CouponRedeemResult } from '../services/couponService';
 import {
   TOP_UNIVERSITIES_BY_COUNTRY,
   UNIVERSITY_COUNTRIES,
@@ -30,9 +37,11 @@ import {
   filterUniversities,
   filterYouthHubItems,
   parseAcceptancePercentage,
+  sanitizeSafeUrl,
   type AcceptanceTierFilter,
   type TuitionTierFilter,
 } from '../utils/portalLogic';
+import { InlineWarningBanner } from './AlertSystem';
 import { SafeImage } from './SafeImage';
 import { UniversityProfileView } from './UniversityProfileView';
 
@@ -63,6 +72,9 @@ interface YouthHubSectionProps {
   externalSelectedUniId?: string | null;
   onClearExternalSelectedUni?: () => void;
   hideInlineTabs?: boolean;
+  youthHubAccess: YouthHubAccessResult;
+  onRedeemCoupon: (code: string) => Promise<CouponRedeemResult>;
+  onRequireAuth: (mode?: 'login' | 'register') => void;
   isAdmin?: boolean;
   onAdminAdd?: () => void;
   onAdminEdit?: (itemId: string) => void;
@@ -91,6 +103,9 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
   externalSelectedUniId = null,
   onClearExternalSelectedUni,
   hideInlineTabs = false,
+  youthHubAccess,
+  onRedeemCoupon,
+  onRequireAuth,
   isAdmin = false,
   onAdminAdd,
   onAdminEdit,
@@ -103,6 +118,10 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
   const [acceptanceTier, setAcceptanceTier] = useState<AcceptanceTierFilter>('all');
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showCompareDrawer, setShowCompareDrawer] = useState(false);
+
+  const [couponInput, setCouponInput] = useState('');
+  const [couponSubmitting, setCouponSubmitting] = useState(false);
+  const [couponError, setCouponError] = useState<string | null>(null);
 
   useEffect(() => {
     if (focusedItemId) {
@@ -176,29 +195,95 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
     });
   };
 
+  const handleCouponSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCouponError(null);
+
+    if (!couponInput.trim()) {
+      setCouponError(
+        lang === 'mn'
+          ? 'Төлбөрийн купон кодоо оруулна уу. Хүчинтэй кодгүйгээр Youth Hub ашиглах боломжгүй.'
+          : 'Please enter a valid payment coupon code to unlock Youth Hub.'
+      );
+      return;
+    }
+
+    setCouponSubmitting(true);
+    try {
+      const result = await onRedeemCoupon(couponInput);
+      if (!result.success) {
+        setCouponError(
+          result.error ||
+            (lang === 'mn'
+              ? 'Оруулсан купон код бүртгэлгүй эсвэл хүчингүй байна.'
+              : 'Invalid or unrecognized coupon code.')
+        );
+      } else {
+        setCouponInput('');
+        setCouponError(null);
+      }
+    } catch (err) {
+      setCouponError(
+        err instanceof Error
+          ? err.message
+          : lang === 'mn'
+          ? 'Купон шалгах явцад алдаа гарлаа.'
+          : 'Failed to verify coupon code.'
+      );
+    } finally {
+      setCouponSubmitting(false);
+    }
+  };
+
   return (
     <section
       id="section-youthhub"
       aria-labelledby="heading-youthhub"
-      className="w-full py-14 sm:py-18 bg-[#F3F1EC] border-b border-[#E2DFD7]"
+      className="w-full py-12 sm:py-16 nyv-canvas border-b border-[#E2DFD7]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
-            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
+            <div className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
               {lang === 'mn'
-                ? 'ТЭТГЭЛЭГ БА 100 ИХ СУРГУУЛЬ'
-                : 'OPPORTUNITIES & 100 GLOBAL UNIVERSITIES'}
+                ? 'ТЭТГЭЛЭГ БА 100 ИХ СУРГУУЛЬ · ГИШҮҮНЧЛЭЛИЙН ЭРХ'
+                : 'OPPORTUNITIES & 100 GLOBAL UNIVERSITIES · PREMIUM HUB'}
             </div>
             <h2
               id="heading-youthhub"
               className="font-serif text-[28px] sm:text-[36px] font-semibold leading-[1.15] tracking-tight text-[#0B132B]"
             >
-              YouthHub Mongolia
+              YOUTH HUB
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {youthHubAccess.allowed ? (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] text-xs font-bold rounded-xl">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
+                <span>
+                  {youthHubAccess.grantedBy === 'admin'
+                    ? lang === 'mn'
+                      ? 'Админ эрхээр нээлттэй'
+                      : 'Admin Access'
+                    : youthHubAccess.redeemedCouponCode
+                    ? lang === 'mn'
+                      ? `Төлбөрийн эрх идэвхтэй · ${youthHubAccess.redeemedCouponCode}`
+                      : `Unlocked · ${youthHubAccess.redeemedCouponCode}`
+                    : lang === 'mn'
+                    ? 'Youth Hub эрх идэвхтэй'
+                    : 'Youth Hub Active'}
+                </span>
+              </div>
+            ) : (
+              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FEF2F2] border border-[#FECACA] text-[#B72429] text-xs font-bold rounded-xl">
+                <Lock className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'mn' ? 'Төлбөртэй хэсэг (Түгжээтэй)' : 'Paid Access Required'}
+                </span>
+              </div>
+            )}
+
             {isAdmin && onAdminAdd && (
               <button
                 type="button"
@@ -210,7 +295,7 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
               </button>
             )}
 
-            {activeTab !== 'university' && (
+            {youthHubAccess.allowed && activeTab !== 'university' && (
               <button
                 type="button"
                 onClick={() => handleTabSwitch('university')}
@@ -226,49 +311,285 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
           </div>
         </div>
 
-        {/* Single Clean Underline Tab Bar */}
-        {!hideInlineTabs && (
-          <div
-            role="tablist"
-            aria-label="YouthHub Mongolia pillars"
-            className="flex items-center gap-6 overflow-x-auto no-scrollbar pb-2.5 mb-7 border-b border-[#D8D3C8]"
-          >
-            {HUB_TABS.map((tab, idx) => {
-              const isActive = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleTabSwitch(tab.key)}
-                  className={`pb-2 text-xs font-bold tracking-[0.06em] whitespace-nowrap shrink-0 border-b-2 transition-colors inline-flex items-center gap-1.5 ${
-                    isActive
-                      ? 'text-[#B72429] border-[#B72429]'
-                      : 'text-[#475569] border-transparent hover:text-[#0B132B]'
-                  }`}
-                >
-                  <span className="font-mono text-[10.5px] opacity-75">0{idx + 1}</span>
-                  <span>{tab.title}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {/* PAID ACCESS GATE: Blocks all Youth Hub cards and 100-University directory until valid coupon redeemed */}
+        {!youthHubAccess.allowed ? (
+          <div data-testid="youthhub-paywall" className="space-y-6">
+            <InlineWarningBanner
+              testId="youthhub-gate-warning"
+              severity={youthHubAccess.reason === 'COUPON_REQUIRED' ? 'warning' : 'error'}
+              title={
+                youthHubAccess.reason === 'UNAUTHENTICATED'
+                  ? lang === 'mn'
+                    ? 'Анхаар: Нэвтэрч бүртгүүлээгүй байна'
+                    : 'Authentication Required'
+                  : youthHubAccess.reason === 'EMAIL_UNVERIFIED'
+                  ? lang === 'mn'
+                    ? 'Анхаар: И-мэйл баталгаажаагүй байна'
+                    : 'Email Verification Required'
+                  : youthHubAccess.reason === 'PROFILE_INCOMPLETE'
+                  ? lang === 'mn'
+                    ? 'Анхаар: Гишүүний бүртгэл дутуу байна'
+                    : 'Member Profile Incomplete'
+                  : lang === 'mn'
+                  ? 'Анхаар: Youth Hub төлбөр баталгаажаагүй байна'
+                  : 'Youth Hub Payment / Coupon Required'
+              }
+              message={
+                youthHubAccess.message?.[lang] ??
+                (lang === 'mn'
+                  ? 'Youth Hub хэсгийг нээхийн тулд хүчинтэй купон код оруулна уу.'
+                  : 'Enter a valid coupon code to unlock Youth Hub.')
+              }
+              actionLabel={
+                youthHubAccess.reason === 'UNAUTHENTICATED'
+                  ? lang === 'mn'
+                    ? 'Бүртгүүлэх'
+                    : 'Register'
+                  : youthHubAccess.reason !== 'COUPON_REQUIRED'
+                  ? lang === 'mn'
+                    ? 'Баталгаажуулах'
+                    : 'Complete Verification'
+                  : undefined
+              }
+              onAction={
+                youthHubAccess.reason === 'UNAUTHENTICATED'
+                  ? () => onRequireAuth('register')
+                  : youthHubAccess.reason !== 'COUPON_REQUIRED'
+                  ? () => onRequireAuth('login')
+                  : undefined
+              }
+              secondaryActionLabel={
+                youthHubAccess.reason === 'UNAUTHENTICATED'
+                  ? lang === 'mn'
+                    ? 'Нэвтрэх'
+                    : 'Sign In'
+                  : undefined
+              }
+              onSecondaryAction={
+                youthHubAccess.reason === 'UNAUTHENTICATED'
+                  ? () => onRequireAuth('login')
+                  : undefined
+              }
+            />
 
-        {/* BNX-INSPIRED NYV UNIVERSITY DIRECTORY */}
-        {activeTab === 'university' ? (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {/* Left 7 Cols: Institutional Value & Paid Access Policy */}
+              <div className="lg:col-span-7 nyv-navy-hero text-white border border-[#1E293B] rounded-2xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+                <div className="space-y-4">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#D4943A]/15 border border-[#D4943A]/40 rounded-lg text-[11px] font-mono font-bold text-[#D4943A]">
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>
+                      {lang === 'mn'
+                        ? 'ТӨЛБӨРТЭЙ МЭДЭЭЛЛИЙН САН · КУПОН ЭРХ'
+                        : 'PREMIUM DIRECTORY · COUPON ACCESS'}
+                    </span>
+                  </div>
+
+                  <h3 className="font-serif text-[22px] sm:text-[28px] font-semibold leading-snug text-white">
+                    {lang === 'mn'
+                      ? '100 их сургууль, тэтгэлэг ба залуусын боломжууд'
+                      : '100 Global Universities, Scholarships & Opportunities'}
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                    {lang === 'mn'
+                      ? 'Youth Hub хэсэгт 5 улсын шилдэг 100 их сургуулийн бодит элсэлтийн босго, зардлын тооцоолуур, тэтгэлэг болон сайн дурын хөтөлбөрүүдийг төлбөртэй эрхээр нээж ашиглана.'
+                      : 'Access curated admissions thresholds, tuition breakdowns for 100 top universities across 5 countries, verified scholarships, and leadership programs.'}
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
+                    {[
+                      lang === 'mn'
+                        ? '5 улсын 100 их сургуулийн нарийвчилсан профайл'
+                        : '100 university admission dossiers across 5 nations',
+                      lang === 'mn'
+                        ? 'Тэтгэлэг, олон улсын хөтөлбөр ба дадлагын сан'
+                        : 'Verified scholarships, internships & MUN listings',
+                      lang === 'mn'
+                        ? 'Сургалтын төлбөр ба тэнцэх магадлалын харьцуулалт'
+                        : 'Side-by-side tuition & selectivity comparison',
+                      lang === 'mn'
+                        ? 'Өөрийн бүртгэлд сургууль болон хөтөлбөр хадгалах'
+                        : 'Bookmark universities & track deadlines in your profile',
+                    ].map((benefit, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start gap-2 p-3 rounded-xl bg-white/[0.06] border border-white/10"
+                      >
+                        <CheckCircle2 className="w-4 h-4 text-[#D4943A] shrink-0 mt-0.5" />
+                        <span className="text-white/90 leading-snug">{benefit}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3 text-[11.5px] text-white/75">
+                  <span>
+                    {lang === 'mn'
+                      ? 'Төлбөр баталгаажсаны дараа купон код нэг удаа идэвхжүүлэхэд таны бүртгэлд бүрэн нээгдэнэ.'
+                      : 'Once your payment is confirmed, redeem your issued coupon code once to unlock your account.'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Right 5 Cols: Coupon Redemption Box */}
+              <div className="lg:col-span-5 bg-white border border-[#E2DFD7] rounded-2xl p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-[#FAF9F6] border border-[#E2DFD7] flex items-center justify-center text-[#B72429]">
+                      <Ticket className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold text-[#0B132B]">
+                        {lang === 'mn'
+                          ? 'Купон кодоор эрх нээх'
+                          : 'Redeem Coupon Code'}
+                      </h3>
+                      <p className="text-[11px] text-[#64748B]">
+                        {lang === 'mn'
+                          ? 'Төлбөр төлсөн баталгаажуулах кодоо оруулна уу'
+                          : 'Enter your official Youth Hub coupon code'}
+                      </p>
+                    </div>
+                  </div>
+
+                  {couponError && (
+                    <div
+                      role="alert"
+                      data-testid="coupon-error-alert"
+                      className="flex items-start gap-2.5 p-3.5 bg-[#FEF2F2] border border-[#B72429]/40 border-l-4 border-l-[#B72429] rounded-xl text-xs font-semibold text-[#991B1B]"
+                    >
+                      <AlertTriangle className="w-4 h-4 text-[#B72429] shrink-0 mt-0.5" />
+                      <span>{couponError}</span>
+                    </div>
+                  )}
+
+                  <form
+                    data-testid="coupon-redeem-form"
+                    onSubmit={handleCouponSubmit}
+                    className="space-y-3.5"
+                  >
+                    <div>
+                      <label
+                        htmlFor="youthhub-coupon-input"
+                        className="block text-xs font-bold text-[#0B132B] mb-1.5"
+                      >
+                        {lang === 'mn' ? 'Купон код *' : 'Coupon Code *'}
+                      </label>
+                      <div className="relative">
+                        <KeyRound className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="youthhub-coupon-input"
+                          data-testid="coupon-code-input"
+                          type="text"
+                          value={couponInput}
+                          onChange={(e) => {
+                            setCouponInput(e.target.value.toUpperCase());
+                            if (couponError) setCouponError(null);
+                          }}
+                          placeholder="NYV-XXXX-XXXX"
+                          autoComplete="off"
+                          spellCheck={false}
+                          maxLength={64}
+                          className="w-full h-11 pl-10 pr-3.5 font-mono text-sm uppercase tracking-wider bg-[#FAF9F6] border border-[#E2DFD7] rounded-xl focus:outline-none focus:border-[#B72429]"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      data-testid="coupon-redeem-btn"
+                      disabled={couponSubmitting}
+                      className="w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 bg-[#B72429] hover:bg-[#0B132B] disabled:opacity-60 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors"
+                    >
+                      <span>
+                        {couponSubmitting
+                          ? lang === 'mn'
+                            ? 'Купон шалгаж байна...'
+                            : 'Verifying Code...'
+                          : lang === 'mn'
+                          ? 'Купон код баталгаажуулах'
+                          : 'Activate Youth Hub'}
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </form>
+                </div>
+
+                <div className="mt-5 pt-4 border-t border-[#E2DFD7] text-[11px] text-[#475569] space-y-2">
+                  <p>
+                    {lang === 'mn'
+                      ? 'Код таарахгүй, хугацаа дууссан эсвэл төлбөр баталгаажаагүй тохиолдолд Youth Hub руу нэвтрэх боломжгүй.'
+                      : 'Youth Hub cannot be accessed if the code is invalid, inactive, expired, or unpaid.'}
+                  </p>
+                  {youthHubAccess.reason !== 'COUPON_REQUIRED' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onRequireAuth(
+                          youthHubAccess.reason === 'UNAUTHENTICATED' ? 'register' : 'login'
+                        )
+                      }
+                      className="font-bold text-[#B72429] hover:underline"
+                    >
+                      {youthHubAccess.reason === 'UNAUTHENTICATED'
+                        ? lang === 'mn'
+                          ? 'Эхлээд гишүүнээр бүртгүүлэх / нэвтрэх →'
+                          : 'Register or sign in first →'
+                        : lang === 'mn'
+                        ? 'Гишүүний баталгаажуулалтаа дуусгах →'
+                        : 'Finish member verification →'}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <>
+            {/* Single Clean Underline Tab Bar */}
+            {!hideInlineTabs && (
+              <div
+                role="tablist"
+                aria-label="YouthHub Mongolia pillars"
+                className="flex items-center gap-6 overflow-x-auto no-scrollbar pb-2.5 mb-7 border-b border-[#D8D3C8]"
+              >
+                {HUB_TABS.map((tab, idx) => {
+                  const isActive = activeTab === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => handleTabSwitch(tab.key)}
+                      className={`pb-2 text-xs font-bold tracking-[0.06em] whitespace-nowrap shrink-0 border-b-2 transition-colors inline-flex items-center gap-1.5 ${
+                        isActive
+                          ? 'text-[#B72429] border-[#B72429]'
+                          : 'text-[#475569] border-transparent hover:text-[#0B132B]'
+                      }`}
+                    >
+                      <span className="font-mono text-[10.5px] opacity-75">0{idx + 1}</span>
+                      <span>{tab.title}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* NYV UNIVERSITY DIRECTORY */}
+            {activeTab === 'university' ? (
           <div data-testid="university-directory" className="space-y-6">
             {/* NYV Navy & Gold Admissions Explorer Header */}
-            <div className="bg-[#0B132B] text-white rounded-2xl p-6 sm:p-7 border border-[#1E293B]">
+            <div className="nyv-navy-hero text-white rounded-2xl p-4 sm:p-7 border border-[#1E293B]">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                 <div className="space-y-1.5 max-w-2xl">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#D4943A]">
+                  <div className="text-[11px] font-mono font-bold uppercase tracking-[0.14em] text-[#D4943A]">
                     {lang === 'mn'
-                      ? 'BNX ЗАГВАР · NYV ОЛОН УЛСЫН ЭЛСЭЛТИЙН САН'
+                      ? 'NYV ОЛОН УЛСЫН ЭЛСЭЛТИЙН САН'
                       : 'NYV GLOBAL ADMISSIONS EXPLORER'}
                   </div>
-                  <h3 className="font-serif text-[22px] sm:text-[26px] font-semibold leading-tight text-white">
+                  <h3 className="font-serif text-[20px] sm:text-[26px] font-semibold leading-tight text-white">
                     {lang === 'mn'
                       ? '5 улсын шилдэг 100 их сургуулийн элсэлт, төлбөр ба тэтгэлэг'
                       : 'Direct admissions, tuition & scholarship data for 100 top universities'}
@@ -280,8 +601,8 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 gap-3 shrink-0">
-                  <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-center">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+                  <div className="px-2.5 sm:px-4 py-2.5 sm:py-3 bg-white/5 border border-white/10 rounded-xl text-center">
                     <div className="font-mono text-lg sm:text-xl font-bold text-[#D4943A] tabular-nums">
                       100
                     </div>
@@ -289,7 +610,7 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                       {lang === 'mn' ? 'Их сургууль' : 'Universities'}
                     </div>
                   </div>
-                  <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-center">
+                  <div className="px-2.5 sm:px-4 py-2.5 sm:py-3 bg-white/5 border border-white/10 rounded-xl text-center">
                     <div className="font-mono text-lg sm:text-xl font-bold text-white tabular-nums">
                       5
                     </div>
@@ -297,7 +618,7 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                       {lang === 'mn' ? 'Улс' : 'Countries'}
                     </div>
                   </div>
-                  <div className="px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-center">
+                  <div className="px-2.5 sm:px-4 py-2.5 sm:py-3 bg-white/5 border border-white/10 rounded-xl text-center">
                     <div className="font-mono text-lg sm:text-xl font-bold text-[#10B981] tabular-nums">
                       {displayedUniversities.length}
                     </div>
@@ -394,7 +715,7 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                     aria-label={lang === 'mn' ? 'Сургалтын төлбөрийн ангилал' : 'Tuition range'}
                     value={tuitionTier}
                     onChange={(e) => setTuitionTier(e.target.value as TuitionTierFilter)}
-                    className="h-8 px-2.5 text-xs font-semibold bg-[#FAF9F6] border border-[#E2DFD7] rounded-lg focus:outline-none focus:border-[#B72429]"
+                    className="h-9 w-full sm:w-auto px-2.5 text-xs font-semibold bg-[#FAF9F6] border border-[#E2DFD7] rounded-lg focus:outline-none focus:border-[#B72429]"
                   >
                     <option value="all">
                       {lang === 'mn' ? 'Бүх төлбөр' : 'All Tuition Tiers'}
@@ -414,7 +735,7 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                     aria-label={lang === 'mn' ? 'Элсэлтийн өрсөлдөөн' : 'Selectivity'}
                     value={acceptanceTier}
                     onChange={(e) => setAcceptanceTier(e.target.value as AcceptanceTierFilter)}
-                    className="h-8 px-2.5 text-xs font-semibold bg-[#FAF9F6] border border-[#E2DFD7] rounded-lg focus:outline-none focus:border-[#B72429]"
+                    className="h-9 w-full sm:w-auto px-2.5 text-xs font-semibold bg-[#FAF9F6] border border-[#E2DFD7] rounded-lg focus:outline-none focus:border-[#B72429]"
                   >
                     <option value="all">
                       {lang === 'mn' ? 'Бүх тэнцэх хувь' : 'All Acceptance Rates'}
@@ -811,13 +1132,14 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredItems.map((item) => {
               const isExpanded = expandedItemId === item.id;
+              const safeExternalUrl = sanitizeSafeUrl(item.externalUrl);
 
               if (isExpanded) {
                 return (
                   <article
                     key={item.id}
                     data-testid={`expanded-hub-card-${item.id}`}
-                    className="col-span-1 md:col-span-2 lg:col-span-3 bg-white border border-[#0B132B] border-t-2 border-t-[#B72429] rounded-2xl p-6 sm:p-9 shadow-md transition-all duration-200"
+                    className="col-span-1 md:col-span-2 lg:col-span-3 bg-white border border-[#0B132B] border-t-2 border-t-[#B72429] rounded-2xl p-4 sm:p-9 shadow-md transition-all duration-200"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-6 border-b border-[#E2DFD7]">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-[#475569]">
@@ -938,7 +1260,7 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                           </dl>
 
                           <div className="space-y-2.5 pt-2 border-t border-[#E2DFD7]">
-                            {item.externalUrl && item.externalUrl.includes('bnx-six') ? (
+                            {safeExternalUrl && safeExternalUrl.includes('bnx-six') ? (
                               <button
                                 type="button"
                                 onClick={() => handleTabSwitch('university')}
@@ -952,9 +1274,9 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                                 </span>
                                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                               </button>
-                            ) : item.externalUrl ? (
+                            ) : safeExternalUrl ? (
                               <a
-                                href={item.externalUrl}
+                                href={safeExternalUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B72429] hover:bg-[#0B132B] text-white text-xs font-bold rounded-xl transition-colors"
@@ -1069,7 +1391,7 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                         <ChevronDown className="w-3.5 h-3.5" />
                       </button>
 
-                      {item.externalUrl && item.externalUrl.includes('bnx-six') ? (
+                      {safeExternalUrl && safeExternalUrl.includes('bnx-six') ? (
                         <button
                           type="button"
                           onClick={(e) => {
@@ -1081,9 +1403,9 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
                           <span>{lang === 'mn' ? 'Сургуулийн дата' : 'Universities'}</span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
-                      ) : item.externalUrl ? (
+                      ) : safeExternalUrl ? (
                         <a
-                          href={item.externalUrl}
+                          href={safeExternalUrl}
                           target="_blank"
                           rel="noopener noreferrer"
                           onClick={(e) => e.stopPropagation()}
@@ -1121,6 +1443,8 @@ export const YouthHubSection: React.FC<YouthHubSectionProps> = ({
               );
             })}
           </div>
+        )}
+          </>
         )}
       </div>
     </section>

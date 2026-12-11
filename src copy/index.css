@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --color-nyv-red: #B72429;
+  --color-nyv-red-dark: #931B1F;
+  --color-nyv-navy: #0B132B;
+  --color-nyv-gold: #D4943A;
+  --color-nyv-stone: #F3F1EC;
+  --color-nyv-ivory: #FAF9F6;
+  --color-nyv-stone-deep: #EAE7DF;
+  --color-nyv-ink: #0B132B;
+  --color-nyv-gray: #475569;
+  --color-nyv-border: #E2DFD7;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0B132B;
+    background-color: #FAF9F6;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    letter-spacing: -0.01em;
+    background-color: #FAF9F6;
+    color: #0B132B;
+  }
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid #B72429;
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* Subtle architectural editorial canvas — never plain flat white */
+.nyv-canvas {
+  background-color: #FAF9F6;
+  background-image:
+    radial-gradient(ellipse 75% 48% at 12% 0%, rgba(11, 19, 43, 0.045), transparent 62%),
+    radial-gradient(ellipse 55% 42% at 90% 10%, rgba(183, 36, 41, 0.038), transparent 56%),
+    linear-gradient(to right, rgba(11, 19, 43, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(11, 19, 43, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+}
+
+/* Subtle architectural dot/horizon surface for the compact dark-navy top banner */
+.nyv-navy-hero {
+  background-color: #0B132B;
+  background-image:
+    radial-gradient(circle at 86% 18%, rgba(183, 36, 41, 0.16), transparent 46%),
+    radial-gradient(circle at 12% 88%, rgba(212, 148, 58, 0.11), transparent 42%),
+    radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

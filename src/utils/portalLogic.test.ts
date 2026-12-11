@@ -403,4 +403,246 @@ test('estimateUniversityNetCost applies tuition scholarship percentage and dormi
   assert.ok(fullWaiverNoDorm.annualMntApproxMillion > 0);
 });
 
+import {
+  buildYouthDataInsights,
+  evaluateVotingEligibility,
+  evaluateYouthHubAccess,
+  normalizeCouponCode,
+  sanitizeSafeUrl,
+  validateCouponRecordLocal,
+} from './portalLogic';
+
+test('validateSurveyAnswers supports multiple, rating, and number question types', () => {
+  const customQuestions = [
+    {
+      id: 'q-multi',
+      prompt: { mn: 'Сонго', en: 'Pick' },
+      type: 'multiple' as const,
+      required: true,
+      options: [
+        { id: 'a', label: { mn: 'А', en: 'A' } },
+        { id: 'b', label: { mn: 'Б', en: 'B' } },
+      ],
+    },
+    {
+      id: 'q-num',
+      prompt: { mn: 'Тоо', en: 'Number' },
+      type: 'number' as const,
+      required: true,
+    },
+  ];
+
+  const bad = validateSurveyAnswers(customQuestions, { 'q-multi': ' , ', 'q-num': 'abc' });
+  assert.equal(bad.valid, false);
+  assert.deepEqual(bad.missingQuestionIds, ['q-multi', 'q-num']);
+
+  const ok = validateSurveyAnswers(customQuestions, { 'q-multi': 'a,b', 'q-num': '18' });
+  assert.equal(ok.valid, true);
+});
+
+test('buildYouthDataInsights protects small subgroups (<5) and reports empty launch state cleanly', () => {
+  const emptyInsight = buildYouthDataInsights(BASE_ANALYTICS, 'all', 0);
+  assert.equal(emptyInsight.isEmpty, true);
+  assert.equal(emptyInsight.isSmallSubgroup, false);
+
+  const smallRegion = buildYouthDataInsights(BASE_ANALYTICS, 'eastern', 3);
+  assert.equal(smallRegion.isEmpty, false);
+  assert.equal(smallRegion.isSmallSubgroup, true);
+
+  const healthyNational = buildYouthDataInsights(BASE_ANALYTICS, 'all', 25);
+  assert.equal(healthyNational.isEmpty, false);
+  assert.equal(healthyNational.isSmallSubgroup, false);
+});
+
+test('sanitizeSafeUrl permits valid https/http URLs and blocks javascript/data/protocol-relative URIs', () => {
+  assert.equal(sanitizeSafeUrl('https://bnx-six.vercel.app/'), 'https://bnx-six.vercel.app/');
+  assert.equal(sanitizeSafeUrl('http://example.edu/admissions'), 'http://example.edu/admissions');
+  assert.equal(sanitizeSafeUrl('javascript:alert(1)'), null);
+  assert.equal(sanitizeSafeUrl('JaVaScRiPt:alert(document.cookie)'), null);
+  assert.equal(sanitizeSafeUrl('data:text/html,<script>alert(1)</script>'), null);
+  assert.equal(sanitizeSafeUrl('//evil.example/payload'), null);
+  assert.equal(
+    sanitizeSafeUrl('/src/assets/images/uni_campus_usa_1796842695859.jpg', {
+      allowRelativeAssets: true,
+    }),
+    '/src/assets/images/uni_campus_usa_1796842695859.jpg'
+  );
+  assert.equal(sanitizeSafeUrl('/src/assets/images/test.jpg'), null);
+});
+
+test('evaluateVotingEligibility rejects unauthenticated, unverified, and profile-incomplete users and allows verified members', () => {
+  const guest = evaluateVotingEligibility({
+    isAuthenticated: false,
+    isEmailVerified: false,
+    hasMemberProfile: false,
+  });
+  assert.equal(guest.allowed, false);
+  assert.equal(guest.reason, 'UNAUTHENTICATED');
+
+  const unverified = evaluateVotingEligibility({
+    isAuthenticated: true,
+    isEmailVerified: false,
+    hasMemberProfile: true,
+  });
+  assert.equal(unverified.allowed, false);
+  assert.equal(unverified.reason, 'EMAIL_UNVERIFIED');
+
+  const incomplete = evaluateVotingEligibility({
+    isAuthenticated: true,
+    isEmailVerified: true,
+    hasMemberProfile: false,
+  });
+  assert.equal(incomplete.allowed, false);
+  assert.equal(incomplete.reason, 'PROFILE_INCOMPLETE');
+
+  const member = evaluateVotingEligibility({
+    isAuthenticated: true,
+    isEmailVerified: true,
+    hasMemberProfile: true,
+  });
+  assert.equal(member.allowed, true);
+});
+
+test('evaluateYouthHubAccess gates Youth Hub until coupon redemption or admin privilege', () => {
+  const guest = evaluateYouthHubAccess({
+    isAdmin: false,
+    isAuthenticated: false,
+    isEmailVerified: false,
+    hasMemberProfile: false,
+    youthHubUnlocked: false,
+  });
+  assert.equal(guest.allowed, false);
+  assert.equal(guest.reason, 'UNAUTHENTICATED');
+
+  const unpaidMember = evaluateYouthHubAccess({
+    isAdmin: false,
+    isAuthenticated: true,
+    isEmailVerified: true,
+    hasMemberProfile: true,
+    youthHubUnlocked: false,
+  });
+  assert.equal(unpaidMember.allowed, false);
+  assert.equal(unpaidMember.reason, 'COUPON_REQUIRED');
+
+  const paidMember = evaluateYouthHubAccess({
+    isAdmin: false,
+    isAuthenticated: true,
+    isEmailVerified: true,
+    hasMemberProfile: true,
+    youthHubUnlocked: true,
+    redeemedCouponCode: 'NYV-2026',
+  });
+  assert.equal(paidMember.allowed, true);
+  assert.equal(paidMember.grantedBy, 'coupon');
+  assert.equal(paidMember.redeemedCouponCode, 'NYV-2026');
+
+  const admin = evaluateYouthHubAccess({
+    isAdmin: true,
+    isAuthenticated: false,
+    isEmailVerified: false,
+    hasMemberProfile: false,
+    youthHubUnlocked: false,
+  });
+  assert.equal(admin.allowed, true);
+  assert.equal(admin.grantedBy, 'admin');
+});
+
+test('normalizeCouponCode and validateCouponRecordLocal enforce format, status, expiry, and usage limits', () => {
+  assert.equal(normalizeCouponCode('  nyv 2026 '), 'NYV-2026');
+  assert.equal(normalizeCouponCode('ab'), null);
+  assert.equal(normalizeCouponCode('BAD!CODE'), null);
+
+  assert.equal(validateCouponRecordLocal(null).reason, 'NOT_FOUND');
+
+  const baseCoupon = {
+    code: 'NYV-2026',
+    label: 'Annual Pass',
+    active: true,
+    maxUses: 2,
+    usedCount: 1,
+    expiresAt: '2099-12-31',
+    createdBy: 'admin',
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  };
+
+  assert.equal(validateCouponRecordLocal(baseCoupon, Date.parse('2026-06-01T00:00:00Z')).valid, true);
+  assert.equal(validateCouponRecordLocal({ ...baseCoupon, active: false }).reason, 'INACTIVE');
+  assert.equal(
+    validateCouponRecordLocal({ ...baseCoupon, expiresAt: '2025-01-01' }, Date.parse('2026-06-01T00:00:00Z')).reason,
+    'EXPIRED'
+  );
+  assert.equal(validateCouponRecordLocal({ ...baseCoupon, usedCount: 2 }).reason, 'EXHAUSTED');
+  // Single-use exhausted + deactivated coupon should still report EXHAUSTED cleanly
+  assert.equal(
+    validateCouponRecordLocal({ ...baseCoupon, active: false, maxUses: 1, usedCount: 1 }).reason,
+    'EXHAUSTED'
+  );
+});
+
+import { getCouponStatusCategory, summarizeCouponStatuses } from './portalLogic';
+
+test('getCouponStatusCategory and summarizeCouponStatuses track available vs used-invalid single-use coupons', () => {
+  const now = Date.parse('2026-06-01T00:00:00Z');
+  const coupons = [
+    {
+      code: 'NYV-TEST-001',
+      label: 'Test 1',
+      active: true,
+      maxUses: 1,
+      usedCount: 0,
+      createdBy: 'seed',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      code: 'NYV-TEST-002',
+      label: 'Test 2 (used single-use)',
+      active: false,
+      maxUses: 1,
+      usedCount: 1,
+      createdBy: 'seed',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      redeemedByEmail: 'member@example.com',
+    },
+    {
+      code: 'NYV-TEST-003',
+      label: 'Test 3 (disabled)',
+      active: false,
+      maxUses: 1,
+      usedCount: 0,
+      createdBy: 'seed',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+    {
+      code: 'NYV-TEST-004',
+      label: 'Test 4 (expired)',
+      active: true,
+      maxUses: 1,
+      usedCount: 0,
+      expiresAt: '2025-01-01',
+      createdBy: 'seed',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+    },
+  ];
+
+  assert.equal(getCouponStatusCategory(coupons[0], now), 'available');
+  assert.equal(getCouponStatusCategory(coupons[1], now), 'exhausted');
+  assert.equal(getCouponStatusCategory(coupons[2], now), 'inactive');
+  assert.equal(getCouponStatusCategory(coupons[3], now), 'expired');
+
+  const summary = summarizeCouponStatuses(coupons, now);
+  assert.deepEqual(summary, {
+    total: 4,
+    available: 1,
+    exhausted: 1,
+    expired: 1,
+    inactive: 1,
+    invalidTotal: 3,
+  });
+});
+
 

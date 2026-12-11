@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowRight,
@@ -25,15 +25,19 @@ import type {
   Language,
   PolicyBill,
   RegionalAnalyticsSet,
+  VotingEligibilityResult,
 } from '../types/portal';
 import { BASE_ANALYTICS } from '../data/nyvData';
 import { formatNumber } from '../utils/portalLogic';
+import { InlineWarningBanner } from './AlertSystem';
 
 interface DecisionPlatformSectionProps {
   lang: Language;
   questions: DecisionPulseQuestion[];
   bills?: PolicyBill[];
   analytics?: RegionalAnalyticsSet;
+  votingEligibility: VotingEligibilityResult;
+  onRequireAuth: (mode?: 'login' | 'register') => void;
   onVotePulse: (questionId: string, optionId: string) => void;
   onOpenReport2027: () => void;
   onJumpToFullAnalytics?: () => void;
@@ -47,6 +51,8 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
   questions,
   bills = [],
   analytics,
+  votingEligibility,
+  onRequireAuth,
   onVotePulse,
   onOpenReport2027,
   onJumpToFullAnalytics,
@@ -56,7 +62,16 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
 }) => {
   const [activeChartQId, setActiveChartQId] = useState<string>(questions[0]?.id ?? '');
   const [rightChartMode, setRightChartMode] = useState<'priorities' | 'laws'>('laws');
+  const [isMobile, setIsMobile] = useState<boolean>(
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
   const activeAnalytics = analytics ?? BASE_ANALYTICS;
+
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const activeQuestion = useMemo(
     () => questions.find((q) => q.id === activeChartQId) ?? questions[0],
@@ -123,27 +138,27 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
     <section
       id="section-decision-platform"
       aria-labelledby="heading-decision-platform"
-      className="w-full py-14 sm:py-18 bg-[#F3F1EC] text-[#0B132B] border-b border-[#E2DFD7]"
+      className="w-full py-12 sm:py-16 nyv-canvas text-[#0B132B] border-b border-[#E2DFD7]"
     >
       <div className="max-w-[1260px] mx-auto px-4">
         {/* Top Section Header Row */}
         <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
           <div className="max-w-xl">
-            <div className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
+            <div className="text-[11px] font-mono font-bold tracking-[0.14em] uppercase text-[#B72429] mb-1.5">
               {lang === 'mn'
-                ? 'DECISION COMMITTEE · ШУУД ГРАФИК БА САНАЛ'
-                : 'DECISION COMMITTEE · LIVE CONSENSUS CHARTS'}
+                ? 'NYV · ШУУД ГРАФИК БА САНАЛ'
+                : 'NYV · LIVE CONSENSUS CHARTS'}
             </div>
             <h2
               id="heading-decision-platform"
               className="font-serif text-[28px] sm:text-[36px] font-semibold leading-[1.12] tracking-tight text-[#0B132B] mb-1.5"
             >
-              National Youth Decision Committee
+              DECISION COMMITTEE
             </h2>
             <p className="text-sm text-[#475569]">
               {lang === 'mn'
-                ? 'Залуусын шууд санал ба үндэсний тэргүүлэх чиглэлийн график.'
-                : 'Live student consensus charts powering Mongolia Youth Report 2027.'}
+                ? 'NYV оролцогчдын дундах шууд санал ба үндэсний тэргүүлэх чиглэл — 0-ээс эхэлсэн бодит тоолуур.'
+                : 'Among NYV respondents — live consensus charts starting from zero.'}
             </p>
           </div>
 
@@ -179,7 +194,7 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#B72429] hover:bg-[#0B132B] text-white text-xs font-bold rounded-xl transition-colors whitespace-nowrap"
             >
               <BarChart3 className="w-4 h-4" />
-              <span>Report 2027</span>
+              <span>{lang === 'mn' ? 'Тайлан үзэх' : 'Official Reports'}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -188,7 +203,7 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
         {/* PROMINENT SPOTLIGHT CHART STAGE */}
         <div
           data-testid="decision-charts-spotlight"
-          className="bg-[#0B132B] text-white border border-[#1E293B] rounded-2xl p-6 sm:p-8 mb-8 shadow-lg"
+          className="bg-[#0B132B] text-white border border-[#1E293B] rounded-2xl p-4 sm:p-8 mb-8 shadow-lg"
         >
           {/* Spotlight Header & Question Switcher Tabs */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 mb-6 border-b border-white/15">
@@ -235,7 +250,7 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
           {/* 2-Chart Focal Grid */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
             {/* Left 7 Cols: Interactive Live Consensus Bar Chart for Active Question */}
-            <div className="lg:col-span-7 bg-[#131C38] border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
+            <div className="lg:col-span-7 bg-[#131C38] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-3 mb-2">
                   <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#38BDF8]">
@@ -278,8 +293,8 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
                     <YAxis
                       type="category"
                       dataKey="shortLabel"
-                      width={165}
-                      tick={{ fill: '#F8FAFC', fontSize: 11.5, fontWeight: 600 }}
+                      width={isMobile ? 105 : 165}
+                      tick={{ fill: '#F8FAFC', fontSize: isMobile ? 10.5 : 11.5, fontWeight: 600 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -333,7 +348,7 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
             </div>
 
             {/* Right 5 Cols: Switchable Chart — Law Consensus Ratio OR Top Priorities */}
-            <div className="lg:col-span-5 bg-[#131C38] border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-[#131C38] border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#D4943A]">
@@ -516,6 +531,52 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
         </div>
 
         {/* Direct Interactive Pulse Voting Cards */}
+        {!votingEligibility.allowed && (
+          <div className="mb-6">
+            <InlineWarningBanner
+              testId="decision-voting-warning"
+              severity="warning"
+              title={
+                lang === 'mn'
+                  ? 'Анхаар: Зөвхөн бүртгэлтэй гишүүн санал өгөх эрхтэй'
+                  : 'Notice: Registered Member Account Required to Vote'
+              }
+              message={
+                votingEligibility.message?.[lang] ??
+                (lang === 'mn'
+                  ? 'Зөвхөн бүртгэлтэй гишүүн санал өгнө.'
+                  : 'Registered members only.')
+              }
+              actionLabel={
+                votingEligibility.reason === 'UNAUTHENTICATED'
+                  ? lang === 'mn'
+                    ? 'Бүртгүүлэх'
+                    : 'Register'
+                  : lang === 'mn'
+                  ? 'Баталгаажуулах'
+                  : 'Complete Setup'
+              }
+              onAction={() =>
+                onRequireAuth(
+                  votingEligibility.reason === 'UNAUTHENTICATED' ? 'register' : 'login'
+                )
+              }
+              secondaryActionLabel={
+                votingEligibility.reason === 'UNAUTHENTICATED'
+                  ? lang === 'mn'
+                    ? 'Нэвтрэх'
+                    : 'Sign In'
+                  : undefined
+              }
+              onSecondaryAction={
+                votingEligibility.reason === 'UNAUTHENTICATED'
+                  ? () => onRequireAuth('login')
+                  : undefined
+              }
+            />
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {questions.map((q, qIdx) => {
             const totalVotes = q.options.reduce((sum, o) => sum + o.votes, 0);
@@ -525,7 +586,7 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
             return (
               <article
                 key={q.id}
-                className={`flex flex-col bg-white border rounded-2xl p-6 shadow-[0_1px_3px_rgba(11,19,43,0.04)] transition-all duration-150 ${
+                className={`flex flex-col bg-white border rounded-2xl p-4 sm:p-6 shadow-[0_1px_3px_rgba(11,19,43,0.04)] transition-all duration-150 ${
                   isHighlightedInChart
                     ? 'border-[#B72429] shadow-md'
                     : 'border-[#E2DFD7] hover:border-[#0B132B]'
@@ -610,7 +671,13 @@ export const DecisionPlatformSection: React.FC<DecisionPlatformSectionProps> = (
                             </span>
                           ) : (
                             <span className="text-[#475569] font-semibold shrink-0">
-                              {lang === 'mn' ? 'Санал өгөх' : 'Vote'}
+                              {votingEligibility.allowed
+                                ? lang === 'mn'
+                                  ? 'Санал өгөх'
+                                  : 'Vote'
+                                : lang === 'mn'
+                                ? 'Нэвтэрч санал өгөх'
+                                : 'Sign in to vote'}
                             </span>
                           )}
                         </div>

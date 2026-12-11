@@ -1,0 +1,2934 @@
+# National Youth Voice (NYV)
+
+**“**National Youth Consultation Committee**” — залуучуудын зөвлөлдөх үндэсний хороо**
+
+Энэ бол application-д маш ойлгомжтой concept.
+
+Нэг website дээр:
+
+#### **Youth hub**
+
+**OPPORTUNITIES**
+
+- Scholarships
+- Competition
+- MUN
+- Volunteering
+- Internships
+- Conferences
+- Youth programs
+- Grants
+
+**LEARN**
+
+- Research
+- Leadership
+- Debate
+- Public speaking
+- Project management
+- University applicatio
+
+**ACT**
+
+- Volunteer
+- Join a project
+- Start a project
+- Find teammates
+
+**IMPACT**
+
+- Youth projects
+- Impact reports
+- Community problems
+
+1. **National Youth Decision committee**
+
+Энэ арай өөр түвшний санаа.
+
+Монголын залуусын санал бодлыг **таамгаар биш, бодит data-аар** хэмждэг үндэсний систем.
+
+Сурагчид:
+
+“Сургуулийн хоолны чанар ямар байна?”
+
+“Их сургуульд ямар мэргэжил хамгийн их хэрэгтэй гэж үзэж байна?”
+
+“Аймагт ямар боломж хамгийн дутагдалтай байна?”
+
+гэх мэт асуултад хариулна.
+
+Систем жил бүр:
+
+**Mongolia Youth Report 2027**
+
+гэж national dataset/report гаргана.
+
+**11. National Youth Policy Tracker**
+
+УИХ/Засгийн газрын youth-тэй холбоотой:
+
+Bill proposed
+
+→ Discussion
+
+→ Passed
+
+→ Implementation
+
+→ Result
+
+гэж tracking хийдэг сайт.
+
+Гэхдээ хууль зүйн текстийг хүүхдэд ойлгомжтой хэлээр:
+
+**“Энэ хууль танд ямар хамаатай вэ?”**
+
+гэж тайлбарлана.
+
+Энэ нь чиний law + civic interest-тэй маш сайн огтлолцоно.
+
+Task
+
+Боловсролын яамны дэргэдэх хүүхдийн оролцооны байгууллагад бүртгүүлэх талаар судлах
+
+Untitled
+
+Tasks
+
+- [ ]  Боловсролын яамны аль хэлтэс юунд төслүүд саналыг өргөн барих талаарх судалгааг хийх
+
+Slogan: **SPEAK. COLLABORATE. CREATE. IMPACT.**
+
+**Concept quality: 9/10**
+
+**Differentiation: 8.5/10**
+
+**Social impact potential: 9.5/10**
+
+**Technical feasibility: 8/10**
+
+**Institutional feasibility: 6.5/10**
+
+**Application дээр харагдах хүч: 9/10**
+
+**Одоогийн хэлбэрээр бүрэн хэрэгжих магадлал: ~60–70%**
+
+**Зөв scope-оор MVP болгож багасгавал: ~85%+**
+
+Хамгийн чухал нь: **чи нэг website биш, нэг ecosystem зохиож байна.**
+
+### 1. Одоогийн санааны хамгийн хүчтэй хэсэг
+
+Би үүнийг 4 давхар бүтэц гэж харж байна:
+
+**SPEAK → COLLABORATE → CREATE → IMPACT**
+
+Энэ нь slogan төдийгүй platform-ийн бүх user journey болж чадна.
+
+**SPEAK**
+
+→ Залуус асуудлаа хэлнэ, санал өгнө, survey бөглөнө.
+
+**COLLABORATE**
+
+→ Бусад залуустай, mentor-уудтай, байгууллагуудтай холбогдоно.
+
+**CREATE**
+
+→ Project, research, campaign, initiative эхлүүлнэ.
+
+**IMPACT**
+
+→ Юу хийсэн, хэдэн хүнд хүрсэн, ямар өөрчлөлт гарсныг хэмжинэ.
+
+Энэ логик **маш сайн**. Учир нь ихэнх youth platform:
+
+> “Боломжуудыг эндээс ол.”
+> 
+
+гэдэг дээр дуусдаг.
+
+Харин NYCC:
+
+> **“Санаагаа хэл → хүнтэй холбогд → юм бүтээ → үр нөлөөгөө хэмж.”**
+> 
+
+гэж байна.
+
+Энэ бол илүү том proposition.
+
+---
+
+## 2. Гэхдээ нэг том асуудал байна
+
+Одоогийн concept-д **4 өөр startup-ыг нэг дор хийх гэж байна.**
+
+### A. Youth Opportunity Hub
+
+Scholarship, competition, MUN, volunteering, internship гэх мэт.
+
+Энэ бол **opportunity aggregator**.
+
+### B. Youth Knowledge Platform
+
+Research, debate, leadership, university application гэх мэт.
+
+Энэ бол **education platform**.
+
+### C. Youth Collaboration Platform
+
+Teammate хайх, project эхлүүлэх, volunteer хийх.
+
+Энэ бол **community/project platform**.
+
+### D. Youth Civic Intelligence Platform
+
+National Youth Decision Committee + Youth Policy Tracker.
+
+Энэ бол бүр өөр түвшний зүйл:
+
+**civic data + public policy + youth participation infrastructure.**
+
+Эндээс хамгийн сонирхолтой нь **D**.
+
+Яагаад гэвэл A, B, C-г олон platform тодорхой хэмжээнд хийж чадна.
+
+Харин:
+
+> **“Монголын залуус яг юу хүсэж байна вэ?”**
+> 
+
+гэдгийг системтэйгээр data болгон цуглуулаад:
+
+> **“Энэ data-г бодлого боловсруулагчдад яаж хүргэх вэ?”**
+> 
+
+гэдэг нь NYCC-ийн жинхэнэ differentiator болж чадна.
+
+---
+
+# 3. National Youth Decision Committee санааг би бага зэрэг өөрчилнө
+
+“Decision Committee” гэдэг нэрийг болгоомжтой хэрэглэнэ.
+
+Яагаад гэвэл залуучууд өөрсдөө улсын хэмжээний decision-making эрхтэй байгууллага гэсэн ойлголт төрүүлж магадгүй.
+
+Чиний хийх гэж байгаа зүйл үнэндээ:
+
+**National Youth Consultation System**
+
+эсвэл
+
+**National Youth Voice & Data Platform**
+
+гэсэн concept-тэй илүү ойр.
+
+Жишээ нь:
+
+> **What do Mongolian young people actually think?**
+> 
+
+Website дээр:
+
+**EDUCATION**
+
+“Сургуулийн орчинд хамгийн том асуудал юу вэ?”
+
+**CAREER**
+
+“Ирээдүйд ямар ур чадвар хамгийн хэрэгтэй гэж үзэж байна?”
+
+**REGION**
+
+“Танай орон нутагт залууст ямар боломж хамгийн их дутагдаж байна?”
+
+**CIVIC LIFE**
+
+“Залуус шийдвэр гаргалтад хэр оролцож чаддаг вэ?”
+
+Тэгээд:
+
+**10,000 responses**
+
+**21 provinces**
+
+**X districts**
+
+**X age groups**
+
+гээд dataset үүсгэнэ.
+
+Дараа нь:
+
+### MONGOLIA YOUTH REPORT 2027
+
+гэсэн annual report.
+
+Энэ хэсэг чинь маш хүчтэй.
+
+---
+
+# 4. Хамгийн хүчтэй feature нь Youth Policy Tracker
+
+Энэ бол чиний **law + civic interest**-тэй хамгийн сайн нийцнэ.
+
+Жишээ:
+
+**YOUTH POLICY #024**
+
+Status:
+
+**Proposed → Discussed → Passed → Implemented → Evaluated**
+
+Тэгээд хууль/бодлогын албан ёсны текстийг шууд хуулж тавихгүй.
+
+Харин:
+
+### “Энэ танд ямар хамаатай вэ?”
+
+**Who does it affect?**
+
+15–18 насны сурагчдад хамаарах уу?
+
+**What changes?**
+
+Ямар зүйл өөрчлөгдөх вэ?
+
+**When?**
+
+Хэзээнээс хэрэгжих вэ?
+
+**What can young people do?**
+
+Санал өгөх боломж бий юу?
+
+Ингэвэл NYCC:
+
+**opportunity website → civic literacy platform**
+
+болно.
+
+---
+
+# 5. Харин нэг зүйлийг заавал засах хэрэгтэй
+
+“National Youth Consultation Committee” гэдэг нэр нь **байгууллага шиг** сонсогдож байна.
+
+Гэтэл эхний шатанд чи бодитоор:
+
+> “Бид Монголын бүх залуусыг төлөөлдөг.”
+> 
+
+гэж хэлэх боломжгүй.
+
+Энэ бол credibility-ийн асуудал.
+
+Иймээс эхний хувилбар:
+
+> **A youth-led platform for youth opportunities, collaboration and civic participation.**
+> 
+
+гэсэн positioning-тэй байвал илүү бодитой.
+
+Дараа нь survey, dataset, partnerships нэмэгдээд ирэхээр:
+
+> **A national youth consultation platform**
+> 
+
+гэж өсгөж болно.
+
+Өөрөөр хэлбэл **нэр нь national байж болно, харин national representation claim хийх хэрэггүй.**
+
+---
+
+# 6. MVP-г ингэж эхлүүлэх нь зөв
+
+Бүх зүйлийг зэрэг хийх хэрэггүй.
+
+### PHASE 1 — SPEAK
+
+**Youth Voice**
+
+- National youth surveys
+- Anonymous opinions
+- Regional comparison
+- Youth issue database
+
+↓
+
+### PHASE 2 — COLLABORATE
+
+**Youth Network**
+
+- Find teammates
+- Join projects
+- Volunteer
+- Organizations
+
+↓
+
+### PHASE 3 — CREATE
+
+**Youth Projects**
+
+- Start a project
+- Project templates
+- Research
+- Funding/grant opportunities
+
+↓
+
+### PHASE 4 — IMPACT
+
+**Youth Impact**
+
+- Project results
+- Impact reports
+- National Youth Report
+- Policy recommendations
+
+↓
+
+### PHASE 5 — POLICY TRACKER
+
+**Youth Policy**
+
+- Proposed
+- Discussed
+- Passed
+- Implemented
+- Evaluated
+
+Ингэвэл platform-ийн өсөлт маш логик болно.
+
+---
+
+# 7. Application дээр хамгийн хүчтэй story нь энэ
+
+“Би залууст зориулсан website хиймээр байна” гэвэл **сул**.
+
+Харин:
+
+> **Young people are often told to participate, but they are rarely given a system through which their opinions can be collected, analyzed and translated into action.**
+> 
+
+гээд асуудлыг тодорхойлно.
+
+Тэгээд:
+
+> **NYCC connects opportunity, knowledge, collaboration and civic participation in one youth-led platform.**
+> 
+
+дараа нь:
+
+> **Speak. Collaborate. Create. Impact.**
+> 
+
+Ингэвэл slogan чинь зүгээр нэг гоё үг биш, **product architecture** болж байгаа юм.
+
+---
+
+## 8. Slogan-ийн тухайд
+
+**SPEAK. COLLABORATE. CREATE. IMPACT.**
+
+гэдэг нь энэ concept-д **маш сайн таарч байна.**
+
+Би бүр дөрвөн үгийг дараах байдлаар тодорхойлно:
+
+**SPEAK**
+
+Your voice matters.
+
+**COLLABORATE**
+
+Your ideas grow with others.
+
+**CREATE**
+
+Turn ideas into action.
+
+**IMPACT**
+
+Make change measurable.
+
+Ингээд NYCC-ийн identity маш тодорхой болно.
+
+**“Impact”** нь өмнөх **“Capitalize”**-аас энэ project-д илүү зөв. Учир нь танай core objective нь мөнгө/капиталжуулалт биш, **youth participation → action → measurable social change**.
+
+---
+
+## Миний хамгийн хатуу шүүмж
+
+Энэ санааны сул тал нь **санаа муу биш, хэтэрхий олон сайн санаа байгаа явдал**.
+
+Хэрэв чи:
+
+> Opportunity + Learning + Volunteer + Projects + Survey + National Dataset + Policy Tracker + Reports + Networking
+> 
+
+бүгдийг эхний version-д хийх гэж оролдвол **ямар ч нэг нь хангалттай сайн болохгүй.**
+
+Харин эхний version-ийг:
+
+> **“Монголын залуусын дуу хоолойг data болгож, боломж болон action-той холбодог platform.”**
+> 
+
+гэж төвлөрүүлбэл **маш хүчтэй concept** болно.
+
+Хамгийн зөв авч явах арга нь **“олон feature-тэй website” гэж биш, нэг үндсэн асуудлыг шийддэг national youth civic platform** гэж эхлүүлэх.
+
+Би чиний санааг дараах байдлаар дахин architecture хийх байсан.
+
+### 1. Гол positioning-оо нэг өгүүлбэр болго
+
+> **NYCC is a youth-led civic platform that turns young people’s voices into data, connections, projects, and measurable impact.**
+> 
+
+Монголчилбол:
+
+> **Залуусын дуу хоолойг data болгон, түүнийг хамтын ажиллагаа, бодит төсөл, нөлөөлөл болгон хувиргах platform.**
+> 
+
+Энэ өгүүлбэр бүх feature-ийг шүүх шалгуур болно.
+
+Хэрэв шинэ feature энэ өгүүлбэрт шууд үйлчлэхгүй бол эхний шатанд хийхгүй.
+
+---
+
+## 2. Website-ээ 4 үндсэн хэсэгтэй болго
+
+### SPEAK
+
+**“What do young people think?”**
+
+Энд хамгийн онцгой feature байна.
+
+Жишээ:
+
+> “Монголын сурагчдын хамгийн том боловсролын асуудал юу вэ?”
+> 
+
+User:
+
+- насны ангилал
+- аймаг/дүүрэг
+- сурагч эсэх
+
+гэх мэт **шаардлагатай хамгийн бага мэдээлэл** өгөөд санал өгнө.
+
+Дараа нь live data:
+
+**2,847 responses**
+
+**18 provinces/districts**
+
+**Top concern: Career guidance**
+
+гэх мэт.
+
+Гэхдээ privacy болон sampling bias-ийг маш нухацтай авч үзэх хэрэгтэй. “Монголын бүх залуус ингэж бодож байна” гэж шууд claim хийхгүй. **“Among respondents...”** гэж тайлагнана.
+
+Энэ нь credibility-г маш их нэмнэ.
+
+---
+
+### COLLABORATE
+
+**“Who can help me turn this idea into action?”**
+
+Энд:
+
+- Find teammates
+- Join a project
+- Volunteer
+- Find mentors
+- Find organizations
+- Join youth communities
+
+гэж явна.
+
+Жишээ:
+
+> **I want to start a plastic recycling project in Darkhan.**
+> 
+
+→ Need:
+
+- 1 researcher
+- 1 designer
+- 2 volunteers
+
+→ platform matching.
+
+Энэ нь зүгээр social network биш.
+
+**Problem → people → project** matching system.
+
+---
+
+### CREATE
+
+**“What can I build?”**
+
+Энд opportunity aggregator-оо оруул.
+
+- Scholarships
+- Competitions
+- MUN
+- Grants
+- Conferences
+- Volunteering
+- Internships
+- Youth programs
+
+Гэхдээ зүгээр жагсаалт биш.
+
+Жишээ:
+
+**MUN opportunity**
+
+→ Eligibility
+
+→ Deadline
+
+→ Cost
+
+→ Location
+
+→ Age requirement
+
+→ Application link
+
+→ Required documents
+
+Ингэвэл хэрэглэгчид бодитоор ашиглана.
+
+Мөн:
+
+**Start a Project**
+
+→ Problem
+
+→ Goal
+
+→ Team
+
+→ Timeline
+
+→ Budget
+
+→ Action
+
+→ Impact
+
+гэсэн project builder байж болно.
+
+---
+
+### IMPACT
+
+Энд NYCC-ийн хамгийн том differentiator гарна.
+
+**Youth Impact Dashboard**
+
+- Youth projects
+- Number of participants
+- Volunteers
+- Communities reached
+- Waste recycled
+- Trees planted
+- Students trained
+- Research conducted
+- Policy recommendations
+
+гэх мэт.
+
+Дараа нь:
+
+# MONGOLIA YOUTH REPORT 2027
+
+гэсэн annual report.
+
+Ингээд platform:
+
+**SPEAK → COLLABORATE → CREATE → IMPACT**
+
+гэсэн нэг мөчлөгтэй болно.
+
+---
+
+# 3. Policy Tracker-ийг тусдаа “5 дахь pillar” болгохгүй
+
+Энэ бол чухал.
+
+Чиний одоогийн:
+
+> SPEAK
+> 
+> 
+> COLLABORATE
+> 
+> CREATE
+> 
+> IMPACT
+> 
+> POLICY TRACKER
+> 
+
+гэсэн бүтэц жаахан замбараагүй болно.
+
+Харин **Policy Tracker-ийг SPEAK + IMPACT-ийн хоорондох bridge** болго.
+
+Жишээ:
+
+**Youth concern**
+
+↓
+
+2,000 залуу “school mental health” асуудлыг сонгов
+
+↓
+
+**Youth Research**
+
+↓
+
+**Youth Recommendation**
+
+↓
+
+**Relevant policy**
+
+↓
+
+**Policy Tracker**
+
+**Proposed → Discussed → Passed → Implemented → Evaluated**
+
+↓
+
+**Did anything actually change?**
+
+Энэ бол маш хүчтэй civic-tech loop.
+
+---
+
+# 4. Эхний 3 сарын MVP
+
+Бүх website-ийг шууд бүтээх хэрэггүй.
+
+### Month 1 — SPEAK
+
+Зөвхөн:
+
+**NYCC website + Youth Survey + Data Dashboard**
+
+хий.
+
+Жишээ нь анхны судалгаа:
+
+> **“What is the biggest challenge facing Mongolian youth today?”**
+> 
+
+5–10 асуулт.
+
+Тэгээд data цуглуул.
+
+Зорилго:
+
+**500–1,000 legitimate responses**
+
+гэх мэт.
+
+Эндээс чи анхны **Youth Insight Report** гаргаж болно.
+
+---
+
+### Month 2 — CREATE
+
+Opportunity database нэм.
+
+Эхэндээ автомат scraping хийх шаардлагагүй.
+
+Гараар verified opportunities оруул.
+
+Жишээ:
+
+**50 verified opportunities**
+
+байхад хангалттай.
+
+Үүнийг:
+
+- deadline
+- age
+- location
+- fee
+- category
+- application link
+
+ээр filter хийдэг болго.
+
+---
+
+### Month 3 — COLLABORATE
+
+Project board:
+
+> **Looking for teammates**
+> 
+
+Project:
+
+> Environmental awareness campaign
+> 
+
+Need:
+
+> Researcher
+> 
+> 
+> Designer
+> 
+> Volunteer
+> 
+
+Ингээд хүмүүс project-д join хийдэг.
+
+---
+
+### Month 4–6 — IMPACT
+
+Эхний төслүүдээ platform-оор дамжуулж гарга.
+
+Тэгээд:
+
+**Projects launched: 17**
+
+**Young people involved: 126**
+
+**Communities reached: 8**
+
+гэх мэт actual metrics гарна.
+
+Энэ үед NYCC аль хэдийн **website биш, functioning network** болно.
+
+---
+
+# 5. Policy Tracker-ийг хамгийн сүүлд оруул
+
+Энэ feature-д credibility хамгийн их шаардлагатай.
+
+Эхлээд:
+
+**official government source**
+
+→ policy
+
+→ simplified explanation
+
+→ status
+
+→ source
+
+гэсэн систем байгуул.
+
+Жишээ:
+
+### YOUTH POLICY #001
+
+**What is it?**
+
+2 sentence explanation.
+
+**Why does it matter?**
+
+3 bullet.
+
+**Current status**
+
+🟡 Discussion
+
+**What young people said**
+
+1,284 responses.
+
+**Official source**
+
+Government document.
+
+**Last updated**
+
+September 2026.
+
+Ингэвэл misinformation тараах эрсдэл багасна.
+
+---
+
+# 6. Хамгийн чухал нь DATA GOVERNANCE
+
+Энэ төслийг жирийн youth website-ээс ялгах гол зүйл чинь **data** болох учраас үүнийг маш нухацтай хий.
+
+Survey бүр дээр:
+
+- ямар хүмүүс оролцсон
+- хэдэн хүн оролцсон
+- хугацаа
+- methodology
+- асуултын wording
+- limitations
+- sampling method
+
+байх хэрэгтэй.
+
+Жишээ:
+
+> **1,248 respondents participated. This is not a nationally representative sample. Results reflect the views of respondents who participated in the survey.**
+> 
+
+Ийм disclaimer тавьдаг байхад чи application дээр **research literacy**-гээ харуулна.
+
+---
+
+# 7. “National” гэдэг үгийг зөв ашигла
+
+Энд би чамд нэлээд хатуу зөвлөе.
+
+Эхний жилдээ:
+
+❌ “We represent all Mongolian youth.”
+
+гэж болохгүй.
+
+Харин:
+
+✅ **“We collect and amplify youth perspectives from across Mongolia.”**
+
+гэж хэл.
+
+Дараа нь:
+
+**Ulaanbaatar → Darkhan → Erdenet → provinces**
+
+гээд geographic coverage-оо бодитоор өргөжүүл.
+
+Тэгээд data чинь хангалттай болсон үед:
+
+> **Mongolia Youth Report**
+> 
+
+гэх national-level product гаргаж болно.
+
+---
+
+# 8. Байгууллагуудтай partnership-ийг эхнээс нь бод
+
+NYCC-ийн урт хугацааны үнэ цэнэ зөвхөн хэрэглэгчдийн тоонд биш.
+
+3 талт ecosystem байгуул:
+
+**YOUTH**
+
+↕
+
+**NYCC**
+
+↕
+
+**SCHOOLS / NGOs / UNIVERSITIES / GOVERNMENT / COMPANIES**
+
+Жишээ нь байгууллага:
+
+> “We need 20 youth volunteers for an environmental campaign.”
+> 
+
+NYCC дээр opportunity үүсгэнэ.
+
+Залуус:
+
+> Apply / Join
+> 
+
+Дараа нь impact:
+
+> 20 volunteers
+> 
+> 
+> 3 communities
+> 
+> 400 participants
+> 
+
+гэж буцаад data болно.
+
+Энэ бол network effect.
+
+---
+
+# 9. Чиний slogan яг энд утгатай болно
+
+**SPEAK. COLLABORATE. CREATE. IMPACT.**
+
+Үүнийг зүгээр homepage дээр тавих биш, platform architecture болго.
+
+**SPEAK**
+
+Your voice becomes data.
+
+**COLLABORATE**
+
+Your ideas meet people.
+
+**CREATE**
+
+Ideas become action.
+
+**IMPACT**
+
+Action becomes measurable change.
+
+Энэ бол маш сайн brand logic.
+
+---
+
+# 10. Application дээр үүнийг ингэж pitch хийнэ
+
+Хэрэв би чиний оронд application хийх байсан бол:
+
+**Problem**
+
+> Young people have ideas, opinions and ambitions, but opportunities, civic participation and collaboration are fragmented across different platforms.
+> 
+
+**Solution**
+
+> NYCC brings these elements into one youth-led ecosystem where young people can voice their concerns, find opportunities and collaborators, create projects, and measure their impact.
+> 
+
+**Unique element**
+
+> Unlike a conventional opportunity hub, NYCC transforms youth opinions into structured data and connects those insights to projects and policy discussions.
+> 
+
+**Long-term vision**
+
+> To build a reliable youth participation infrastructure where young people are not only informed about decisions affecting them, but are able to contribute evidence, organize action and track outcomes.
+> 
+
+Тэгвэл энэ **“website project”** биш болж байна.
+
+**Youth civic-tech infrastructure** болж байна.
+
+---
+
+## Миний санал болгож буй эцсийн architecture
+
+```
+                    NYCC
+                     │
+       ┌─────────────┼─────────────┐
+       │             │             │
+     SPEAK      COLLABORATE      CREATE
+       │             │             │
+ Youth Voice     Find People    Opportunities
+ Surveys         Find Teams     Projects
+ Research        Organizations  Initiatives
+       │             │             │
+       └─────────────┼─────────────┘
+                     │
+                   IMPACT
+                     │
+          ┌──────────┴──────────┐
+          │                     │
+    Youth Reports        Policy Tracker
+          │                     │
+          └──────────┬──────────┘
+                     │
+              POLICY / ACTION
+```
+
+**Энэ бол миний бодлоор чиний санааг хамгийн хүчтэй болгож байгаа хувилбар.**
+
+Гэхдээ нэг зарчим баримтал: **эхлээд data + хэрэглэгч + бодит project гарга; дараа нь institution-level system рүү өс.** Шууд “National Committee” болох гэж оролдохоос илүү, эхлээд **nationally useful platform** болбол дараа нь байгууллагууд өөрсдөө чамтай хамтрах шалтгаантай болно.
+
+Build a complete, production-quality web platform called **NYCC — National Youth Consultation Committee**.
+
+NYCC stands for:
+
+**National Youth Consultation Committee**
+
+**Залуучуудын зөвлөлдөх үндэсний хороо**
+
+Tagline:
+
+**SPEAK. COLLABORATE. CREATE. IMPACT.**
+
+The first version of NYCC must focus primarily on **SPEAK** — giving young people in Mongolia a structured place to share their opinions through surveys, then transforming those responses into understandable, responsible youth data.
+
+Do NOT build NYCC as a scholarship website, learning platform, social media platform, or opportunity marketplace in this version.
+
+The core product is:
+
+**YOUTH VOICE → SURVEYS → DATA → ANALYSIS → PUBLIC INSIGHTS**
+
+---
+
+# 1. PRODUCT VISION
+
+NYCC is a youth-led civic-tech platform designed to understand what young people in Mongolia think, experience, and care about.
+
+The platform should allow:
+
+- Young people to create an account
+- Young people to participate in surveys
+- NYCC to collect structured responses
+- Administrators to create and manage unlimited surveys
+- Administrators to create unlimited questions and answer options
+- The system to automatically calculate statistics
+- The system to visualize results
+- Administrators to analyze demographic differences
+- Administrators to analyze open-ended responses
+- NYCC to publish understandable public findings
+- Users to see their participation history
+- NYCC to eventually produce national youth reports
+
+The most important philosophy is:
+
+> **Give young people a place to speak — and turn those voices into understandable, responsible data.**
+> 
+
+Do not make unsupported claims such as:
+
+“ALL MONGOLIAN YOUTH THINK...”
+
+Instead, public results should use responsible language such as:
+
+“Among NYCC respondents...”
+
+Every public survey result should clearly explain its methodology, sample size, collection period, demographic coverage, and limitations.
+
+---
+
+# 2. DESIGN DIRECTION
+
+The visual identity must be:
+
+- Minimal
+- Modern
+- Gen-Z
+- Professional
+- Civic-tech
+- Trustworthy
+- Youthful
+- Clean
+- Data-focused
+- Premium
+- Not corporate-heavy
+- Not government-portal-looking
+- Not an NGO template
+- Not a social media clone
+
+Primary colors:
+
+**Orange + Gray + White**
+
+Use orange as the energetic/action color.
+
+Use gray for neutral information, statistics, borders, secondary text, and data.
+
+Use white for clarity and space.
+
+Avoid excessive gradients.
+
+Avoid excessive glassmorphism.
+
+Avoid excessive rounded cards.
+
+Avoid childish illustrations.
+
+Avoid overly colorful dashboards.
+
+The website should feel like a serious modern civic-tech startup created for Gen Z.
+
+Typography should be strong and highly readable.
+
+Use generous whitespace.
+
+Use large headings.
+
+Use subtle borders.
+
+Use clean data visualization.
+
+Use subtle micro-interactions rather than flashy animations.
+
+---
+
+# 3. MAIN NAVIGATION
+
+Desktop navigation:
+
+**NYCC logo**
+
+- Home
+- Surveys
+- Youth Data
+- News
+- About
+
+Right side:
+
+- Sign In
+- Join NYCC
+
+After login:
+
+- Profile
+- My Responses
+- Logout
+
+Admin users should have a separate:
+
+**Admin Dashboard**
+
+Do not expose admin functionality to normal users.
+
+---
+
+# 4. HOME PAGE
+
+Create a highly polished landing page.
+
+Hero section:
+
+Large headline:
+
+**YOUR VOICE MATTERS.**
+
+Supporting text:
+
+“NYCC gives young people in Mongolia a place to speak, be heard, and help build a clearer picture of youth priorities through data.”
+
+Primary CTA:
+
+**Speak Your Voice**
+
+Secondary CTA:
+
+**Explore Youth Data**
+
+Add subtle visual data elements around the hero, such as:
+
+- percentage figures
+- survey response indicators
+- small charts
+- Mongolia map elements
+- response counters
+
+Do not make the hero visually cluttered.
+
+---
+
+## HOME — LIVE PLATFORM STATISTICS
+
+Show real statistics dynamically from the database.
+
+Examples:
+
+**TOTAL RESPONSES**
+
+**ACTIVE SURVEYS**
+
+**YOUNG PEOPLE PARTICIPATING**
+
+**LOCATIONS REPRESENTED**
+
+These numbers must come from actual database data.
+
+Do NOT hardcode fake statistics.
+
+If there is no data yet, display appropriate empty states.
+
+---
+
+# 5. FEATURED SURVEYS
+
+Homepage section:
+
+**HAVE YOUR SAY**
+
+Display currently active surveys.
+
+Each survey card should contain:
+
+- Survey title
+- Short description
+- Category
+- Estimated completion time
+- Number of responses
+- Start/end date
+- Participation CTA
+
+Example CTA:
+
+**Take Survey →**
+
+Allow administrators to select which survey is featured.
+
+---
+
+# 6. WHY NYCC
+
+Create a simple section explaining the platform.
+
+Possible structure:
+
+**SPEAK**
+
+Young people share their experiences and opinions.
+
+**ANALYZE**
+
+Responses are transformed into structured data.
+
+**UNDERSTAND**
+
+The results are communicated in simple language.
+
+**IMPACT**
+
+Evidence can eventually support youth-led initiatives, research, and decision-making.
+
+Keep this visually minimal.
+
+---
+
+# 7. YOUTH DATA PREVIEW
+
+Homepage should contain a preview of the Youth Data section.
+
+Example:
+
+**WHAT ARE YOUNG PEOPLE SAYING?**
+
+Show:
+
+- Top youth concerns
+- Response count
+- Locations represented
+- One or two simple charts
+- Link to full Youth Data page
+
+Charts must be generated dynamically from real survey responses.
+
+---
+
+# 8. SURVEYS PAGE
+
+Create a dedicated:
+
+**SURVEYS**
+
+page.
+
+Display:
+
+### Active Surveys
+
+Surveys currently accepting responses.
+
+### Closed Surveys
+
+Previously completed surveys.
+
+### Results
+
+Surveys whose results have been publicly published.
+
+Users should be able to search and filter surveys.
+
+Filters:
+
+- Category
+- Status
+- Date
+- Popularity
+
+Survey cards should show:
+
+- Title
+- Description
+- Category
+- Response count
+- Estimated completion time
+- Status
+- Date
+- CTA
+
+---
+
+# 9. SURVEY DETAIL PAGE
+
+Each survey should have its own page.
+
+Display:
+
+- Survey title
+- Description
+- Cover image
+- Category
+- Estimated completion time
+- Collection period
+- Number of responses
+- Methodology summary
+- Start Survey button
+
+Before beginning, explain:
+
+“Your responses will be analyzed in aggregate. Individual responses will not be publicly associated with your identity.”
+
+Provide access to privacy/methodology information.
+
+---
+
+# 10. SURVEY EXPERIENCE
+
+The survey interface should feel extremely clean.
+
+Display one question at a time.
+
+Include:
+
+- Progress indicator
+- Question number
+- Question text
+- Answer choices
+- Back
+- Next
+- Submit
+
+Support multiple question types.
+
+The survey engine must be dynamic.
+
+**DO NOT hardcode survey questions into the frontend.**
+
+Questions must be loaded from the database.
+
+The administrator must be able to create completely different surveys without changing the code.
+
+---
+
+# 11. SUPPORTED QUESTION TYPES
+
+The system should support:
+
+### Single Choice
+
+One answer.
+
+### Multiple Choice
+
+Multiple answers.
+
+### Yes / No
+
+Simple binary response.
+
+### Rating Scale
+
+For example:
+
+1–5
+
+or
+
+1–10
+
+### Number
+
+Numeric response.
+
+### Short Text
+
+Short written response.
+
+### Long Text
+
+Open-ended written response.
+
+### Ranking
+
+Users rank available options.
+
+The architecture should be extensible so additional question types can be added later.
+
+---
+
+# 12. ADMIN SURVEY BUILDER
+
+This is one of the most important parts of the application.
+
+Create a powerful but simple **no-code survey builder**.
+
+Admin should be able to create a survey without touching code.
+
+Fields:
+
+- Survey title
+- Description
+- Category
+- Cover image
+- Estimated completion time
+- Start date
+- End date
+- Status
+- Public/private visibility
+- Results visibility
+- Methodology information
+
+Statuses:
+
+- Draft
+- Published
+- Closed
+- Archived
+
+---
+
+# 13. ADMIN QUESTION BUILDER
+
+Inside every survey:
+
+**QUESTIONS**
+
+Admin can:
+
+- Add question
+- Edit question
+- Delete question
+- Duplicate question
+- Reorder question
+- Mark question as required/optional
+- Add answer options
+- Edit answer options
+- Delete answer options
+- Reorder answer options
+
+Admin should select:
+
+**Question Type**
+
+Then the interface should dynamically display the appropriate fields.
+
+For example:
+
+Single Choice:
+
+Question:
+
+[________________]
+
+Options:
+
+[Option 1]
+
+[Option 2]
+
+[Option 3]
+
+- Add option
+
+For rating:
+
+Question:
+
+[________________]
+
+Scale:
+
+1 → 5
+
+The system must save everything to the database.
+
+---
+
+# 14. OPTIONAL CONDITIONAL LOGIC
+
+Design the architecture to support conditional questions.
+
+Example:
+
+Question:
+
+“Do you think this issue affects you?”
+
+If:
+
+**YES**
+
+→ show follow-up question.
+
+If:
+
+**NO**
+
+→ skip follow-up.
+
+This feature can be implemented after the basic survey builder but the database architecture should be prepared for it.
+
+---
+
+# 15. SURVEY PUBLISHING
+
+Admin should be able to:
+
+- Save draft
+- Preview
+- Publish
+- Unpublish
+- Close
+- Archive
+- Duplicate
+- Delete
+
+Before publishing, show a validation checklist:
+
+- Title exists
+- Description exists
+- Questions exist
+- Required questions configured
+- Options configured
+- Dates valid
+
+---
+
+# 16. RESPONSE SYSTEM
+
+Every response must be associated with:
+
+- Survey
+- User
+- Question
+- Answer
+- Timestamp
+
+But public results must never expose personally identifiable information.
+
+The system should separate:
+
+**USER PROFILE DATA**
+
+from
+
+**SURVEY RESPONSE DATA**
+
+so that public analytics can aggregate demographic information without exposing individual responses.
+
+---
+
+# 17. ACCOUNT / SIGN UP
+
+Create:
+
+**SIGN UP**
+
+Collect only information necessary for demographic analysis and platform functionality.
+
+Fields:
+
+- Full name
+- Age
+- Province / District
+- School
+- Grade
+- Student / Non-student
+
+Do not collect unnecessary sensitive personal information.
+
+Explain why demographic information is collected.
+
+Example:
+
+“Your demographic information helps NYCC understand how experiences differ across age groups, locations, and student status. Public results are presented in aggregate.”
+
+Include acceptance of:
+
+- Privacy policy
+- Terms
+- Data use explanation
+
+Because the platform is intended for young people, privacy and age-appropriate participation must be treated as a first-class product requirement.
+
+---
+
+# 18. SIGN IN
+
+Create a clean login page.
+
+Fields:
+
+- Email
+- Password
+
+Actions:
+
+- Sign in
+- Forgot password
+- Create account
+
+Authentication must be secure.
+
+Passwords must never be stored in plaintext.
+
+---
+
+# 19. ONBOARDING
+
+After signup, show:
+
+**WELCOME TO NYCC**
+
+Then:
+
+**YOUR VOICE MATTERS**
+
+The onboarding should introduce the purpose of NYCC.
+
+Then send the user into the first active/onboarding survey.
+
+IMPORTANT:
+
+Do NOT hardcode the onboarding survey questions.
+
+The administrator must be able to create and manage the onboarding survey from the Admin Dashboard like every other survey.
+
+---
+
+# 20. MY ACCOUNT
+
+Create:
+
+**MY PROFILE**
+
+Display:
+
+- Name
+- Age
+- Location
+- School
+- Grade
+- Student status
+
+Allow users to edit appropriate profile information.
+
+Create:
+
+**MY ACTIVITY**
+
+Show:
+
+- Surveys completed
+- Responses submitted
+- Recent participation
+
+Create:
+
+**MY RESPONSES**
+
+Users should be able to see their participation history.
+
+Do not publicly expose their answers.
+
+---
+
+# 21. YOUTH DATA
+
+This is the most important public section of NYCC.
+
+Page title:
+
+**YOUTH DATA**
+
+Subtitle:
+
+“Explore what respondents are saying across Mongolia.”
+
+Create a clean data dashboard.
+
+Main sections:
+
+- Overview
+- Demographics
+- Regional Data
+- Topic Analysis
+- Reports
+
+---
+
+# 22. YOUTH DATA OVERVIEW
+
+Display dynamic statistics:
+
+- Total responses
+- Surveys conducted
+- Locations represented
+- Age groups represented
+- Latest published survey
+- Most common topics
+
+Add a Mongolia map visualization showing response distribution by location.
+
+IMPORTANT:
+
+The map must show **response distribution**, not imply that the results represent the entire population of each province.
+
+Example:
+
+“Responses received”
+
+rather than:
+
+“What young people in this province think.”
+
+---
+
+# 23. SURVEY RESULTS PAGE
+
+Every published survey can have:
+
+**RESULTS**
+
+page.
+
+Header:
+
+**WHAT DID YOUNG PEOPLE SAY?**
+
+Show:
+
+- Total responses
+- Collection period
+- Locations represented
+- Age distribution
+- Student status
+- Methodology
+
+Then display:
+
+## KEY FINDINGS
+
+Automatically generate simple findings from structured data.
+
+Example:
+
+“Career guidance was the most frequently selected concern among respondents.”
+
+“63% of respondents selected career guidance.”
+
+Do not claim statistical representation unless the methodology supports it.
+
+---
+
+# 24. DATA VISUALIZATION
+
+Use simple charts.
+
+Recommended:
+
+- Horizontal bar charts
+- Donut charts where appropriate
+- Simple line charts for time-based data
+- Grouped bar charts for comparisons
+- Maps for geographic distribution
+
+Avoid:
+
+- 3D charts
+- excessive pie charts
+- overly complicated dashboards
+
+Charts must prioritize understanding over decoration.
+
+---
+
+# 25. FILTERING
+
+Users should be able to filter public results where appropriate.
+
+Filters:
+
+- Age group
+- Province / District
+- Student status
+- Grade
+- Time period
+
+When filters change:
+
+**charts and statistics update dynamically.**
+
+Show the active filters clearly.
+
+Provide:
+
+**Reset filters**
+
+button.
+
+---
+
+# 26. SUBGROUP PROTECTION
+
+Do not display misleading statistics for extremely small groups.
+
+For example, if only a few respondents come from a specific district:
+
+Display:
+
+“Results for this subgroup are not displayed because the number of responses is too small to provide a meaningful comparison.”
+
+This prevents people from interpreting tiny samples as representative.
+
+---
+
+# 27. “WHAT DOES THIS TELL US?”
+
+Every major visualization should have a simple interpretation section.
+
+Example:
+
+### WHAT DOES THIS TELL US?
+
+“Among NYCC respondents, career-related concerns appeared more frequently than other listed concerns.”
+
+Then:
+
+### WHO REPORTED IT MOST FREQUENTLY?
+
+Show appropriate demographic comparison.
+
+Then:
+
+### WHAT SHOULD WE BE CAREFUL ABOUT?
+
+Explain limitations.
+
+This is extremely important.
+
+The user should understand the chart within approximately three seconds.
+
+---
+
+# 28. METHODOLOGY
+
+Every public survey results page should include:
+
+**METHODOLOGY**
+
+Information:
+
+- Collection period
+- Number of responses
+- Geographic coverage
+- Age distribution
+- Student status
+- Sampling method
+- Response collection method
+- Limitations
+
+Include a clear statement such as:
+
+“This survey represents people who participated through NYCC and should not automatically be interpreted as representative of all young people in Mongolia.”
+
+This statement should be configurable by the administrator.
+
+---
+
+# 29. OPEN-ENDED RESPONSE ANALYSIS
+
+For questions where users submit text, create a qualitative analysis system.
+
+The admin dashboard should be able to identify recurring themes.
+
+Examples:
+
+- Career uncertainty
+- Limited information
+- Regional inequality
+- School resources
+- Financial pressure
+- Access to opportunities
+
+Display:
+
+**TOP THEMES**
+
+Theme 1
+
+Theme 2
+
+Theme 3
+
+Show approximate frequency where appropriate.
+
+The public results should not expose personal identities.
+
+If example responses are displayed publicly:
+
+- anonymize them
+- remove identifying information
+- only show appropriate excerpts
+
+---
+
+# 30. AI-ASSISTED ANALYSIS
+
+Prepare the architecture for AI-assisted thematic analysis.
+
+The AI can help:
+
+- Identify recurring themes
+- Cluster similar responses
+- Summarize open-ended responses
+- Suggest key findings
+- Suggest report language
+
+However:
+
+**AI MUST NOT automatically publish findings.**
+
+Workflow:
+
+**RAW RESPONSES**
+
+↓
+
+**DATA PROCESSING**
+
+↓
+
+**AI-ASSISTED ANALYSIS**
+
+↓
+
+**ADMIN REVIEW**
+
+↓
+
+**PUBLICATION**
+
+Clearly label AI-assisted analysis where appropriate.
+
+Administrators must be able to edit or reject AI-generated findings.
+
+---
+
+# 31. DATA PIPELINE
+
+The entire architecture should follow:
+
+**USER**
+
+↓
+
+**SIGN UP**
+
+↓
+
+**PROFILE**
+
+↓
+
+**SURVEY RESPONSE**
+
+↓
+
+**DATABASE**
+
+↓
+
+**DATA VALIDATION**
+
+↓
+
+**AGGREGATION**
+
+↓
+
+**STATISTICAL ANALYSIS**
+
+↓
+
+**VISUALIZATION**
+
+↓
+
+**AI-ASSISTED QUALITATIVE ANALYSIS**
+
+↓
+
+**ADMIN REVIEW**
+
+↓
+
+**PUBLIC RESULTS**
+
+This pipeline is central to NYCC.
+
+---
+
+# 32. ADMIN DASHBOARD
+
+Create a completely separate admin interface.
+
+Route:
+
+`/admin`
+
+Admin login required.
+
+Dashboard navigation:
+
+- Dashboard
+- Surveys
+- Questions
+- Responses
+- Data Analysis
+- News
+- Reports
+- Users
+- Homepage
+- Settings
+
+---
+
+# 33. ADMIN DASHBOARD HOME
+
+Display:
+
+- Total users
+- Total responses
+- Active surveys
+- Published surveys
+- Draft surveys
+- Published reports
+- News articles
+- Locations represented
+
+Charts:
+
+- Responses over time
+- New users over time
+- Survey participation
+- Geographic distribution
+
+All data must be dynamic.
+
+---
+
+# 34. ADMIN RESPONSE MANAGEMENT
+
+Admin can:
+
+- View response counts
+- Filter responses
+- Search
+- Export aggregated data
+- Inspect response distributions
+- View survey-specific data
+
+Raw response access should be restricted to authorized administrators.
+
+Do not make sensitive raw data publicly accessible.
+
+---
+
+# 35. ADMIN DATA ANALYTICS
+
+Create a powerful analytics workspace.
+
+Admin can select:
+
+Survey:
+
+[Select survey]
+
+Question:
+
+[Select question]
+
+Then filters:
+
+- Age
+- Location
+- Student status
+- Grade
+- Time
+
+Display:
+
+- Response count
+- Percentages
+- Distribution
+- Comparisons
+- Charts
+
+Admin should be able to generate a visualization and save it as part of a report.
+
+---
+
+# 36. ADMIN NEWS CMS
+
+Create a complete content management system.
+
+Admin can create:
+
+- News
+- Announcements
+- Research updates
+- Community stories
+- NYCC updates
+
+Fields:
+
+- Title
+- Cover image
+- Category
+- Summary
+- Content
+- Author
+- Publication date
+- Status
+
+Statuses:
+
+- Draft
+- Scheduled
+- Published
+- Unpublished
+
+Categories:
+
+- NYCC News
+- Youth
+- Research
+- Community
+- Announcement
+
+Allow admins to edit and delete content.
+
+---
+
+# 37. NEWS PAGE
+
+Public page:
+
+**NEWS**
+
+Display:
+
+- Featured article
+- Latest articles
+- Categories
+- Search
+
+Each article should have:
+
+- Title
+- Cover image
+- Category
+- Date
+- Author
+- Content
+- Related surveys/reports where appropriate
+
+---
+
+# 38. REPORT SYSTEM
+
+Create a report section for future flagship publications.
+
+Example:
+
+**MONGOLIA YOUTH REPORT 2027**
+
+Reports can contain:
+
+- Title
+- Introduction
+- Methodology
+- Statistics
+- Charts
+- Survey findings
+- Demographic analysis
+- Regional analysis
+- Qualitative themes
+- Youth recommendations
+- Limitations
+- Conclusion
+
+Admin should eventually be able to assemble reports from previously analyzed survey data.
+
+---
+
+# 39. REPORT BUILDER
+
+Prepare an admin report builder.
+
+Admin can add:
+
+- Text section
+- Statistic
+- Chart
+- Survey finding
+- Theme
+- Recommendation
+- Image
+- Methodology
+- Citation/reference
+
+Allow drag-and-drop ordering.
+
+Report workflow:
+
+**Draft → Review → Published**
+
+---
+
+# 40. ABOUT PAGE
+
+Create an About page explaining:
+
+**WHAT IS NYCC?**
+
+NYCC is a youth-led platform designed to collect, understand, and communicate youth perspectives through structured consultation and data.
+
+Explain:
+
+- Mission
+- Vision
+- How it works
+- Why youth voice matters
+- How data is used
+- Privacy principles
+- Methodology principles
+
+Keep the copy concise and credible.
+
+---
+
+# 41. FOOTER
+
+Footer:
+
+**NYCC**
+
+National Youth Consultation Committee
+
+**SPEAK. COLLABORATE. CREATE. IMPACT.**
+
+Links:
+
+- Surveys
+- Youth Data
+- News
+- About
+- Privacy
+- Terms
+- Methodology
+
+Include social/contact links only if configured by admin.
+
+---
+
+# 42. ADMIN HOMEPAGE CONTROL
+
+Admin should be able to manage homepage content.
+
+Admin controls:
+
+- Featured survey
+- Featured news
+- Homepage statistics
+- Announcements
+- Hero text
+- About text
+- Footer content
+
+Do not require code changes for basic content updates.
+
+---
+
+# 43. DATABASE ARCHITECTURE
+
+Design a clean relational data model.
+
+Core entities:
+
+### Users
+
+- id
+- full_name
+- email
+- age
+- province
+- district
+- school
+- grade
+- student_status
+- role
+- created_at
+- updated_at
+
+### Surveys
+
+- id
+- title
+- description
+- category
+- cover_image
+- estimated_time
+- start_date
+- end_date
+- status
+- results_visibility
+- methodology
+- created_by
+- created_at
+- updated_at
+
+### Questions
+
+- id
+- survey_id
+- type
+- question_text
+- required
+- order
+- settings
+
+### Options
+
+- id
+- question_id
+- option_text
+- order
+
+### Responses
+
+- id
+- survey_id
+- user_id
+- submitted_at
+
+### Answers
+
+- id
+- response_id
+- question_id
+- answer_value
+
+### News
+
+- id
+- title
+- slug
+- category
+- summary
+- content
+- cover_image
+- author
+- status
+- published_at
+- created_at
+- updated_at
+
+### Reports
+
+- id
+- title
+- slug
+- content
+- status
+- published_at
+- created_at
+- updated_at
+
+Prepare the architecture for:
+
+- AI analysis
+- audit logs
+- report sections
+- survey conditional logic
+- saved analytics
+- admin roles
+
+---
+
+# 44. SECURITY
+
+Implement:
+
+- Secure authentication
+- Password hashing
+- Authorization
+- Protected admin routes
+- Role-based permissions
+- Input validation
+- Server-side validation
+- Rate limiting where appropriate
+- Secure database access
+- Audit logging
+- Protection against unauthorized data access
+
+Normal users must never be able to access:
+
+`/admin`
+
+or administrative APIs.
+
+Do not expose database credentials or secret keys in frontend code.
+
+---
+
+# 45. PRIVACY
+
+Privacy is a core requirement.
+
+Do not expose:
+
+- User names alongside responses
+- Emails
+- Exact personal information
+- Individual response histories publicly
+
+Public analytics must be aggregated.
+
+Clearly explain:
+
+- What information is collected
+- Why it is collected
+- How it is used
+- How public results are generated
+- How individual responses are protected
+
+Because NYCC is designed for young people, build the privacy/consent experience carefully and review applicable Mongolian requirements before real-world launch.
+
+---
+
+# 46. EMPTY STATES
+
+Design polished empty states.
+
+Examples:
+
+No active surveys:
+
+**NO ACTIVE SURVEYS**
+
+“Check back soon. New consultations will appear here.”
+
+No data:
+
+**NOT ENOUGH DATA YET**
+
+“More responses are needed before meaningful results can be displayed.”
+
+No reports:
+
+**REPORTS ARE COMING**
+
+“No public reports have been published yet.”
+
+---
+
+# 47. LOADING STATES
+
+Use elegant skeleton loading states.
+
+Do not make the interface feel frozen.
+
+Charts should have loading placeholders.
+
+---
+
+# 48. ERROR STATES
+
+Create friendly error messages.
+
+Example:
+
+**Something went wrong.**
+
+“We couldn't load this information right now. Please try again.”
+
+Include retry functionality.
+
+---
+
+# 49. RESPONSIVE DESIGN
+
+The website must work perfectly on:
+
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+Mobile is especially important because many young users will participate from phones.
+
+Survey interface should be optimized for mobile.
+
+Admin dashboard can prioritize desktop but must remain usable on tablets.
+
+---
+
+# 50. ACCESSIBILITY
+
+Implement:
+
+- Strong color contrast
+- Keyboard navigation
+- Visible focus states
+- Semantic HTML
+- Accessible form labels
+- Screen-reader-friendly charts where possible
+- Error messages that are understandable
+- Large enough touch targets
+
+Do not rely on color alone to communicate information.
+
+---
+
+# 51. ANIMATION
+
+Use subtle animations:
+
+- Fade-in
+- Slide-up
+- Number counting
+- Chart transitions
+- Hover states
+- Button interactions
+- Page transitions
+
+Animations must be fast and purposeful.
+
+Do not over-animate the platform.
+
+---
+
+# 52. COMPONENT SYSTEM
+
+Build reusable components:
+
+- Navbar
+- Footer
+- SurveyCard
+- SurveyBuilder
+- QuestionBuilder
+- QuestionRenderer
+- ProgressBar
+- ChartCard
+- StatisticCard
+- FilterBar
+- DataTable
+- NewsCard
+- ReportCard
+- AdminSidebar
+- Modal
+- ConfirmationDialog
+- EmptyState
+- LoadingState
+- ErrorState
+
+Keep components modular and reusable.
+
+---
+
+# 53. TECHNICAL QUALITY
+
+Use a modern production-quality architecture.
+
+Prefer:
+
+- TypeScript
+- React / Next.js
+- Modern CSS or Tailwind
+- Component-based architecture
+- Server-side validation
+- Secure API architecture
+- Proper database relationships
+- Clean folder structure
+
+Avoid:
+
+- giant monolithic components
+- duplicated code
+- hardcoded survey questions
+- fake statistics
+- fake users
+- fake responses presented as real data
+
+If demo data is needed during development, clearly separate seed/demo data from production data.
+
+---
+
+# 54. CRITICAL REQUIREMENT — DYNAMIC PLATFORM
+
+The entire platform must be data-driven.
+
+The admin must be able to create:
+
+**SURVEY**
+
+↓
+
+**QUESTIONS**
+
+↓
+
+**OPTIONS**
+
+↓
+
+**RESPONSES**
+
+↓
+
+**ANALYSIS**
+
+↓
+
+**PUBLIC RESULTS**
+
+without changing frontend source code.
+
+For example, an admin could create:
+
+Survey A:
+
+“Career & Future”
+
+with 12 questions.
+
+Then another:
+
+Survey B:
+
+“Environmental Concerns”
+
+with 20 questions.
+
+Then another:
+
+Survey C:
+
+“Youth Participation”
+
+with 8 questions.
+
+The frontend must automatically render each survey based on its database configuration.
+
+---
+
+# 55. USER JOURNEY
+
+The ideal user journey:
+
+**LAND ON NYCC**
+
+↓
+
+Understand the purpose
+
+↓
+
+**JOIN NYCC**
+
+↓
+
+Create account
+
+↓
+
+Complete profile
+
+↓
+
+See:
+
+**YOUR VOICE MATTERS**
+
+↓
+
+Participate in a survey
+
+↓
+
+Submit response
+
+↓
+
+Thank-you screen
+
+↓
+
+Explore results
+
+↓
+
+Explore Youth Data
+
+↓
+
+Return for future surveys
+
+The experience should feel meaningful rather than bureaucratic.
+
+---
+
+# 56. ADMIN JOURNEY
+
+Admin journey:
+
+**ADMIN LOGIN**
+
+↓
+
+Dashboard
+
+↓
+
+Create Survey
+
+↓
+
+Add Questions
+
+↓
+
+Add Options
+
+↓
+
+Preview
+
+↓
+
+Publish
+
+↓
+
+Users participate
+
+↓
+
+Responses collected
+
+↓
+
+Analytics generated
+
+↓
+
+AI-assisted qualitative analysis
+
+↓
+
+Admin reviews findings
+
+↓
+
+Publish Results
+
+↓
+
+Potentially add findings to Report
+
+---
+
+# 57. CORE PRODUCT LOOP
+
+The interface and architecture should reinforce this loop:
+
+**JOIN**
+
+↓
+
+**SPEAK**
+
+↓
+
+**ANALYZE**
+
+↓
+
+**UNDERSTAND**
+
+↓
+
+**IMPACT**
+
+The broader NYCC vision is:
+
+**SPEAK. COLLABORATE. CREATE. IMPACT.**
+
+But this MVP should primarily focus on:
+
+# SPEAK
+
+The platform should establish NYCC as a credible youth voice and youth data infrastructure before expanding into other features.
+
+---
+
+# 58. FINAL DESIGN FEEL
+
+Imagine a combination of:
+
+- modern civic-tech platform
+- research/data publication
+- Gen-Z startup
+- minimalist editorial website
+
+The result should feel:
+
+**“This could actually become Mongolia's youth voice platform.”**
+
+Not:
+
+“this looks like a school project.”
+
+Make it polished enough to present to:
+
+- schools
+- youth organizations
+- NGOs
+- researchers
+- policymakers
+- potential partners
+- universities
+- international organizations
+
+The product should look ambitious but the MVP should remain focused.
+
+---
+
+# 59. MOST IMPORTANT RULES
+
+1. **Do not hardcode survey questions.**
+2. **Admin creates all surveys/questions/options.**
+3. **Data analysis is a core feature, not an afterthought.**
+4. **Public results must be understandable.**
+5. **Never fabricate statistics.**
+6. **Never claim NYCC respondents represent all Mongolian youth without appropriate methodology.**
+7. **Protect individual user privacy.**
+8. **Admin controls content.**
+9. **Make the platform dynamic.**
+10. **Keep the UI minimal, modern, Gen-Z, formal, and trustworthy.**
+11. **Prioritize mobile survey participation.**
+12. **Build the architecture so future NYCC features can be added without rebuilding the entire platform.**
+
+The final result should be a complete, scalable, modern **Youth Voice + Survey + Data Analysis platform for Mongolia**.

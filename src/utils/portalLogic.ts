@@ -1,4 +1,5 @@
 import type {
+  CouponCodeRecord,
   DecisionPulseQuestion,
   Language,
   NewsCategoryKey,
@@ -13,6 +14,8 @@ import type {
   SurveyItem,
   SurveyQuestion,
   UniversityInfo,
+  VotingEligibilityResult,
+  YouthHubAccessResult,
   YouthHubItem,
   YouthHubSubcategoryGuide,
   YouthHubTab,
@@ -30,6 +33,36 @@ export const POLICY_STAGE_ORDER: PolicyStageKey[] = [
   'implementation',
   'result',
 ];
+
+export const UNDER_18_PUBLIC_ALIAS = 'Өсвөр үеийн оролцогч (-18)';
+
+export function sanitizeSafeUrl(
+  raw?: string | null,
+  options?: { allowRelativeAssets?: boolean }
+): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  if (options?.allowRelativeAssets && trimmed.startsWith('/src/assets/')) {
+    return trimmed;
+  }
+
+  // Block protocol-relative URLs and whitespace/control character bypasses
+  if (trimmed.startsWith('//') || /[\u0000-\u001f\u007f]/.test(trimmed)) {
+    return null;
+  }
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 export function searchPortalContent(
   rawQuery: string,
@@ -245,9 +278,24 @@ export function validateSurveyAnswers(
 
   for (const question of questions) {
     if (!question.required) continue;
-    const value = answers[question.id];
-    if (!value || value.trim().length === 0) {
+    const raw = answers[question.id];
+    const value = typeof raw === 'string' ? raw.trim() : '';
+    if (!value) {
       missingQuestionIds.push(question.id);
+      continue;
+    }
+    if (question.type === 'multiple') {
+      const selected = value
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (selected.length === 0) {
+        missingQuestionIds.push(question.id);
+      }
+    } else if (question.type === 'number') {
+      if (Number.isNaN(Number(value))) {
+        missingQuestionIds.push(question.id);
+      }
     }
   }
 
@@ -644,4 +692,407 @@ export function filterUniversities(
     return true;
   });
 }
+
+export const SUBGROUP_MIN_RESPONSES = 5;
+
+export interface YouthDataInsights {
+  isEmpty: boolean;
+  isSmallSubgroup: boolean;
+  headline: { mn: string; en: string };
+  whoReportedMost: { mn: string; en: string };
+  cautionNote: { mn: string; en: string };
+}
+
+export function buildYouthDataInsights(
+  dataset: RegionalAnalyticsSet,
+  selectedRegion: RegionFilterKey,
+  totalParticipants: number
+): YouthDataInsights {
+  const isEmpty = totalParticipants === 0;
+  const isSmallSubgroup =
+    selectedRegion !== 'all' &&
+    totalParticipants > 0 &&
+    totalParticipants < SUBGROUP_MIN_RESPONSES;
+
+  if (isEmpty) {
+    return {
+      isEmpty: true,
+      isSmallSubgroup: false,
+      headline: {
+        mn: 'Хангалттай өгөгдөл хараахан бүрдээгүй байна. Эхний саналууд орж ирмэгц гол чиг хандлага энд автоматаар харагдана.',
+        en: 'More responses are needed before meaningful trends can be displayed here.',
+      },
+      whoReportedMost: {
+        mn: 'Оролцогчдын бүс нутаг, насны бүлгийн харьцуулалт одоогоор хоосон байна.',
+        en: 'No regional or age-group breakdown has been recorded yet.',
+      },
+      cautionNote: {
+        mn: 'NYV-ийн өгөгдөл нь зөвхөн санал өгсөн оролцогчдын дүнг харуулдаг бөгөөд бүх залуучуудын төлөөлөл гэж шууд тайлбарлахгүй.',
+        en: 'NYV figures always reflect actual respondents rather than automatically representing all Mongolian youth.',
+      },
+    };
+  }
+
+  if (isSmallSubgroup) {
+    return {
+      isEmpty: false,
+      isSmallSubgroup: true,
+      headline: {
+        mn: `Сонгосон бүсэд одоогоор ${totalParticipants} хариулт бүртгэгдсэн тул нарийвчилсан харьцуулалт нууцлалын горимд байна.`,
+        en: `Only ${totalParticipants} responses exist in this filtered subgroup, so granular comparisons are withheld.`,
+      },
+      whoReportedMost: {
+        mn: `Хамгийн багадаа ${SUBGROUP_MIN_RESPONSES} хариулт бүрдсэний дараа бүс нутгийн дэлгэрэнгүй задралыг харуулна.`,
+        en: `Subgroup breakdowns appear once at least ${SUBGROUP_MIN_RESPONSES} responses are recorded.`,
+      },
+      cautionNote: {
+        mn: 'Цөөн хариулттай дэд бүлгийн хувийг харуулах нь статистикийн хувьд төөрөгдөл үүсгэх болон хувийн нууцад эрсдэлтэй тул хамгаалалт ажиллаж байна.',
+        en: 'Results for this subgroup are not displayed because the number of responses is too small to provide a meaningful comparison.',
+      },
+    };
+  }
+
+  const topPriority = [...dataset.youthPriorities].sort((a, b) => b.percent - a.percent)[0];
+  const topAge = [...dataset.ageDistribution].sort((a, b) => b.share - a.share)[0];
+  const topRegion = [...dataset.regionalDistribution].sort(
+    (a, b) => b.participants - a.participants
+  )[0];
+
+  const headline =
+    topPriority && topPriority.percent > 0
+      ? {
+          mn: `NYV оролцогчдын дунд “${topPriority.topic.mn}” чиглэл ${topPriority.percent}% саналаар хамгийн тэргүүлэх асуудал болж байна.`,
+          en: `Among NYV respondents, "${topPriority.topic.en}" leads as the top priority at ${topPriority.percent}%.`,
+        }
+      : {
+          mn: `Нийт ${totalParticipants} оролцогчийн санал бүртгэгдсэн байна.`,
+          en: `${totalParticipants} verified youth responses have been recorded so far.`,
+        };
+
+  const ageSegment =
+    topAge && topAge.share > 0
+      ? {
+          mn: `${topAge.group} насны бүлэг (${topAge.share}%) хамгийн идэвхтэй оролцож байна`,
+          en: `ages ${topAge.group} (${topAge.share}%) contributed most frequently`,
+        }
+      : {
+          mn: 'насныхны оролцоо тэнцүү бүртгэгдэж байна',
+          en: 'responses span across age cohorts',
+        };
+
+  const regionSegment =
+    topRegion && topRegion.participants > 0
+      ? {
+          mn: `${topRegion.name.mn} (${topRegion.participants} хүн) хамгийн өндөр оролцоотой байна.`,
+          en: `led by ${topRegion.name.en} (${topRegion.participants} responses).`,
+        }
+      : {
+          mn: 'бүс нутгуудын санал цуглуулж байна.',
+          en: 'regional participation is growing.',
+        };
+
+  return {
+    isEmpty: false,
+    isSmallSubgroup: false,
+    headline,
+    whoReportedMost: {
+      mn: `NYV оролцогчдын дунд ${ageSegment.mn}, мөн ${regionSegment.mn}`,
+      en: `Among respondents, ${ageSegment.en}, ${regionSegment.en}`,
+    },
+    cautionNote: {
+      mn: 'Энэ дүн нь зөвхөн NYV платформд санал өгсөн залуусын байр суурийг илэрхийлнэ. Бүх Монгол залуучуудын санамсаргүй түүвэр гэж шууд үзэхгүй.',
+      en: 'This data reflects people who participated through NYV and should not automatically be interpreted as representative of all youth in Mongolia.',
+    },
+  };
+}
+
+export function normalizeCouponCode(raw: string): string | null {
+  if (typeof raw !== 'string') return null;
+  const cleaned = raw.trim().replace(/\s+/g, '-').toUpperCase();
+  if (!/^[A-Z0-9_-]{4,64}$/.test(cleaned)) return null;
+  return cleaned;
+}
+
+export type CouponStatusCategory = 'available' | 'exhausted' | 'expired' | 'inactive';
+
+export function isCouponTimestampExpired(
+  expiresAt?: string,
+  nowMs: number = Date.now()
+): boolean {
+  if (!expiresAt || !expiresAt.trim()) return false;
+  const trimmed = expiresAt.trim();
+  const targetMs = /^\d{4}-\d{2}-\d{2}$/.test(trimmed)
+    ? Date.parse(`${trimmed}T23:59:59.999Z`)
+    : Date.parse(trimmed);
+  return !Number.isNaN(targetMs) && nowMs > targetMs;
+}
+
+export function getCouponStatusCategory(
+  coupon: CouponCodeRecord,
+  nowMs: number = Date.now()
+): CouponStatusCategory {
+  if (coupon.maxUses > 0 && coupon.usedCount >= coupon.maxUses) {
+    return 'exhausted';
+  }
+  if (isCouponTimestampExpired(coupon.expiresAt, nowMs)) {
+    return 'expired';
+  }
+  if (!coupon.active) {
+    return 'inactive';
+  }
+  return 'available';
+}
+
+export function summarizeCouponStatuses(
+  coupons: CouponCodeRecord[],
+  nowMs: number = Date.now()
+): {
+  total: number;
+  available: number;
+  exhausted: number;
+  expired: number;
+  inactive: number;
+  invalidTotal: number;
+} {
+  let available = 0;
+  let exhausted = 0;
+  let expired = 0;
+  let inactive = 0;
+
+  for (const coupon of coupons) {
+    const status = getCouponStatusCategory(coupon, nowMs);
+    if (status === 'available') available += 1;
+    else if (status === 'exhausted') exhausted += 1;
+    else if (status === 'expired') expired += 1;
+    else inactive += 1;
+  }
+
+  return {
+    total: coupons.length,
+    available,
+    exhausted,
+    expired,
+    inactive,
+    invalidTotal: exhausted + expired + inactive,
+  };
+}
+
+export function validateCouponRecordLocal(
+  coupon: CouponCodeRecord | null | undefined,
+  nowMs: number = Date.now()
+): { valid: boolean; reason?: 'NOT_FOUND' | 'INACTIVE' | 'EXPIRED' | 'EXHAUSTED'; message: { mn: string; en: string } } {
+  if (!coupon) {
+    return {
+      valid: false,
+      reason: 'NOT_FOUND',
+      message: {
+        mn: 'Оруулсан купон код бүртгэлгүй эсвэл буруу байна. Төлбөр төлсний дараа олгосон зөв кодоо шалгана уу.',
+        en: 'The entered coupon code does not match any registered code. Please verify your paid access code.',
+      },
+    };
+  }
+  if (coupon.maxUses > 0 && coupon.usedCount >= coupon.maxUses) {
+    return {
+      valid: false,
+      reason: 'EXHAUSTED',
+      message: {
+        mn: 'Энэ купон код аль хэдийн ашиглагдаж хүчингүй болсон байна. Нэг купоныг зөвхөн нэг удаа ашиглана.',
+        en: 'This coupon code has already been redeemed and is now invalid.',
+      },
+    };
+  }
+  if (!coupon.active) {
+    return {
+      valid: false,
+      reason: 'INACTIVE',
+      message: {
+        mn: 'Энэ купон код одоогоор идэвхгүй төлөвт байна.',
+        en: 'This coupon code is currently inactive.',
+      },
+    };
+  }
+  if (isCouponTimestampExpired(coupon.expiresAt, nowMs)) {
+    return {
+      valid: false,
+      reason: 'EXPIRED',
+      message: {
+        mn: 'Энэ купон кодын хүчинтэй хугацаа дууссан байна.',
+        en: 'This coupon code has expired.',
+      },
+    };
+  }
+  return {
+    valid: true,
+    message: {
+      mn: 'Купон код амжилттай баталгаажлаа.',
+      en: 'Coupon code verified successfully.',
+    },
+  };
+}
+
+export function evaluateVotingEligibility(params: {
+  isAuthenticated: boolean;
+  isEmailVerified: boolean;
+  hasMemberProfile: boolean;
+}): VotingEligibilityResult {
+  if (!params.isAuthenticated) {
+    return {
+      allowed: false,
+      reason: 'UNAUTHENTICATED',
+      title: {
+        mn: 'Нэвтэрсний дараа санал өгнө үү',
+        en: 'Sign in required to vote',
+      },
+      message: {
+        mn: 'Зөвхөн бүртгэл хийлгэж нэвтэрсэн гишүүд санал өгөх эрхтэй. Бүртгэлгүй зочид санал өгөх боломжгүй.',
+        en: 'Only registered and signed-in members may cast votes. Unregistered visitors cannot vote.',
+      },
+      ctaLabel: {
+        mn: 'Нэвтрэх / Бүртгүүлэх',
+        en: 'Sign In / Register',
+      },
+    };
+  }
+
+  if (!params.isEmailVerified) {
+    return {
+      allowed: false,
+      reason: 'EMAIL_UNVERIFIED',
+      title: {
+        mn: 'И-мэйл баталгаажуулалт шаардлагатай',
+        en: 'Email verification required',
+      },
+      message: {
+        mn: 'Санал өгөхийн өмнө бүртгэлтэй и-мэйл хаягаа баталгаажуулна уу.',
+        en: 'Please verify your email address before casting a vote.',
+      },
+      ctaLabel: {
+        mn: 'Баталгаажуулах',
+        en: 'Verify Email',
+      },
+    };
+  }
+
+  if (!params.hasMemberProfile) {
+    return {
+      allowed: false,
+      reason: 'PROFILE_INCOMPLETE',
+      title: {
+        mn: 'Гишүүний бүртгэлээ гүйцээнэ үү',
+        en: 'Complete your member profile',
+      },
+      message: {
+        mn: 'Санал өгөх болон оролцоогоо бүртгүүлэхийн тулд гишүүний бүртгэлийн мэдээллээ бүрэн бөглөнө үү.',
+        en: 'Please complete your member profile before casting your vote.',
+      },
+      ctaLabel: {
+        mn: 'Бүртгэл гүйцээх',
+        en: 'Complete Profile',
+      },
+    };
+  }
+
+  return { allowed: true };
+}
+
+export function evaluateYouthHubAccess(params: {
+  isAdmin: boolean;
+  isAuthenticated: boolean;
+  isEmailVerified: boolean;
+  hasMemberProfile: boolean;
+  youthHubUnlocked: boolean;
+  redeemedCouponCode?: string | null;
+}): YouthHubAccessResult {
+  if (params.isAdmin) {
+    return {
+      allowed: true,
+      grantedBy: 'admin',
+      redeemedCouponCode: params.redeemedCouponCode ?? null,
+    };
+  }
+
+  if (!params.isAuthenticated) {
+    return {
+      allowed: false,
+      reason: 'UNAUTHENTICATED',
+      title: {
+        mn: 'Youth Hub төлбөртэй эрх шаардлагатай',
+        en: 'Paid Youth Hub access required',
+      },
+      message: {
+        mn: 'Youth Hub нь төлбөртэй хэсэг тул эхлээд бүртгэлээрээ нэвтэрч, төлбөрийн купон кодоо идэвхжүүлнэ үү.',
+        en: 'Youth Hub is a paid section. Please sign in and redeem a valid coupon code to unlock access.',
+      },
+      ctaLabel: {
+        mn: 'Нэвтрэх / Бүртгүүлэх',
+        en: 'Sign In / Register',
+      },
+    };
+  }
+
+  if (!params.isEmailVerified) {
+    return {
+      allowed: false,
+      reason: 'EMAIL_UNVERIFIED',
+      title: {
+        mn: 'И-мэйл баталгаажуулаагүй байна',
+        en: 'Email not verified',
+      },
+      message: {
+        mn: 'Купон код идэвхжүүлэхийн өмнө бүртгэлтэй и-мэйл хаягаа баталгаажуулна уу.',
+        en: 'Verify your email address before activating a Youth Hub coupon.',
+      },
+      ctaLabel: {
+        mn: 'Баталгаажуулах',
+        en: 'Verify Email',
+      },
+    };
+  }
+
+  if (!params.hasMemberProfile) {
+    return {
+      allowed: false,
+      reason: 'PROFILE_INCOMPLETE',
+      title: {
+        mn: 'Гишүүний бүртгэл дутуу байна',
+        en: 'Member profile incomplete',
+      },
+      message: {
+        mn: 'Төлбөрийн купон код баталгаажуулахаас өмнө гишүүний бүртгэлээ гүйцээнэ үү.',
+        en: 'Complete your member registration before activating Youth Hub.',
+      },
+      ctaLabel: {
+        mn: 'Бүртгэл гүйцээх',
+        en: 'Complete Profile',
+      },
+    };
+  }
+
+  if (!params.youthHubUnlocked) {
+    return {
+      allowed: false,
+      reason: 'COUPON_REQUIRED',
+      title: {
+        mn: 'Төлбөр төлөгдөөгүй — Купон код шаардлагатай',
+        en: 'Payment required — Coupon code needed',
+      },
+      message: {
+        mn: 'Та Youth Hub хэсгийн төлбөрийн эрхийг идэвхжүүлээгүй байна. Системд бүртгэлтэй хүчинтэй купон код оруулснаар нээгдэнэ.',
+        en: 'Your Youth Hub paid access is not active yet. Enter a valid coupon code stored in the system to unlock.',
+      },
+      ctaLabel: {
+        mn: 'Купон код идэвхжүүлэх',
+        en: 'Redeem Coupon Code',
+      },
+    };
+  }
+
+  return {
+    allowed: true,
+    grantedBy: 'coupon',
+    redeemedCouponCode: params.redeemedCouponCode ?? null,
+  };
+}
+
+
 

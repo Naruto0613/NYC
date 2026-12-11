@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "Registered National Youth Voice member profile with photo, bio, and saved civic/university preferences.",
+      "description": "Registered National Youth Voice (NYV) member profile with photo, bio, saved civic preferences, and Youth Hub coupon entitlement.",
       "type": "object",
       "properties": {
         "uid": {
@@ -46,13 +46,13 @@
           "type": "string",
           "minLength": 0,
           "maxLength": 512,
-          "description": "Profile avatar URL or preset avatar identifier."
+          "description": "Validated HTTPS avatar URL or local:uploaded marker."
         },
         "phone": {
           "type": "string",
           "minLength": 0,
           "maxLength": 32,
-          "description": "Optional member contact phone number."
+          "description": "Optional adult contact phone number (always empty for under_18 minors)."
         },
         "bio": {
           "type": "string",
@@ -68,6 +68,22 @@
           "type": "string",
           "enum": ["member"],
           "description": "Fixed non-privileged member role."
+        },
+        "youthHubUnlocked": {
+          "type": "boolean",
+          "description": "True once the member has unlocked the paid Youth Hub via a valid coupon code."
+        },
+        "redeemedCouponCode": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64,
+          "description": "Normalized coupon code used to unlock Youth Hub."
+        },
+        "youthHubUnlockedAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 64,
+          "description": "ISO timestamp of Youth Hub activation."
         },
         "savedUniversityIds": {
           "type": "array",
@@ -216,12 +232,87 @@
         }
       },
       "required": ["section", "targetId", "operation", "payload", "updatedBy", "updatedAt"]
+    },
+    "CouponCode": {
+      "title": "CouponCode",
+      "description": "Admin-managed paid Youth Hub access coupon code stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_\\-]+$",
+          "description": "Normalized uppercase coupon code matching document ID."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Administrative label or tier description."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether this coupon is currently active."
+        },
+        "maxUses": {
+          "type": "integer",
+          "description": "Maximum allowed redemptions (0 means unlimited)."
+        },
+        "usedCount": {
+          "type": "integer",
+          "description": "Number of redemptions recorded so far."
+        },
+        "expiresAt": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional ISO expiration date string or empty string."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "label", "active", "maxUses", "usedCount", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CouponRedemption": {
+      "title": "CouponRedemption",
+      "description": "Immutable per-user coupon redemption receipt granting paid Youth Hub access.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "redeemedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["code", "uid", "redeemedAt"]
     }
   },
   "firestore": {
     "/users/{userId}": {
       "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "Owner-only user registration profiles containing PII, photo, and saved preferences."
+      "description": "Owner-only user registration profiles containing PII, photo, saved preferences, and Youth Hub unlock status."
     },
     "/policyComments/{commentId}": {
       "schema": { "$ref": "#/entities/PolicyComment" },
@@ -234,6 +325,14 @@
     "/portalContent/{recordId}": {
       "schema": { "$ref": "#/entities/PortalContentRecord" },
       "description": "Publicly readable portal content overrides managed exclusively by verified admins."
+    },
+    "/coupons/{codeId}": {
+      "schema": { "$ref": "#/entities/CouponCode" },
+      "description": "Coupon codes listable only by admins; individual exact-code lookup allowed for verified users during redemption."
+    },
+    "/couponRedemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/CouponRedemption" },
+      "description": "Per-user coupon redemption receipts keyed as {CODE}__{UID}."
     }
   }
 }

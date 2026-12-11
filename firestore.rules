@@ -10,6 +10,10 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidCouponCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 64 && code.matches('^[A-Z0-9_\\-]+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -31,7 +35,7 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return (isVerifiedUser() && request.auth.token.email == 'setsenbno@gmail.com') ||
+      return (isVerifiedUser() && request.auth.token.email in ['setsenbno@gmail.com', 'nationalyouthvoice1@gmail.com']) ||
         (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
@@ -67,6 +71,9 @@ service cloud.firestore {
         'bio',
         'interests',
         'role',
+        'youthHubUnlocked',
+        'redeemedCouponCode',
+        'youthHubUnlockedAt',
         'savedUniversityIds',
         'joinedHubIds',
         'supportedBillIds',
@@ -81,10 +88,14 @@ service cloud.firestore {
       data.ageGroup in ['under_18', '18_25', '26_35'] &&
       data.region is string && data.region.size() >= 1 && data.region.size() <= 60 &&
       data.schoolOrOrg is string && data.schoolOrOrg.size() <= 140 &&
-      (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 512)) &&
+      (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 512 && data.photoUrl.matches('^$|^local:uploaded$|^https?://.*'))) &&
       (!('phone' in data) || (data.phone is string && data.phone.size() <= 32)) &&
+      (data.ageGroup != 'under_18' || !('phone' in data) || data.phone == '') &&
       (!('bio' in data) || (data.bio is string && data.bio.size() <= 240)) &&
       (!('interests' in data) || isBoundedStringList(data.interests, 10)) &&
+      (!('youthHubUnlocked' in data) || data.youthHubUnlocked is bool) &&
+      (!('redeemedCouponCode' in data) || (data.redeemedCouponCode is string && data.redeemedCouponCode.size() <= 64)) &&
+      (!('youthHubUnlockedAt' in data) || (data.youthHubUnlockedAt is string && data.youthHubUnlockedAt.size() <= 64)) &&
       data.role == 'member' &&
       isBoundedStringList(data.savedUniversityIds, 30) &&
       isBoundedStringList(data.joinedHubIds, 30) &&
@@ -117,6 +128,7 @@ service cloud.firestore {
       data.authorUid == request.auth.uid &&
       data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120 &&
       data.ageGroup in ['under_18', '18_25', '26_35'] &&
+      (data.ageGroup != 'under_18' || data.authorName == 'Өсвөр үеийн оролцогч (-18)') &&
       data.text is string && data.text.size() >= 2 && data.text.size() <= 500 &&
       data.createdAt is timestamp;
     }
@@ -148,6 +160,47 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidCouponDoc(data, codeId) {
+      return data.keys().hasAll([
+        'code',
+        'label',
+        'active',
+        'maxUses',
+        'usedCount',
+        'createdBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'code',
+        'label',
+        'active',
+        'maxUses',
+        'usedCount',
+        'expiresAt',
+        'createdBy',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidCouponCode(data.code) &&
+      data.code == codeId &&
+      data.label is string && data.label.size() >= 1 && data.label.size() <= 120 &&
+      data.active is bool &&
+      data.maxUses is int && data.maxUses >= 0 && data.maxUses <= 1000000 &&
+      data.usedCount is int && data.usedCount >= 0 &&
+      (!('expiresAt' in data) || (data.expiresAt is string && data.expiresAt.size() <= 64)) &&
+      isValidId(data.createdBy) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function hasValidRedemptionReceipt(userId, code) {
+      return isValidCouponCode(code) && (
+        exists(/databases/$(database)/documents/couponRedemptions/$(code + '__' + userId)) ||
+        existsAfter(/databases/$(database)/documents/couponRedemptions/$(code + '__' + userId))
+      );
+    }
+
     // Owner-only registration profiles (PII protected)
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -157,6 +210,7 @@ service cloud.firestore {
         isOwner(userId) &&
         isValidUserProfile(incoming()) &&
         incoming().uid == userId &&
+        (!('youthHubUnlocked' in incoming()) || incoming().youthHubUnlocked == false) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(userId) &&
@@ -169,20 +223,36 @@ service cloud.firestore {
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time &&
         (
-          incoming().diff(existing()).affectedKeys().hasOnly([
-            'fullName',
-            'ageGroup',
-            'region',
-            'schoolOrOrg',
-            'photoUrl',
-            'phone',
-            'bio',
-            'interests',
-            'updatedAt'
-          ]) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['savedUniversityIds', 'updatedAt']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['joinedHubIds', 'updatedAt']) ||
-          incoming().diff(existing()).affectedKeys().hasOnly(['supportedBillIds', 'concernedBillIds', 'updatedAt'])
+          (
+            (!('youthHubUnlocked' in incoming()) || incoming().youthHubUnlocked == existing().get('youthHubUnlocked', false)) &&
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'fullName',
+                'ageGroup',
+                'region',
+                'schoolOrOrg',
+                'photoUrl',
+                'phone',
+                'bio',
+                'interests',
+                'updatedAt'
+              ]) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['savedUniversityIds', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['joinedHubIds', 'updatedAt']) ||
+              incoming().diff(existing()).affectedKeys().hasOnly(['supportedBillIds', 'concernedBillIds', 'updatedAt'])
+            )
+          ) ||
+          (
+            (!('youthHubUnlocked' in existing()) || existing().youthHubUnlocked == false) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'youthHubUnlocked',
+              'redeemedCouponCode',
+              'youthHubUnlockedAt',
+              'updatedAt'
+            ]) &&
+            incoming().youthHubUnlocked == true &&
+            hasValidRedemptionReceipt(userId, incoming().redeemedCouponCode)
+          )
         );
       allow delete: if isValidId(userId) && isVerifiedUser() && (isOwner(userId) || isAdmin());
     }
@@ -223,6 +293,60 @@ service cloud.firestore {
         incoming().targetId == existing().targetId &&
         incoming().updatedAt == request.time;
       allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    // Paid Youth Hub coupon codes: never listable by public/members; exact code lookup only for verified users
+    match /coupons/{codeId} {
+      allow get: if isValidCouponCode(codeId) && (isAdmin() || isVerifiedUser());
+      allow list: if isAdmin();
+      allow create: if isValidCouponCode(codeId) &&
+        isAdmin() &&
+        isValidCouponDoc(incoming(), codeId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidCouponCode(codeId) &&
+        isValidCouponDoc(incoming(), codeId) &&
+        incoming().code == existing().code &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isVerifiedUser() &&
+            existing().active == true &&
+            (existing().maxUses == 0 || existing().usedCount < existing().maxUses) &&
+            incoming().usedCount == existing().usedCount + 1 &&
+            existsAfter(/databases/$(database)/documents/couponRedemptions/$(codeId + '__' + request.auth.uid)) &&
+            (
+              incoming().diff(existing()).affectedKeys().hasOnly(['usedCount', 'updatedAt']) ||
+              (
+                existing().maxUses > 0 &&
+                incoming().usedCount >= existing().maxUses &&
+                incoming().active == false &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['usedCount', 'active', 'updatedAt'])
+              )
+            )
+          )
+        );
+      allow delete: if isValidCouponCode(codeId) && isAdmin();
+    }
+
+    // Per-user coupon redemption receipts keyed as {CODE}__{UID}
+    match /couponRedemptions/{redemptionId} {
+      allow get: if isValidId(redemptionId) &&
+        (isAdmin() || (isVerifiedUser() && existing().uid == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if isValidId(redemptionId) &&
+        isVerifiedUser() &&
+        incoming().keys().hasAll(['code', 'uid', 'redeemedAt']) &&
+        incoming().keys().hasOnly(['code', 'uid', 'redeemedAt']) &&
+        isValidCouponCode(incoming().code) &&
+        incoming().uid == request.auth.uid &&
+        redemptionId == incoming().code + '__' + request.auth.uid &&
+        incoming().redeemedAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(redemptionId) && isAdmin();
     }
 
     // Startup connection check document
